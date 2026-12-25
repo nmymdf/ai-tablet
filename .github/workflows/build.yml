@@ -31,6 +31,13 @@ jobs:
           arch: x86
           script: |
             adb shell pm disable-user com.android.email > s/a5.txt 2>&1
+            adb shell pm hide com.android.calculator2 >> s/a5.txt 2>&1
+            adb shell pm list packages -e | grep -c calculator2 >> s/a5.txt || true
+            adb shell pm list packages -u | grep calculator2 >> s/a5.txt || true
+            adb shell pm unhide com.android.calculator2 >> s/a5.txt 2>&1
+            adb shell pm list packages -e | grep calculator2 >> s/a5.txt || true
+            adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:com.android.calculator2 >> s/a5.txt 2>&1
+            sleep 6; adb exec-out screencap -p > s/details.png || true
             adb shell pm list packages -d >> s/a5.txt 2>&1
             adb shell pm enable com.android.email >> s/a5.txt 2>&1
             adb shell pm list packages -d >> s/a5.txt 2>&1
