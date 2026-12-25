@@ -32,6 +32,18 @@ async def h(ws):
                 for x in (t, "現在新店十四度，下著毛毛雨。"):
                     await ws.send(J({"serverContent": {"outputTranscription": {"text": x}}})); await sound(ws, 48000); await ws.send(J({"serverContent": {"turnComplete": True}}))
                 print("SAID TWICE", flush=True); continue
+            if os.path.exists("english"):
+                ans = "The Great Barrier Reef is the largest coral reef system in the world. It stretches for over two thousand kilometers along the coast of Australia, and it is home to thousands of kinds of fish. Many people visit it every year to go diving, but warmer water has been hurting the coral, so scientists are trying different ways to protect it."
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": "Tell me about the reef"}}}))
+                await ws.send(J({"serverContent": {"outputTranscription": {"text": ans}}})); await sound(ws, 48000 * 6)
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": " Tell me more about the coral in Australia"}}}))      # late words, while it is speaking
+                await sound(ws, 48000 * 14); await ws.send(J({"serverContent": {"turnComplete": True}})); print("ENGLISH ANSWER", flush=True); continue
+            if os.path.exists("screenoff"):
+                await ws.send(J({"toolCall": {"functionCalls": [{"id": "s1", "name": "screen", "args": {"state": "off"}}, {"id": "s2", "name": "end_conversation", "args": {}}]}})); print("SCREEN OFF", flush=True); continue
+            if os.path.exists("half"):
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": "說一個故事"}}}))
+                await ws.send(J({"serverContent": {"outputTranscription": {"text": "從前有一個小村子，村子旁邊有一條很清的河。河裡住著一隻老烏龜，牠最喜歡在下午曬太陽，聽孩子們唱歌。後來下了一場大雨，河水漲得很高，老烏龜就背著孩子們過河，大家都平安回家。"}}})); await sound(ws, 48000 * 4)
+                await ws.send(J({"serverContent": {"turnComplete": True}})); print("HALF", flush=True); continue
             if os.path.exists("spanish"):
                 await ws.send(J({"serverContent": {"inputTranscription": {"text": "現在外面幾度"}}}))
                 await ws.send(J({"serverContent": {"outputTranscription": {"text": "Hola, ahora en la ciudad hay catorce grados y está lloviendo."}}})); await sound(ws, 48000)

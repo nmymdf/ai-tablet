@@ -238,12 +238,18 @@ class MainActivity : Activity() {
             addView(Icon(this@MainActivity, "mic"), lp(180, 180))
             addView(text(if (Core.en) "I'm here" else "我在", 150, true).apply { gravity = Gravity.CENTER }, lp(-1, -2))
             addView(text(if (Core.en) "Listening" else "正在聽", 52, true).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 10))
-            addView(outline("停止", green, Color.WHITE, 40, 64) { EarService.send(this@MainActivity, EarService.STOP) }, lp(-2, 96, t = 36))
+            addView(row {
+                gravity = Gravity.CENTER
+                addView(outline("停止", green, Color.WHITE, 40, 64) { EarService.send(this@MainActivity, EarService.STOP) }, lp(300, 96))
+                addView(outline("關螢幕", green, Color.WHITE, 40, 40) { Core.onDark?.invoke(true) }, lp(300, 96, l = 32))
+            }, lp(-1, 96, t = 36))
         }, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
     private fun chat(): View = frame {
-        addView(header("聊天"), lp(-1, 72))
+        addView(header("聊天").apply {
+            addView(outline("關螢幕", if (Core.st == St.LISTEN) green else navy) { Core.onDark?.invoke(true) }, FrameLayout.LayoutParams(px(200), -1, Gravity.END))
+        }, lp(-1, 72))
         val sc = ScrollView(this@MainActivity).apply { isVerticalScrollBarEnabled = false }
         sc.addView(col {
             if (Core.note.isNotBlank()) addView(text(Core.note, 44, true).apply { gravity = Gravity.CENTER; setTextColor(gold) }, lp(-1, -2, t = 40))

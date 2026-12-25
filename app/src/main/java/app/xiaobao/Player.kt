@@ -13,7 +13,8 @@ class Player {
     @Volatile private var closed = false
     @Volatile private var endAt = 0L      // when everything written so far will have been heard
     @Volatile private var flush = false
-    private val size: Int get() = maxOf(rate * 2 / 5,
+    // a second and a half: with the screen off the tablet runs slowly and the network comes in gusts
+    private val size: Int get() = maxOf(rate * 3,
         AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT))
     private var why = ""
     private var deaf = false
@@ -34,6 +35,7 @@ class Player {
     private fun shut() { try { track?.release() } catch (e: Throwable) {}; track = null }
 
     private val t = Thread {
+        try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) } catch (e: Throwable) {}
         while (!closed) {
             try {
                 if (flush) { flush = false; endAt = 0L; carry = null; try { track?.setStereoVolume(0f, 0f); if (track != null) Thread.sleep(25); track?.pause(); track?.flush() } catch (e: Throwable) {}; shut() }
@@ -56,10 +58,14 @@ class Player {
                 if (k == null && BuildConfig.HOOKS) { deaf = true; Core.log("模擬器喇叭卡住"); continue }
                 if (k == null) { if (!flush && !closed) { q.clear(); Core.log("喇叭打不開（$why）") }; continue }     // do not wait again for every piece
                 endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2)
-                var off = 0
+                var off = 0; var broken = 0
                 while (off < b.size && !flush && !closed) {
-                    val n = k.write(b, off, minOf(4800, b.size - off))
-                    if (n < 0) throw IllegalStateException("write $n")
+                    val n = k!!.write(b, off, minOf(4800, b.size - off))
+                    if (n < 0) {                                      // the loudspeaker went away: open it again and go on from here
+                        Core.log("喇叭中斷 $n，接著播"); shut(); Thread.sleep(100); k = open()
+                        if (k == null || broken++ > 3) throw IllegalStateException("write $n")
+                        continue
+                    }
                     off += n
                 }
             } catch (e: Throwable) { Core.log("播放出錯，重新開啟喇叭：${e.message}"); shut() }

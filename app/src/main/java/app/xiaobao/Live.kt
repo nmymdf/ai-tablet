@@ -34,14 +34,16 @@ class Live(private val c: Context, private val player: Player, private val hello
     @Volatile var lastTool = 0L; private set
     @Volatile private var talking = false             // Gemini is still sending the present answer
     @Volatile private var drop = false                // told to be quiet: the rest of that answer is thrown away
-    fun hush() { drop = talking || working; player.stop(); Core.endTurn(); tvMode = false }
+    /** Its own answer contains one of the words that stop it, so the word was probably its own. */
+    fun saysStop() = bare(seg + before).let { t -> listOf("等一下", "停一下", "暫停", "小寶", "bobo").any { t.contains(it) } }
+    fun hush() { cut = true; drop = talking || working; player.stop(); Core.endTurn(); tvMode = false }
     @Volatile var newVoice = ""; private set
     private var heardText = ""                        // what came in since the last answer
     private var spoken = ""                           // what was answered lately
     /** Its own voice, caught by the microphone, must not count as a new question. */
     private fun echo(t: String): Boolean {
-        val a = bare(t)
-        return a.length >= (if (en) 14 else 5) && alike(a, bare(spoken)) >= 0.75
+        // only right after it has spoken, never while the answer is already being given
+        return !segOpen && units(t).size >= 5 && alike(t, spoken) >= 0.6
     }
     fun didTv() { tvMode = true }
     @Volatile var tvMode = false; private set         // the last thing done was a TV command
@@ -136,6 +138,7 @@ class Live(private val c: Context, private val player: Player, private val hello
             電視播放的聲音不是使用者在跟你說話，不要回應。
             ${if (Core.recent.isNotBlank() && System.currentTimeMillis() - Core.endedAt < 5 * 60_000) "幾分鐘前你們才聊過，他可能會接著說。剛才的對話：" + Core.recent.replace("\n", "；") else ""}
             ${if (System.currentTimeMillis() - Tools.videosAt < 30 * 60_000) "剛才搜尋到的影片清單：" + Tools.videos else ""}
+            他要你關螢幕或開螢幕，只是平板的畫面，不是聊完了：不要道別，不要結束對話，繼續聽他說。
             他說「沒事了」「再見」「不用了」這類結束的話時，只說「掰掰」，並呼叫 end_conversation。
         """.trimIndent()
         val tools = JSONArray().put(JSONObject().put("functionDeclarations", Tools.declare()))
@@ -181,19 +184,22 @@ class Live(private val c: Context, private val player: Player, private val hello
                 for (i in 0 until a.length()) {
                     val f = a.getJSONObject(i); val name = f.optString("name"); val args = f.optJSONObject("args") ?: JSONObject()
                     val r = try {
-                        if (name == "end_conversation") { wantsEnd = true; quiet = false; JSONObject().put("result", "ok") } else {
+                        if (name == "end_conversation" && System.currentTimeMillis() - darkAt < 15_000) { Core.log("關螢幕不是聊完了，繼續聽"); JSONObject().put("result", "使用者還要繼續聊，不要道別") }
+                        else if (name == "end_conversation") { wantsEnd = true; quiet = false; JSONObject().put("result", "ok") } else {
                             Core.doing = Tools.label(name); Core.log("$name $args")
                             tvMode = name.startsWith("tv_") && name != "tv_youtube_search"   // that one is followed by a choice
                             val key = "$name$args"; val old = done[key]
                             // asked for the very same thing twice: one search is enough
                             val x = if (!name.startsWith("tv_") && old != null && System.currentTimeMillis() - old.first < 20_000) old.second
                                 else Tools.run(c, name, args).also { done[key] = System.currentTimeMillis() to it }
-                            if (!tvMode || x.has("error")) quiet = false else if (name == "tv_power" || name == "tv_open_app" || name == "tv_youtube_play") ack = true
+                            if (name == "screen") { darkAt = System.currentTimeMillis(); ack = true }
+                            else if (!tvMode || x.has("error")) quiet = false else if (name == "tv_power" || name == "tv_open_app" || name == "tv_youtube_play") ack = true
                             x
                         }
                     } catch (e: Throwable) { quiet = false; JSONObject().put("error", "${e.message}") }
                     synchronized(answers) { answers.add(JSONObject().put("id", f.optString("id")).put("name", name).put("response", r)) }
                 }
+                if (!quiet && a.length() > 0) mute = 0
                 if (quiet) { mute = System.currentTimeMillis(); if (ack && !closed) Voice.play(c, player, "ack", en) }     // the TV shows it; no speech needed
                 // several requests are answered together, otherwise each one gets its own spoken answer
                 synchronized(answers) {
@@ -207,7 +213,7 @@ class Live(private val c: Context, private val player: Player, private val hello
             }.also { it.isDaemon = true }.start()
         }
         val sc = o.optJSONObject("serverContent") ?: return
-        if (sc.optBoolean("interrupted")) { player.stop(); talking = false; drop = false; seg = ""; segOpen = false; held.clear(); before = "" }
+        if (sc.optBoolean("interrupted")) { Core.log("Gemini 自己停下來了"); talking = false; drop = false; seg = ""; segOpen = false; held.clear(); before = "" }
         sc.optJSONObject("inputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let {
             heardText += it
             if (echo(heardText)) { if (!drop) Core.log("聽到自己的聲音，不理它"); drop = true }
@@ -220,10 +226,12 @@ class Live(private val c: Context, private val player: Player, private val hello
         sc.optJSONObject("modelTurn")?.optJSONArray("parts")?.let { a ->
             for (i in 0 until a.length()) {
                 val d = a.getJSONObject(i).optJSONObject("inlineData")?.optString("data") ?: continue
-                lastModel = System.currentTimeMillis(); talking = true; open()
+                val t = System.currentTimeMillis()
+                if (talking && t - lastModel > 1500) Core.log("聲音隔了 ${(t - lastModel) / 100 / 10.0} 秒才來${if (Core.dark) "（螢幕關著）" else ""}")
+                lastModel = t; talking = true; open()
                 if (drop || mute > 0) continue
                 val b = Base64.decode(d, Base64.DEFAULT)
-                if (suspect) { held.add(b); if (held.sumOf { it.size } > 240_000) release() } else player.play(b)
+                if (suspect) { held.add(b); if (held.sumOf { it.size } > 240_000) release() } else voice(b)
             }
         }
         sc.optJSONObject("outputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let {
@@ -232,10 +240,10 @@ class Live(private val c: Context, private val player: Player, private val hello
                 Core.log("說錯語言了，叫它重說：${seg.take(40)}"); scolded = System.currentTimeMillis(); mute = scolded; held.clear(); player.stop()
                 ws?.send(JSONObject().put("realtimeInput", JSONObject().put("text", if (en) "(Wrong language. Answer again, in English only.)" else "（剛才說錯語言了。請只用中文重新回答一次。）")).toString())
             }
-            if (suspect && bare(seg).length >= 10) judge()
-            if (!drop && mute == 0L) { spoken = (spoken + it).takeLast(400); if (suspect) heldText += it else Core.say(false, it) }
+            if (suspect && units(seg).size >= (if (en) 7 else 10)) judge()
+            if (!drop && mute == 0L) { spoken = (spoken + it).takeLast(400); if (suspect) heldText += it else if (!again) Core.say(false, it) }
         }
-        if (sc.optBoolean("turnComplete")) { segment(false); Core.endTurn(); talking = false; drop = false; mute = 0; heardText = "" }
+        if (sc.optBoolean("turnComplete")) { if (!complete()) segment(false); Core.endTurn(); talking = false; drop = false; mute = 0; heardText = "" }
     }
 
     // ---- one answer, said once
@@ -252,25 +260,53 @@ class Live(private val c: Context, private val player: Player, private val hello
     private var heldText = ""
 
     private fun bare(x: String) = x.filter { it.isLetterOrDigit() }.lowercase()
-    /** How much of a is also in b, by pairs of characters. */
-    private fun alike(a: String, b: String): Double {
-        if (a.length < 2 || b.length < 2) return 0.0
-        val s = HashSet<String>(); for (i in 0 until b.length - 1) s.add(b.substring(i, i + 2))
-        var n = 0; for (i in 0 until a.length - 1) if (a.substring(i, i + 2) in s) n++
-        return n / (a.length - 1.0)
+    /** Chinese characters and English words. */
+    private fun units(x: String) = Regex("[a-z0-9']+|[\\u4e00-\\u9fff]").findAll(x.lowercase()).map { it.value }.toList()
+    /** How much of a is also in b, by neighbouring words. (By letters, any two English sentences look alike.) */
+    private fun alike(x: String, y: String): Double {
+        val a = units(x); val b = units(y)
+        if (a.size < 2 || b.size < 2) return 0.0
+        val s = b.zipWithNext().toHashSet()
+        return a.zipWithNext().count { it in s } / (a.size - 1.0)
+    }
+
+    private var bytes = 0L                            // sound received for this answer
+    private var cut = false                           // stopped on purpose
+    private var again = false                         // this is the missing rest; its words are on the screen already
+    private var asked = 0L
+    @Volatile private var darkAt = 0L
+    private fun voice(b: ByteArray) { bytes += b.size; player.play(b) }
+
+    /** Now and then the sound ends in the middle although all the words have come. Then the rest is asked for. */
+    private fun complete(): Boolean {
+        val t = seg; val u = units(t); val sec = bytes / 48000.0
+        val zh = u.count { it[0] >= '\u4e00' }; val least = zh / 7.5 + (u.size - zh) / 4.5
+        val odd = !cut && !drop && !suspect && mute == 0L && u.size >= 15 && sec < least * 0.75
+        if (u.isNotEmpty()) Core.log("說完：${u.size} 字，聲音 ${(sec * 10).toInt() / 10.0} 秒${if (odd) "，中間斷了" else ""}")
+        val was = again
+        bytes = 0; cut = false; again = false
+        if (!odd || was || System.currentTimeMillis() - asked < 15_000) return false
+        asked = System.currentTimeMillis()
+        val done = (t.length * (sec / (zh / 5.0 + (u.size - zh) / 2.8))).toInt().coerceIn(0, t.length - 1)
+        // from the beginning of the sentence in which it broke off
+        val from = t.substring(0, done).indexOfLast { it in "。！？!?.，,；" } + 1
+        before = ""; seg = ""; segOpen = false; again = true
+        ws?.send(JSONObject().put("realtimeInput", JSONObject().put("text",
+            (if (en) "(Your sound broke off. Say exactly this remaining part, nothing else:) " else "（你的聲音中途斷了。請只把後面這段唸完，不要加別的：）") + t.substring(from).trim())).toString())
+        return true
     }
     @Synchronized private fun open() {
         if (segOpen) return
         segOpen = true; seg = ""; heldText = ""; held.clear()
-        suspect = before.isNotEmpty() && bare(heardText).length <= 3
+        suspect = !again && before.isNotEmpty() && bare(heardText).length <= 3
     }
     @Synchronized private fun judge() {
         if (!suspect) return
-        if (alike(bare(seg), bare(before)) >= 0.6) { Core.log("同一個答案又來一次，不說了"); suspect = false; drop = true; held.clear(); heldText = "" } else release()
+        if (alike(seg, before) >= 0.6) { Core.log("同一個答案又來一次，不說了"); suspect = false; drop = true; held.clear(); heldText = "" } else release()
     }
     @Synchronized private fun release() {
         if (!suspect) return
-        suspect = false; held.forEach { player.play(it) }; held.clear()
+        suspect = false; held.forEach { voice(it) }; held.clear()
         if (heldText.isNotEmpty()) Core.say(false, heldText); heldText = ""
     }
     /** The end of an answer, or of what was said before a look-up. */

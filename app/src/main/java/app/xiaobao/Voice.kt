@@ -53,6 +53,7 @@ object Voice {
     private fun missing(c: Context, en: Boolean) = lines(en).filter { !file(c, en, it.key).exists() }
 
     fun play(c: Context, player: Player, id: String, en: Boolean = Core.en) {
+        if (id == "rest") { player.clip(c.resources.openRawResource(R.raw.rest).use { it.readBytes() }.let { it.copyOfRange(44, it.size) }); return }
         // 我在 most often, the others in between, never the same twice in a row
         val order = if (id == "here") listOf("here1", "here2", "here1", "here3", "here1", "here4") else if (id == "ack") listOf("ack1", "ack2", "ack3") else listOf(id)
         val f = order.indices.map { file(c, en, order[(turn + it) % order.size]) }.firstOrNull { it.exists() }

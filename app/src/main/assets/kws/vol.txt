@@ -190,88 +190,6 @@ y īn l iàng x iáo y ī d ián :2 #0.12 @soft
 y īn l iàng x iáo y ì d iǎn :2 #0.12 @soft
 y īn l iàng x iáo y í d iǎn :2 #0.12 @soft
 y īn l iàng x iáo y i d iǎn :2 #0.12 @soft
-d ěng y í x ià :2 #0.12 @stop
-ěng y í x ià :2 #0.16999999999999998 @stop
-d ěng y í x ia :2 #0.12 @stop
-ěng y í x ia :2 #0.16999999999999998 @stop
-d ěng y ī x ià :2 #0.12 @stop
-ěng y ī x ià :2 #0.16999999999999998 @stop
-d ěng y ī x ia :2 #0.12 @stop
-ěng y ī x ia :2 #0.16999999999999998 @stop
-d ěng y ì x ià :2 #0.12 @stop
-ěng y ì x ià :2 #0.16999999999999998 @stop
-d ěng y ì x ia :2 #0.12 @stop
-ěng y ì x ia :2 #0.16999999999999998 @stop
-d ěng y i x ià :2 #0.12 @stop
-ěng y i x ià :2 #0.16999999999999998 @stop
-d ěng y i x ia :2 #0.12 @stop
-ěng y i x ia :2 #0.16999999999999998 @stop
-d éng y í x ià :2 #0.12 @stop
-éng y í x ià :2 #0.16999999999999998 @stop
-d éng y í x ia :2 #0.12 @stop
-éng y í x ia :2 #0.16999999999999998 @stop
-d éng y ī x ià :2 #0.12 @stop
-éng y ī x ià :2 #0.16999999999999998 @stop
-d éng y ī x ia :2 #0.12 @stop
-éng y ī x ia :2 #0.16999999999999998 @stop
-d éng y ì x ià :2 #0.12 @stop
-éng y ì x ià :2 #0.16999999999999998 @stop
-d éng y ì x ia :2 #0.12 @stop
-éng y ì x ia :2 #0.16999999999999998 @stop
-d éng y i x ià :2 #0.12 @stop
-éng y i x ià :2 #0.16999999999999998 @stop
-d éng y i x ia :2 #0.12 @stop
-éng y i x ia :2 #0.16999999999999998 @stop
-t íng y í x ià :2.5 #0.08 @stop
-íng y í x ià :2.5 #0.13 @stop
-t íng y í x ia :2.5 #0.08 @stop
-íng y í x ia :2.5 #0.13 @stop
-t íng y ī x ià :2.5 #0.08 @stop
-íng y ī x ià :2.5 #0.13 @stop
-t íng y ī x ia :2.5 #0.08 @stop
-íng y ī x ia :2.5 #0.13 @stop
-t íng y ì x ià :2.5 #0.08 @stop
-íng y ì x ià :2.5 #0.13 @stop
-t íng y ì x ia :2.5 #0.08 @stop
-íng y ì x ia :2.5 #0.13 @stop
-t íng y i x ià :2.5 #0.08 @stop
-íng y i x ià :2.5 #0.13 @stop
-t íng y i x ia :2.5 #0.08 @stop
-íng y i x ia :2.5 #0.13 @stop
-x iān d ěng y í x ià :2.5 #0.08 @stop
-iān d ěng y í x ià :2.5 #0.13 @stop
-x iān d ěng y í x ia :2.5 #0.08 @stop
-iān d ěng y í x ia :2.5 #0.13 @stop
-x iān d ěng y ī x ià :2.5 #0.08 @stop
-iān d ěng y ī x ià :2.5 #0.13 @stop
-x iān d ěng y ī x ia :2.5 #0.08 @stop
-iān d ěng y ī x ia :2.5 #0.13 @stop
-x iān d ěng y ì x ià :2.5 #0.08 @stop
-iān d ěng y ì x ià :2.5 #0.13 @stop
-x iān d ěng y ì x ia :2.5 #0.08 @stop
-iān d ěng y ì x ia :2.5 #0.13 @stop
-x iān d ěng y i x ià :2.5 #0.08 @stop
-iān d ěng y i x ià :2.5 #0.13 @stop
-x iān d ěng y i x ia :2.5 #0.08 @stop
-iān d ěng y i x ia :2.5 #0.13 @stop
-x iān d éng y í x ià :2.5 #0.08 @stop
-iān d éng y í x ià :2.5 #0.13 @stop
-x iān d éng y í x ia :2.5 #0.08 @stop
-iān d éng y í x ia :2.5 #0.13 @stop
-x iān d éng y ī x ià :2.5 #0.08 @stop
-iān d éng y ī x ià :2.5 #0.13 @stop
-x iān d éng y ī x ia :2.5 #0.08 @stop
-iān d éng y ī x ia :2.5 #0.13 @stop
-x iān d éng y ì x ià :2.5 #0.08 @stop
-iān d éng y ì x ià :2.5 #0.13 @stop
-x iān d éng y ì x ia :2.5 #0.08 @stop
-iān d éng y ì x ia :2.5 #0.13 @stop
-x iān d éng y i x ià :2.5 #0.08 @stop
-iān d éng y i x ià :2.5 #0.13 @stop
-x iān d éng y i x ia :2.5 #0.08 @stop
-iān d éng y i x ia :2.5 #0.13 @stop
-z àn t íng :2 #0.15 @stop
-zh àn t íng :2 #0.15 @stop
 áo b ǎo x iǎo b ǎo :2 #0.12 @stop
 áo b ǎo x iǎo b áo :2 #0.12 @stop
 áo b ǎo x iǎo b ào :2 #0.12 @stop
@@ -549,3 +467,295 @@ EY1 q iáo b ào :2 #0.12 @stop
 EY1 iǎo b ǎo :2 #0.12 @stop
 EY1 iǎo b áo :2 #0.12 @stop
 EY1 iǎo b ào :2 #0.12 @stop
+āi b ō b ō :2 #0.2 @stop
+āi b ō g uō :2 #0.2 @stop
+āi b ō g uó :2 #0.2 @stop
+āi b ō B OW1 :2 #0.2 @stop
+āi b ō B OW0 :2 #0.2 @stop
+āi b ō b ó :2 #0.2 @stop
+āi b ō b o :2 #0.2 @stop
+āi b ō g uò :2 #0.2 @stop
+āi g uō b ō :2 #0.2 @stop
+āi g uō g uō :2 #0.2 @stop
+āi g uō g uó :2 #0.2 @stop
+āi g uō B OW1 :2 #0.2 @stop
+āi g uō B OW0 :2 #0.2 @stop
+āi g uō b ó :2 #0.2 @stop
+āi g uō b o :2 #0.2 @stop
+āi g uō g uò :2 #0.2 @stop
+āi g uó b ō :2 #0.2 @stop
+āi g uó g uō :2 #0.2 @stop
+āi g uó g uó :2 #0.2 @stop
+āi g uó B OW1 :2 #0.2 @stop
+āi g uó B OW0 :2 #0.2 @stop
+āi g uó b ó :2 #0.2 @stop
+āi g uó b o :2 #0.2 @stop
+āi g uó g uò :2 #0.2 @stop
+āi B OW1 b ō :2 #0.2 @stop
+āi B OW1 g uō :2 #0.2 @stop
+āi B OW1 g uó :2 #0.2 @stop
+āi B OW1 B OW1 :2 #0.2 @stop
+āi B OW1 B OW0 :2 #0.2 @stop
+āi B OW1 b ó :2 #0.2 @stop
+āi B OW1 b o :2 #0.2 @stop
+āi B OW1 g uò :2 #0.2 @stop
+āi b ó b ō :2 #0.2 @stop
+āi b ó g uō :2 #0.2 @stop
+āi b ó g uó :2 #0.2 @stop
+āi b ó B OW1 :2 #0.2 @stop
+āi b ó B OW0 :2 #0.2 @stop
+āi b ó b ó :2 #0.2 @stop
+āi b ó b o :2 #0.2 @stop
+āi b ó g uò :2 #0.2 @stop
+ài b ō b ō :2 #0.2 @stop
+ài b ō g uō :2 #0.2 @stop
+ài b ō g uó :2 #0.2 @stop
+ài b ō B OW1 :2 #0.2 @stop
+ài b ō B OW0 :2 #0.2 @stop
+ài b ō b ó :2 #0.2 @stop
+ài b ō b o :2 #0.2 @stop
+ài b ō g uò :2 #0.2 @stop
+ài g uō b ō :2 #0.2 @stop
+ài g uō g uō :2 #0.2 @stop
+ài g uō g uó :2 #0.2 @stop
+ài g uō B OW1 :2 #0.2 @stop
+ài g uō B OW0 :2 #0.2 @stop
+ài g uō b ó :2 #0.2 @stop
+ài g uō b o :2 #0.2 @stop
+ài g uō g uò :2 #0.2 @stop
+ài g uó b ō :2 #0.2 @stop
+ài g uó g uō :2 #0.2 @stop
+ài g uó g uó :2 #0.2 @stop
+ài g uó B OW1 :2 #0.2 @stop
+ài g uó B OW0 :2 #0.2 @stop
+ài g uó b ó :2 #0.2 @stop
+ài g uó b o :2 #0.2 @stop
+ài g uó g uò :2 #0.2 @stop
+ài B OW1 b ō :2 #0.2 @stop
+ài B OW1 g uō :2 #0.2 @stop
+ài B OW1 g uó :2 #0.2 @stop
+ài B OW1 B OW1 :2 #0.2 @stop
+ài B OW1 B OW0 :2 #0.2 @stop
+ài B OW1 b ó :2 #0.2 @stop
+ài B OW1 b o :2 #0.2 @stop
+ài B OW1 g uò :2 #0.2 @stop
+ài b ó b ō :2 #0.2 @stop
+ài b ó g uō :2 #0.2 @stop
+ài b ó g uó :2 #0.2 @stop
+ài b ó B OW1 :2 #0.2 @stop
+ài b ó B OW0 :2 #0.2 @stop
+ài b ó b ó :2 #0.2 @stop
+ài b ó b o :2 #0.2 @stop
+ài b ó g uò :2 #0.2 @stop
+ái b ō b ō :2 #0.2 @stop
+ái b ō g uō :2 #0.2 @stop
+ái b ō g uó :2 #0.2 @stop
+ái b ō B OW1 :2 #0.2 @stop
+ái b ō B OW0 :2 #0.2 @stop
+ái b ō b ó :2 #0.2 @stop
+ái b ō b o :2 #0.2 @stop
+ái b ō g uò :2 #0.2 @stop
+ái g uō b ō :2 #0.2 @stop
+ái g uō g uō :2 #0.2 @stop
+ái g uō g uó :2 #0.2 @stop
+ái g uō B OW1 :2 #0.2 @stop
+ái g uō B OW0 :2 #0.2 @stop
+ái g uō b ó :2 #0.2 @stop
+ái g uō b o :2 #0.2 @stop
+ái g uō g uò :2 #0.2 @stop
+ái g uó b ō :2 #0.2 @stop
+ái g uó g uō :2 #0.2 @stop
+ái g uó g uó :2 #0.2 @stop
+ái g uó B OW1 :2 #0.2 @stop
+ái g uó B OW0 :2 #0.2 @stop
+ái g uó b ó :2 #0.2 @stop
+ái g uó b o :2 #0.2 @stop
+ái g uó g uò :2 #0.2 @stop
+ái B OW1 b ō :2 #0.2 @stop
+ái B OW1 g uō :2 #0.2 @stop
+ái B OW1 g uó :2 #0.2 @stop
+ái B OW1 B OW1 :2 #0.2 @stop
+ái B OW1 B OW0 :2 #0.2 @stop
+ái B OW1 b ó :2 #0.2 @stop
+ái B OW1 b o :2 #0.2 @stop
+ái B OW1 g uò :2 #0.2 @stop
+ái b ó b ō :2 #0.2 @stop
+ái b ó g uō :2 #0.2 @stop
+ái b ó g uó :2 #0.2 @stop
+ái b ó B OW1 :2 #0.2 @stop
+ái b ó B OW0 :2 #0.2 @stop
+ái b ó b ó :2 #0.2 @stop
+ái b ó b o :2 #0.2 @stop
+ái b ó g uò :2 #0.2 @stop
+ǎi b ō b ō :2 #0.2 @stop
+ǎi b ō g uō :2 #0.2 @stop
+ǎi b ō g uó :2 #0.2 @stop
+ǎi b ō B OW1 :2 #0.2 @stop
+ǎi b ō B OW0 :2 #0.2 @stop
+ǎi b ō b ó :2 #0.2 @stop
+ǎi b ō b o :2 #0.2 @stop
+ǎi b ō g uò :2 #0.2 @stop
+ǎi g uō b ō :2 #0.2 @stop
+ǎi g uō g uō :2 #0.2 @stop
+ǎi g uō g uó :2 #0.2 @stop
+ǎi g uō B OW1 :2 #0.2 @stop
+ǎi g uō B OW0 :2 #0.2 @stop
+ǎi g uō b ó :2 #0.2 @stop
+ǎi g uō b o :2 #0.2 @stop
+ǎi g uō g uò :2 #0.2 @stop
+ǎi g uó b ō :2 #0.2 @stop
+ǎi g uó g uō :2 #0.2 @stop
+ǎi g uó g uó :2 #0.2 @stop
+ǎi g uó B OW1 :2 #0.2 @stop
+ǎi g uó B OW0 :2 #0.2 @stop
+ǎi g uó b ó :2 #0.2 @stop
+ǎi g uó b o :2 #0.2 @stop
+ǎi g uó g uò :2 #0.2 @stop
+ǎi B OW1 b ō :2 #0.2 @stop
+ǎi B OW1 g uō :2 #0.2 @stop
+ǎi B OW1 g uó :2 #0.2 @stop
+ǎi B OW1 B OW1 :2 #0.2 @stop
+ǎi B OW1 B OW0 :2 #0.2 @stop
+ǎi B OW1 b ó :2 #0.2 @stop
+ǎi B OW1 b o :2 #0.2 @stop
+ǎi B OW1 g uò :2 #0.2 @stop
+ǎi b ó b ō :2 #0.2 @stop
+ǎi b ó g uō :2 #0.2 @stop
+ǎi b ó g uó :2 #0.2 @stop
+ǎi b ó B OW1 :2 #0.2 @stop
+ǎi b ó B OW0 :2 #0.2 @stop
+ǎi b ó b ó :2 #0.2 @stop
+ǎi b ó b o :2 #0.2 @stop
+ǎi b ó g uò :2 #0.2 @stop
+AY1 b ō b ō :2 #0.2 @stop
+AY1 b ō g uō :2 #0.2 @stop
+AY1 b ō g uó :2 #0.2 @stop
+AY1 b ō B OW1 :2 #0.2 @stop
+AY1 b ō B OW0 :2 #0.2 @stop
+AY1 b ō b ó :2 #0.2 @stop
+AY1 b ō b o :2 #0.2 @stop
+AY1 b ō g uò :2 #0.2 @stop
+AY1 g uō b ō :2 #0.2 @stop
+AY1 g uō g uō :2 #0.2 @stop
+AY1 g uō g uó :2 #0.2 @stop
+AY1 g uō B OW1 :2 #0.2 @stop
+AY1 g uō B OW0 :2 #0.2 @stop
+AY1 g uō b ó :2 #0.2 @stop
+AY1 g uō b o :2 #0.2 @stop
+AY1 g uō g uò :2 #0.2 @stop
+AY1 g uó b ō :2 #0.2 @stop
+AY1 g uó g uō :2 #0.2 @stop
+AY1 g uó g uó :2 #0.2 @stop
+AY1 g uó B OW1 :2 #0.2 @stop
+AY1 g uó B OW0 :2 #0.2 @stop
+AY1 g uó b ó :2 #0.2 @stop
+AY1 g uó b o :2 #0.2 @stop
+AY1 g uó g uò :2 #0.2 @stop
+AY1 B OW1 b ō :2 #0.2 @stop
+AY1 B OW1 g uō :2 #0.2 @stop
+AY1 B OW1 g uó :2 #0.2 @stop
+AY1 B OW1 B OW1 :2 #0.2 @stop
+AY1 B OW1 B OW0 :2 #0.2 @stop
+AY1 B OW1 b ó :2 #0.2 @stop
+AY1 B OW1 b o :2 #0.2 @stop
+AY1 B OW1 g uò :2 #0.2 @stop
+AY1 b ó b ō :2 #0.2 @stop
+AY1 b ó g uō :2 #0.2 @stop
+AY1 b ó g uó :2 #0.2 @stop
+AY1 b ó B OW1 :2 #0.2 @stop
+AY1 b ó B OW0 :2 #0.2 @stop
+AY1 b ó b ó :2 #0.2 @stop
+AY1 b ó b o :2 #0.2 @stop
+AY1 b ó g uò :2 #0.2 @stop
+ēi b ō b ō :2 #0.2 @stop
+ēi b ō g uō :2 #0.2 @stop
+ēi b ō g uó :2 #0.2 @stop
+ēi b ō B OW1 :2 #0.2 @stop
+ēi b ō B OW0 :2 #0.2 @stop
+ēi b ō b ó :2 #0.2 @stop
+ēi b ō b o :2 #0.2 @stop
+ēi b ō g uò :2 #0.2 @stop
+ēi g uō b ō :2 #0.2 @stop
+ēi g uō g uō :2 #0.2 @stop
+ēi g uō g uó :2 #0.2 @stop
+ēi g uō B OW1 :2 #0.2 @stop
+ēi g uō B OW0 :2 #0.2 @stop
+ēi g uō b ó :2 #0.2 @stop
+ēi g uō b o :2 #0.2 @stop
+ēi g uō g uò :2 #0.2 @stop
+ēi g uó b ō :2 #0.2 @stop
+ēi g uó g uō :2 #0.2 @stop
+ēi g uó g uó :2 #0.2 @stop
+ēi g uó B OW1 :2 #0.2 @stop
+ēi g uó B OW0 :2 #0.2 @stop
+ēi g uó b ó :2 #0.2 @stop
+ēi g uó b o :2 #0.2 @stop
+ēi g uó g uò :2 #0.2 @stop
+ēi B OW1 b ō :2 #0.2 @stop
+ēi B OW1 g uō :2 #0.2 @stop
+ēi B OW1 g uó :2 #0.2 @stop
+ēi B OW1 B OW1 :2 #0.2 @stop
+ēi B OW1 B OW0 :2 #0.2 @stop
+ēi B OW1 b ó :2 #0.2 @stop
+ēi B OW1 b o :2 #0.2 @stop
+ēi B OW1 g uò :2 #0.2 @stop
+ēi b ó b ō :2 #0.2 @stop
+ēi b ó g uō :2 #0.2 @stop
+ēi b ó g uó :2 #0.2 @stop
+ēi b ó B OW1 :2 #0.2 @stop
+ēi b ó B OW0 :2 #0.2 @stop
+ēi b ó b ó :2 #0.2 @stop
+ēi b ó b o :2 #0.2 @stop
+ēi b ó g uò :2 #0.2 @stop
+EY1 b ō b ō :2 #0.2 @stop
+EY1 b ō g uō :2 #0.2 @stop
+EY1 b ō g uó :2 #0.2 @stop
+EY1 b ō B OW1 :2 #0.2 @stop
+EY1 b ō B OW0 :2 #0.2 @stop
+EY1 b ō b ó :2 #0.2 @stop
+EY1 b ō b o :2 #0.2 @stop
+EY1 b ō g uò :2 #0.2 @stop
+EY1 g uō b ō :2 #0.2 @stop
+EY1 g uō g uō :2 #0.2 @stop
+EY1 g uō g uó :2 #0.2 @stop
+EY1 g uō B OW1 :2 #0.2 @stop
+EY1 g uō B OW0 :2 #0.2 @stop
+EY1 g uō b ó :2 #0.2 @stop
+EY1 g uō b o :2 #0.2 @stop
+EY1 g uō g uò :2 #0.2 @stop
+EY1 g uó b ō :2 #0.2 @stop
+EY1 g uó g uō :2 #0.2 @stop
+EY1 g uó g uó :2 #0.2 @stop
+EY1 g uó B OW1 :2 #0.2 @stop
+EY1 g uó B OW0 :2 #0.2 @stop
+EY1 g uó b ó :2 #0.2 @stop
+EY1 g uó b o :2 #0.2 @stop
+EY1 g uó g uò :2 #0.2 @stop
+EY1 B OW1 b ō :2 #0.2 @stop
+EY1 B OW1 g uō :2 #0.2 @stop
+EY1 B OW1 g uó :2 #0.2 @stop
+EY1 B OW1 B OW1 :2 #0.2 @stop
+EY1 B OW1 B OW0 :2 #0.2 @stop
+EY1 B OW1 b ó :2 #0.2 @stop
+EY1 B OW1 b o :2 #0.2 @stop
+EY1 B OW1 g uò :2 #0.2 @stop
+EY1 b ó b ō :2 #0.2 @stop
+EY1 b ó g uō :2 #0.2 @stop
+EY1 b ó g uó :2 #0.2 @stop
+EY1 b ó B OW1 :2 #0.2 @stop
+EY1 b ó B OW0 :2 #0.2 @stop
+EY1 b ó b ó :2 #0.2 @stop
+EY1 b ó b o :2 #0.2 @stop
+EY1 b ó g uò :2 #0.2 @stop
+HH AY1 B OW1 B :2 #0.2 @stop
+HH AY1 B OW1 G :2 #0.2 @stop
+HH AY1 B OW1 B AH0 :2 #0.2 @stop
+AY1 B OW1 B :2 #0.2 @stop
+AY1 B OW1 G :2 #0.2 @stop
+AY1 B OW1 B AH0 :2 #0.2 @stop
+d ěng y í x ià :1 #0.35 @wait
+d ěng y ī x ià :1 #0.35 @wait
+d ěng y ì x ià :1 #0.35 @wait
+d éng y í x ià :1 #0.35 @wait
+d éng y ī x ià :1 #0.35 @wait
+d éng y ì x ià :1 #0.35 @wait

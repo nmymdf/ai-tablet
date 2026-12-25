@@ -21,8 +21,9 @@ class EarService : Service() {
     companion object {
         const val TALK = "talk"; const val STOP = "stop"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"
         fun send(c: Context, cmd: String) { c.startService(Intent(c, EarService::class.java).setAction(cmd)) }
-        const val QUIET_END = 12_000L       // nobody speaks for this long: the conversation ends
-        const val QUIET_TV = 6_000L
+        const val QUIET_END = 20_000L
+        const val QUIET_DARK = 30_000L     // with the screen off nobody sees that it is about to leave       // nobody speaks for this long: the conversation ends
+        const val QUIET_TV = 8_000L
         const val MAX_WAIT_REPLY = 20_000L
         @Volatile var testWav: String? = null   // emulator test only
     }
@@ -167,7 +168,7 @@ class EarService : Service() {
             val d = vol
             if (d == null || !tv.linked || !tv.on) { while (turn.isNotEmpty()) l.audio(bytes(turn.removeFirst())); l.audio(bytes(b)); return }
             val sound = rms(b) > floor * 2 + 40
-            if (d.feed(floats(b)) && d.word != "stop") cmd = d.word
+            if (d.feed(floats(b)) && (d.word == "loud" || d.word == "soft")) cmd = d.word
             if (sound) quiet = 0 else quiet++
             if (through) { l.audio(bytes(b)); if (quiet >= 6) { through = false; cmd = "" }; return }
             if (turn.isEmpty() && !sound && cmd.isEmpty()) { l.audio(bytes(b)); return }
@@ -291,8 +292,8 @@ class EarService : Service() {
                 if (busy) {
                     l.audio(ByteArray(frame * 2))
                     val d = vol
-                    if (talking && !greet && d != null && d.feed(floats(buf)) && d.word == "stop") {
-                        Core.log("聽到叫停，先閉嘴聽你說"); l.hush()
+                    if (talking && !greet && d != null && d.feed(floats(buf)) && (d.word == "stop" || (d.word == "wait" && !Core.en)) && !l.saysStop()) {
+                        Core.log("聽到叫停（${d.word}），先閉嘴聽你說"); l.hush()
                         turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
                         heardAt = now + 8_000; Core.st = St.LISTEN; Core.changed()       // time to think of what to say
                         continue
@@ -310,7 +311,9 @@ class EarService : Service() {
                 val someone = level > floor * 1.8 + 30
                 if (someone && !busy && now - maxOf(l.lastUser, l.lastModel, l.lastTool, woke) < (if (l.tvMode) 25_000 else 180_000)) heardAt = maxOf(heardAt, now)
                 if (!busy && l.wantsEnd) finish("聊完了")
-                else if (!busy && !waiting && now - lastTalk > (if (l.tvMode) QUIET_TV else QUIET_END)) finish("沒人說話，回去等名字")
+                else if (!busy && !waiting && now - lastTalk > (if (l.tvMode) QUIET_TV else if (Core.dark) QUIET_DARK else QUIET_END)) {
+                    finish("沒人說話，回去等名字"); if (Core.dark) Voice.play(this, player, "rest")
+                }
                 else if (now - woke > 10 * 60_000 && now - heardAt > 3_000) finish("聊了十分鐘，先休息")
             } catch (e: Throwable) {
                 Core.log("聽的程式出錯：$e")
