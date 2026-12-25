@@ -26,7 +26,7 @@ adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/before.t
 for i in $(seq 25); do [ $(adb logcat -d -s xiaobao:I | grep -c "聽到「小寶小寶」") -ge 2 ] && break; sleep 1; done; sleep 0.4; adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/after.txt; shot 5-wake
 waitlog "連線成功" 25; sleep 4; shot 6-chat; sleep 3; shot 7-listen; waitlog "回去等名字" 40; sleep 2; shot 8-idle
 waitlog "新聲音準備好了" 30
-sleep 3; $A --es page set; sleep 2; adb shell input tap 830 274; sleep 4; shot 16-voice; grep -q "Sulafat" shots/mock.txt || { echo "MISSING voice choice"; FAIL=1; }
+sleep 3; $A --es page voice; sleep 2; adb shell input tap 1040 370; sleep 4; shot 16-voice; grep -q "Sulafat" shots/mock.txt || { echo "MISSING voice choice"; FAIL=1; }
 echo "--- the TV: find, pair, buttons, tools"
 tool() { $A --es tool "$1" --es args "'$2'"; waitlog "TOOL $1 → .*$3" ${4:-40}; }
 $A --es page tv; sleep 2; shot 10-find; sleep 10; shot 11-found; $A --ez pick true; sleep 4; shot 12-code
@@ -60,8 +60,16 @@ adb shell input tap 640 400 & sleep .15; adb shell input tap 640 400; waitlog "�
 sleep 1; touch hold; $A --es wav /data/local/tmp/name4.wav; adb shell input tap 300 76 & sleep .15; adb shell input tap 300 76; sleep .5; adb shell input keyevent 26
 waitlog "聽到「小寶小寶」" 20; sleep 2; adb shell dumpsys power | grep "Display Power" > shots/dark.txt; grep -q "state=OFF" shots/dark.txt || { echo "MISSING dark answer"; FAIL=1; }
 adb shell input keyevent 26; sleep 2; shot 22-woken; waitlog "回去等名字" 25; rm hold
+echo "--- Hi BoBo answers in English, a long answer is stopped by voice, the voice is changed"
+for w in bobo hixb stop; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmod 644 /data/local/tmp/$w.wav; done
+touch long; $A --es wav /data/local/tmp/bobo.wav; waitlog "聽到「Hi BoBo」" 15; sleep .3; shot 23-bobo; sleep 6; $A --es wav /data/local/tmp/stop.wav; waitlog "聽到叫停" 12; sleep .5; shot 24-stopped; rm long
+$A --es cmd stop; sleep 2; touch voice; $A --es wav /data/local/tmp/hixb.wav; waitlog "聽到「小寶小寶」" 15; waitlog "換聲音" 20; sleep 5; $A --es cmd stop; sleep 2
+grep -q ENGLISH shots/mock.txt || { echo "MISSING english"; FAIL=1; }
 $A --es page tv; sleep 1; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10
 $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd mic
+$A --es page set; sleep 1; adb shell input swipe 640 600 640 100 300; sleep 2; shot 25-settings-end
+$A --ez quit true; sleep 4; adb shell ps | grep app.xiaobao && { echo "MISSING full quit"; FAIL=1; }; adb shell dumpsys activity services app.xiaobao | grep -c EarService
+$A --es page home; sleep 6; adb shell ps | grep -q app.xiaobao || { echo "MISSING back after quit"; FAIL=1; }
 adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/second.txt; cat shots/first.txt shots/second.txt > shots/log.txt; adb shell dumpsys meminfo app.xiaobao | grep -E 'TOTAL|Native Heap' > shots/mem.txt
 cat shots/*.txt; grep -q "SECRET True" shots/tv.txt || FAIL=1; grep -q "ERROR" shots/tv.txt && FAIL=1; grep -q "FATAL" shots/log.txt && FAIL=1
 grep -q "state=ON" shots/after.txt || FAIL=1

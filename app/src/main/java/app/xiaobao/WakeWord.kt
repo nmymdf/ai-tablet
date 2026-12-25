@@ -15,6 +15,7 @@ class WakeWord(c: Context, sens: String) {
         modelConfig = OnlineModelConfig(
             transducer = OnlineTransducerModelConfig("kws/encoder.onnx", "kws/decoder.onnx", "kws/joiner.onnx"),
             tokens = "kws/tokens.txt", numThreads = 1),
+        maxActivePaths = 10,              // the usual 4 misses many people: 58 % against 82 % from a distance
         keywordsFile = "kws/$sens.txt"))
     private var stream: OnlineStream = kws.createStream()
 

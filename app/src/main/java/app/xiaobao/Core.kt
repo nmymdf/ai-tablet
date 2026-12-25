@@ -29,6 +29,8 @@ object Core {
     var onChange: (() -> Unit)? = null
     /** The user closed the screen: everything goes on by voice alone until they open it. */
     @Volatile var dark = false
+    /** Called as BoBo: this conversation is in English. */
+    @Volatile var en = false
     @Volatile var onDark: ((Boolean) -> Unit)? = null
     val main = Handler(Looper.getMainLooper())
 
@@ -56,8 +58,10 @@ object Core {
     /** The previous talk, kept in memory for a few minutes so that "tell me more" works after calling again. */
     @Volatile var recent = ""; private set
     @Volatile var endedAt = 0L
+    fun carry() { endedAt = System.currentTimeMillis(); main.post { gather() } }
+    private fun gather() { recent = msgs.takeLast(8).joinToString("\n") { (if (it.mine) "他：" else "你：") + it.text.take(300) } }
     fun clearMsgs() = main.post {
-        recent = msgs.takeLast(8).joinToString("\n") { (if (it.mine) "他：" else "你：") + it.text.take(300) }
+        gather()
         msgs.clear(); newTurn = true; onChange?.invoke() }
 
     @Volatile private var client: OkHttpClient? = null
@@ -91,6 +95,9 @@ class Prefs(c: Context) {
     var tvIp: String get() = g("tvIp"); set(v) = s("tvIp", v)
     var tvName: String get() = g("tvName"); set(v) = s("tvName", v)
     var tvPin: String get() = g("tvPin"); set(v) = s("tvPin", v)
+    /** English keeps the voice that Archie liked from the start. */
+    var voiceEn: String get() = p.getString("voiceEn", if (p.getString("voice", "") == "Charon") "Charon" else "Aoede")!!; set(v) = s("voiceEn", v)
+    var quit: Boolean get() = p.getBoolean("quit", false); set(v) { p.edit().putBoolean("quit", v).commit() }
     var tvOff: String get() = g("tvOff").ifBlank { "power" }; set(v) = s("tvOff", v)
     var tvMac: String get() = g("tvMac"); set(v) = s("tvMac", v)
     var sens: String get() = p.getString("sens", "mid")!!; set(v) { p.edit().putString("sens", v).apply() }

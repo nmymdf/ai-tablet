@@ -22,22 +22,41 @@ import kotlin.math.abs
  * The conversation voice is asked first (same person, warm tone), then the reading voice; until then a soft bell.
  */
 object Voice {
-    val voices = listOf("輕柔" to "Achernar", "溫婉" to "Vindemiatrix", "溫暖" to "Sulafat", "清亮" to "Aoede", "男聲" to "Charon")
+    val voices = listOf("輕柔" to "Achernar", "溫婉" to "Vindemiatrix", "溫暖" to "Sulafat", "清亮" to "Aoede",
+        "年輕" to "Leda", "柔順" to "Despina",
+        "男生 穩重" to "Charon", "男生 柔和" to "Enceladus", "男生 活潑" to "Puck")
+
+    /** "Another voice" takes the next one; a name takes that one. */
+    fun change(c: Context, which: String, en: Boolean): String {
+        val p = Prefs(c); val now = if (en) p.voiceEn else p.voice
+        val i = voices.indexOfFirst { it.second == now }
+        val men = voices.indices.filter { voices[it].first.startsWith("男") }
+        val n = when {
+            which.contains("男") || which == "male" -> voices.indexOfFirst { which.contains(it.first.takeLast(2)) && it.first.startsWith("男") }.takeIf { it >= 0 } ?: men[(men.indexOf(i) + 1) % men.size]
+            which == "female" -> (0..5).first { it > i || i > 4 }
+            else -> voices.indexOfFirst { which.contains(it.first) }.takeIf { it >= 0 } ?: (i + 1) % voices.size
+        }
+        if (en) p.voiceEn = voices[n].second else p.voice = voices[n].second
+        Core.log("換聲音：${voices[n].first}"); prepare(c)
+        return voices[n].first
+    }
+    fun name(v: String) = voices.firstOrNull { it.second == v }?.first ?: v
     private val lines = mapOf("here1" to "我在。", "here2" to "在。", "here3" to "我在呢。", "here4" to "嗯？", "sorry" to "連不上網路了，看一下螢幕。")
+    private val linesEn = mapOf("here1" to "I'm here.", "here2" to "Yes?", "here3" to "I'm listening.", "here4" to "Hi there.", "sorry" to "I can't reach the internet right now.")
     private var turn = 0
     @Volatile private var busy = false
     @Volatile private var pause = 0L          // after a failure, do not ask again at once
 
-    private fun file(c: Context, voice: String, id: String) = File(c.filesDir, "say3_${voice}_$id.pcm")
+    private fun file(c: Context, en: Boolean, id: String) = Prefs(c).let { File(c.filesDir, if (en) "say3_en_${it.voiceEn}_$id.pcm" else "say3_${it.voice}_$id.pcm") }
+    private fun lines(en: Boolean) = if (en) linesEn else lines
+    private fun missing(c: Context, en: Boolean) = lines(en).filter { !file(c, en, it.key).exists() }
 
-    fun has(c: Context) = file(c, Prefs(c).voice, "here1").exists()
-
-    fun play(c: Context, player: Player, id: String) {
+    fun play(c: Context, player: Player, id: String, en: Boolean = Core.en) {
         // 我在 most often, the others in between, never the same twice in a row
         val order = if (id == "here") listOf("here1", "here2", "here1", "here3", "here1", "here4") else listOf(id)
-        val f = order.indices.map { file(c, Prefs(c).voice, order[(turn + it) % order.size]) }.firstOrNull { it.exists() }
+        val f = order.indices.map { file(c, en, order[(turn + it) % order.size]) }.firstOrNull { it.exists() }
         if (id == "here") turn++
-        if (f != null) { player.clip(f.readBytes()); if (id == "here" && lines.keys.any { !file(c, Prefs(c).voice, it).exists() }) prepare(c); return }
+        if (f != null) { player.clip(f.readBytes()); if (id == "here" && missing(c, en).isNotEmpty()) prepare(c); return }
         val wav = c.resources.openRawResource(if (id == "here") R.raw.chime else R.raw.sorry).use { it.readBytes() }
         player.clip(wav.copyOfRange(44, wav.size))          // a soft bell until the voice is ready
         prepare(c)
@@ -46,48 +65,50 @@ object Voice {
     fun prepare(c: Context, done: ((Boolean) -> Unit)? = null) {
         val p = Prefs(c)
         if (p.key.isBlank() || busy || (done == null && System.currentTimeMillis() < pause)) { done?.invoke(false); return }
-        val voice = p.voice
-        val todo = lines.filter { !file(c, voice, it.key).exists() }
-        if (todo.isEmpty()) { done?.invoke(true); return }
+        if (missing(c, false).isEmpty() && missing(c, true).isEmpty()) { done?.invoke(true); return }
         busy = true
         c.filesDir.listFiles()?.filter { it.name.startsWith("say_") }?.forEach { it.delete() }     // the old greeting
         Thread {
             var ok = true
             try {
                 val chat = try { if (p.model.isNotBlank()) p.model else if (BuildConfig.HOOKS && p.ws.isNotBlank()) "test-live" else Live.models(c, p.key).firstOrNull() } catch (e: Throwable) { null }
-                val left = if (chat == null) todo else {
-                    try { live(c, p, chat, voice, todo.toList()) { id, b -> file(c, voice, id).writeBytes(trim(b)) } } catch (e: Throwable) { Core.log("語音（對話）：${e.message?.take(90)}") }
-                    todo.filter { !file(c, voice, it.key).exists() }
-                }
-                if (left.isEmpty()) { Core.log("「我在」的新聲音準備好了"); return@Thread }
-                val found = try { ttsModels(c, p.key) } catch (e: Throwable) { emptyList() }
-                val models = (listOf(p.ttsModel) + found + "gemini-2.5-flash-preview-tts").filter { it.isNotBlank() }.distinct().take(5)
-                for ((id, text) in left) {
-                    var b: ByteArray? = null
-                    for (m in models) {
-                        try { b = tts(c, p.key, m, voice, text); p.ttsModel = m; break }
-                        catch (e: Throwable) { Core.log("語音 $m 不行：${e.message?.take(90)}") }
+                for (en in listOf(false, true)) {
+                    val voice = if (en) p.voiceEn else p.voice
+                    if (chat != null && missing(c, en).isNotEmpty())
+                        try { live(c, p, chat, voice, en, missing(c, en).toList()) { id, b -> file(c, en, id).writeBytes(trim(b)) } } catch (e: Throwable) { Core.log("語音（對話）：${e.message?.take(90)}") }
+                    val left = missing(c, en)
+                    if (left.isEmpty()) continue
+                    if (left.size < 3 && !left.containsKey("here1")) continue         // enough to alternate with
+                    val found = try { ttsModels(c, p.key) } catch (e: Throwable) { emptyList() }
+                    val models = (listOf(p.ttsModel) + found + "gemini-2.5-flash-preview-tts").filter { it.isNotBlank() }.distinct().take(5)
+                    for ((id, text) in left) {
+                        var b: ByteArray? = null
+                        for (m in models) {
+                            try { b = tts(c, p.key, m, voice, text); p.ttsModel = m; break }
+                            catch (e: Throwable) { Core.log("語音 $m 不行：${e.message?.take(90)}") }
+                        }
+                        if (b == null) { ok = false; break }
+                        file(c, en, id).writeBytes(trim(b))
                     }
-                    if (b == null) { ok = false; break }
-                    file(c, voice, id).writeBytes(trim(b))
                 }
                 Core.log(if (ok) "「我在」的新聲音準備好了" else "「我在」先用鈴聲代替")
             } catch (e: Throwable) { ok = false; Core.log("準備語音出錯：$e") }
-            finally { busy = false; if (!ok) pause = System.currentTimeMillis() + 10 * 60_000; done?.invoke(ok) }
+            finally { busy = false; if (!ok || missing(c, false).isNotEmpty() || missing(c, true).isNotEmpty()) pause = System.currentTimeMillis() + 10 * 60_000; done?.invoke(ok) }
         }.also { it.isDaemon = true }.start()
     }
 
     private fun bare(t: String) = t.filter { it.isLetterOrDigit() }
 
     /** Has the conversation voice say the sentences one by one, and keeps those that it said exactly. */
-    private fun live(c: Context, p: Prefs, model: String, voice: String, all: List<Pair<String, String>>, keep: (String, ByteArray) -> Unit) {
+    private fun live(c: Context, p: Prefs, model: String, voice: String, en: Boolean, all: List<Pair<String, String>>, keep: (String, ByteArray) -> Unit) {
         val out = ByteArrayOutputStream(); var n = 0; val said = StringBuilder(); val end = LinkedBlockingQueue<String>()
         val ws = Core.http(c).newWebSocket(Request.Builder().url(Live.url(p)).build(), object : WebSocketListener() {
             override fun onOpen(w: WebSocket, r: Response) {
                 w.send(JSONObject().put("setup", JSONObject().put("model", "models/$model")
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
                         .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", voice)))))
-                    .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text",
+                    .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", if (en)
+                        "You are a voice actor. The user gives you one line. Say exactly that line in natural American English, soft, warm and smiling. Never add a word, never answer it." else
                         "你是配音員。使用者給你一句話，你就用台灣國語、非常輕柔溫暖、帶著微笑、像在耳邊輕聲說話的語氣，把那句話一字不差地唸出來。只唸那句話，不要加任何字。"))))
                     .put("outputAudioTranscription", JSONObject())).toString())
             }
@@ -103,8 +124,8 @@ object Voice {
                     if (sc.optBoolean("turnComplete")) {
                         val (id, text) = all[n]; val a = bare(said.toString()); val b = bare(text); val z = out.size()
                         // the transcript may come in simplified characters, so length and beginning are compared
-                        val same = a.isEmpty() || (kotlin.math.abs(a.length - b.length) <= 1 && a.take(1) == b.take(1))
-                        if (z > 7200 && z < 48000 * (if (b.length > 4) 7 else 4) && same) keep(id, out.toByteArray()) else Core.log("「$text」唸成「$said」，不用")
+                        val same = a.isEmpty() || (kotlin.math.abs(a.length - b.length) <= (if (en) 4 else 1) && a.take(1).equals(b.take(1), true))
+                        if (z > 7200 && z < 48000 * (if (b.length > 6) 7 else 4) && same) keep(id, out.toByteArray()) else Core.log("「$text」唸成「$said」，不用")
                         out.reset(); said.setLength(0); n++
                         if (n < all.size) ws(all[n].second) else end.offer("")
                     }

@@ -16,8 +16,9 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** One conversation with Gemini over its realtime voice connection. */
-class Live(private val c: Context, private val player: Player, private val onFail: (String) -> Unit) {
+class Live(private val c: Context, private val player: Player, private val hello: String = "", private val onFail: (String) -> Unit) {
     private val p = Prefs(c)
+    private val en = Core.en
     private val http = Core.http(c)
     private val pending = ArrayDeque<ByteArray>()     // what was said while still connecting
     @Volatile private var ws: WebSocket? = null
@@ -31,6 +32,18 @@ class Live(private val c: Context, private val player: Player, private val onFai
     private val jobs = AtomicInteger(0)
     val working: Boolean get() = jobs.get() > 0       // looking something up or operating the TV
     @Volatile var lastTool = 0L; private set
+    @Volatile private var talking = false             // Gemini is still sending the present answer
+    @Volatile private var drop = false                // told to be quiet: the rest of that answer is thrown away
+    fun hush() { drop = talking || working; player.stop(); Core.endTurn(); tvMode = false }
+    @Volatile var newVoice = ""; private set
+    private var heardText = ""                        // what came in since the last answer
+    private var spoken = ""                           // what was answered lately
+    /** Its own voice, caught by the microphone, must not count as a new question. */
+    private fun echo(t: String): Boolean {
+        fun bare(x: String) = x.filter { it.isLetterOrDigit() }.lowercase()
+        val a = bare(t)
+        return a.length >= (if (en) 14 else 6) && bare(spoken).contains(a)
+    }
     fun didTv() { tvMode = true }
     @Volatile var tvMode = false; private set         // the last thing done was a TV command
     private val t0 = System.currentTimeMillis()
@@ -103,11 +116,13 @@ class Live(private val c: Context, private val player: Player, private val onFai
     private fun setup(model: String, quick: Boolean): JSONObject {
         val now = SimpleDateFormat("yyyy年M月d日 EEEE HH:mm", Locale.TAIWAN).format(Date())
         val sys = """
-            你叫「小寶」，是放在家裡平板上的語音助手，個性親切、有耐心。現在是 $now，使用者住在${p.place.ifBlank { "台灣" }}。
-            用使用者說的語言回答：他說中文，你就用台灣習慣的國語和繁體中文；他說英文或要求練英文，你就全程用自然、道地的英文。
+            你有兩個名字：中文叫「小寶」，英文叫「BoBo」，是放在家裡平板上的語音助手，個性親切、有耐心。現在是 $now，使用者住在${p.place.ifBlank { "台灣" }}。
+            ${if (en) "He called you BoBo, so in this whole conversation you speak ONLY natural, friendly American English, even when he speaks Chinese or a tool returns Chinese; translate it. If his English has a mistake, just answer; correct it only when he asks." else
+                "他這次叫你小寶，所以你一律用台灣習慣的國語和繁體中文回答，外文名稱可以照唸。只有他明白要求說英文時才說英文。"}
             說中文時，語氣要像高級飯店的服務人員：非常輕柔、溫暖、親切、帶著微笑，像在耳邊輕聲說話，速度從容，咬字清楚，不要生硬、不要像在唸稿，也不要誇張。
             講話不要有贅字，也不要每次都用同一種開頭。不要說「好的」「好的好的」「請說」「請問還需要什麼嗎」「很高興為您服務」。直接講重點；
-            做完事的回應要自己變化、輪流換，例如「嗯，開了。」「收到。」「完成。」「調小了。」「來囉。」「沒問題。」「已執行。」，不要連續兩次用一樣的。
+            同一個答案只說一次，不要重複。呼叫工具之前先不要出聲，等結果回來再一次講完。
+            做完事的回應要自己變化、輪流換，例如「嗯，開了。」「收到。」「完成。」「調小了。」「來囉。」「沒問題。」「已執行。」，不要連續兩次用一樣的。（說英文時也一樣：不要每次都用 Sure 或 Okay 開頭，輪流用 Done. / Got it. / All set. / There you go. 這類短句。）你自己說話時不要講出「等一下」「小寶小寶」這兩個詞。
             回答要口語、簡短，通常一到三句話，因為是用聽的。不要念出網址、符號或條列編號。他要你講詳細一點，再多講。
             不確定的事就說不確定，不要編造。
             會變動的事（天氣、價錢、新聞、比賽、現任人物、店家等）一定要先用工具查，再用查到的內容回答；查不到就老實說，不要憑記憶講。
@@ -127,7 +142,7 @@ class Live(private val c: Context, private val player: Player, private val onFai
                 .put("responseModalities", JSONArray().put("AUDIO"))
                 .also { if (quick) it.put("thinkingConfig", JSONObject().put("thinkingBudget", 0)) }
                 .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig",
-                    JSONObject().put("voiceName", p.voice)))))
+                    JSONObject().put("voiceName", if (en) p.voiceEn else p.voice)))))
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sys))))
             .put("tools", tools)
             .put("inputAudioTranscription", JSONObject())
@@ -143,9 +158,15 @@ class Live(private val c: Context, private val player: Player, private val onFai
                 while (pending.isNotEmpty()) push(pending.removeFirst())
                 ready = true
             }
+            if (hello.isNotEmpty()) ws?.send(JSONObject().put("realtimeInput", JSONObject().put("text", hello)).toString())
             return
         }
         o.optJSONObject("toolCall")?.optJSONArray("functionCalls")?.let { a ->
+            for (i in 0 until a.length()) if (a.getJSONObject(i).optString("name") == "change_voice") {
+                // a voice belongs to a connection, so the conversation goes on in a new one
+                newVoice = Voice.change(c, a.getJSONObject(i).optJSONObject("args")?.optString("voice") ?: "", en); drop = true; player.stop()
+                return
+            }
             jobs.incrementAndGet()
             val on = ws
             Thread {
@@ -156,7 +177,8 @@ class Live(private val c: Context, private val player: Player, private val onFai
                         val r = if (name == "end_conversation") { wantsEnd = true; JSONObject().put("result", "ok") } else {
                             Core.doing = Tools.label(name); Core.log("$name ${f.optJSONObject("args") ?: ""}")
                             tvMode = name.startsWith("tv_") && name != "tv_youtube_search"   // that one is followed by a choice
-                            Tools.run(c, name, f.optJSONObject("args") ?: JSONObject())
+                            val said = talking          // it has announced this already
+                            Tools.run(c, name, f.optJSONObject("args") ?: JSONObject()).also { r -> if (said && tvMode && !r.has("error")) drop = true }
                         }
                         out.put(JSONObject().put("id", f.optString("id")).put("name", name).put("response", r))
                     }
@@ -166,19 +188,22 @@ class Live(private val c: Context, private val player: Player, private val onFai
             }.also { it.isDaemon = true }.start()
         }
         val sc = o.optJSONObject("serverContent") ?: return
-        if (sc.optBoolean("interrupted")) player.stop()
+        if (sc.optBoolean("interrupted")) { player.stop(); talking = false; drop = false }
         sc.optJSONObject("inputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let {
-            lastUser = System.currentTimeMillis(); Core.say(true, it)
+            heardText += it
+            if (echo(heardText)) { if (!drop) Core.log("聽到自己的聲音，不理它"); drop = true }
+            else { lastUser = System.currentTimeMillis(); drop = false; Core.say(true, it) }
         }
         sc.optJSONObject("modelTurn")?.optJSONArray("parts")?.let { a ->
             for (i in 0 until a.length()) {
                 val d = a.getJSONObject(i).optJSONObject("inlineData")?.optString("data") ?: continue
-                lastModel = System.currentTimeMillis()
+                lastModel = System.currentTimeMillis(); talking = true
+                if (drop) continue
                 player.play(Base64.decode(d, Base64.DEFAULT))
             }
         }
-        sc.optJSONObject("outputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let { Core.say(false, it) }
-        if (sc.optBoolean("turnComplete")) Core.endTurn()
+        sc.optJSONObject("outputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let { if (!drop) { spoken = (spoken + it).takeLast(400); Core.say(false, it) } }
+        if (sc.optBoolean("turnComplete")) { Core.endTurn(); talking = false; drop = false; heardText = "" }
     }
 
     private fun push(pcm: ByteArray) {

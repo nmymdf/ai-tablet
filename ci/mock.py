@@ -7,7 +7,7 @@ async def sound(ws, n):
         await ws.send(J({"serverContent": {"modelTurn": {"parts": [{"inlineData": {"mimeType": "audio/pcm;rate=24000", "data": base64.b64encode(pcm[i:i+9600]).decode()}}]}}}))
 async def h(ws):
     s = json.loads(await ws.recv())["setup"]; fs = [f["name"] for t in s.get("tools", []) for f in t.get("functionDeclarations", [])]
-    print("SETUP", s["model"], s["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"], fs, flush=True)
+    print("ENGLISH" if "ONLY natural" in json.dumps(s, ensure_ascii=False) else "", "SETUP", s["model"], s["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"], fs, flush=True)
     await ws.send(J({"setupComplete": {}})); n = loud = 0; done = 0
     async for m in ws:
         o = json.loads(m)
@@ -22,7 +22,15 @@ async def h(ws):
         a = base64.b64decode(ri["audio"]["data"]); v = struct.unpack("<%dh" % (len(a)//2), a); n += 1
         if max(map(abs, v)) > 500: loud += 1
         if done == 0 and n >= 20 and not os.path.exists("hold"):
-            done = 1; print("REPLY frames", n, "loud", loud, flush=True)
+            done = 1
+            if os.path.exists("voice"):
+                os.remove("voice"); print("ASK new voice", flush=True)
+                await ws.send(J({"toolCall": {"functionCalls": [{"id": "v1", "name": "change_voice", "args": {"voice": "next"}}]}})); continue
+            if os.path.exists("long"):
+                print("LONG answer", flush=True)
+                for _ in range(5): await sound(ws, len(pcm))
+                await ws.send(J({"serverContent": {"turnComplete": True}})); continue
+            print("REPLY frames", n, "loud", loud, flush=True)
             await ws.send(J({"serverContent": {"inputTranscription": {"text": "明天會下雨嗎"}}}))
             await ws.send(J({"toolCall": {"functionCalls": [{"id": "a1", "name": "get_weather", "args": {"place": "台北", "latitude": 25.04, "longitude": 121.56}},
                 {"id": "a2", "name": "get_news", "args": {"topic": "us"}}]}}))

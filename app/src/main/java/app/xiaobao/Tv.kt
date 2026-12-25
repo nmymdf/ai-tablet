@@ -271,7 +271,7 @@ class Tv private constructor(private val c: Context) {
     /** Asks the network card of a sleeping TV to wake up. */
     private fun knock() {
         val m = p.tvMac
-        if (m.isBlank()) return
+        if (m.isBlank()) { Core.log("不知道電視的網卡號碼，沒辦法用網路喚醒"); return }
         try {
             val a = m.split(":").map { it.toInt(16).toByte() }
             val d = ByteArray(102) { if (it < 6) -1 else a[(it - 6) % 6] }
@@ -292,14 +292,15 @@ class Tv private constructor(private val c: Context) {
         }
         if (!wake) try { Thread.sleep(300); attach(p.tvIp); return } catch (e: Throwable) {}
         val no = refused
-        if (wake) repeat(6) { knock(); Thread.sleep(1500); try { attach(p.tvIp); return } catch (e: Throwable) {} }
+        if (wake) Core.log("電視不在網路上，送出網路喚醒（${p.tvMac.takeLast(5)}）")
+        if (wake) repeat(8) { knock(); Thread.sleep(1200); try { attach(p.tvIp, 2000); Core.log("電視醒了，第 ${it + 1} 次"); return } catch (e: Throwable) {} }
         val seen = LinkedBlockingQueue<Found>()             // the router may have given the TV another address
         try {
             find { seen.offer(it) }
             val end = System.currentTimeMillis() + (if (wake) 9000 else 6000)
             while (System.currentTimeMillis() < end) {
                 val f = seen.poll(500, TimeUnit.MILLISECONDS) ?: continue
-                if (f.ip != p.tvIp) try { attach(f.ip); p.tvIp = f.ip; return } catch (e: Throwable) {}
+                if (f.ip != p.tvIp) try { attach(f.ip); Core.log("電視換了位址 ${f.ip}"); p.tvIp = f.ip; return } catch (e: Throwable) {}
             }
         } finally { stopFind() }
         throw IllegalStateException(if (no) "電視沒有接受小寶的連線，過一下再試" else if (wake) "叫不醒電視，可能待機時沒有連網" else "連不到電視，可能沒開，或不在同一個 WiFi")

@@ -1,34 +1,563 @@
-x iǎo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
-x iǎo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
-x iǎo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
-x iǎo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
-x iǎo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
-x iáo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
-x iáo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
-x iáo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
-x iáo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
-x iáo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
-iǎo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
-iǎo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
-iǎo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
-iǎo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
-iǎo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
-iáo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
-iáo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
-iáo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
-iáo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
-iáo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
-ǎo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
-ǎo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
-ǎo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
-ǎo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
-ǎo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
-b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
-b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
-b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
-b áo x iǎo b ǎo :1.5 #0.25 @小寶小寶
-b áo x iáo b ǎo :1.5 #0.25 @小寶小寶
-b áo j iǎo b ǎo :1.5 #0.25 @小寶小寶
-b ào x iǎo b ǎo :1.5 #0.25 @小寶小寶
-b ào x iáo b ǎo :1.5 #0.25 @小寶小寶
-b ào j iǎo b ǎo :1.5 #0.25 @小寶小寶
+áo b ǎo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+áo b ǎo x iǎo b áo :1.5 #0.2 @小寶小寶
+áo b ǎo x iǎo b ào :1.5 #0.2 @小寶小寶
+áo b ǎo x iáo b ǎo :1.5 #0.2 @小寶小寶
+áo b ǎo x iáo b áo :1.5 #0.2 @小寶小寶
+áo b ǎo x iáo b ào :1.5 #0.2 @小寶小寶
+áo b ǎo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+áo b ǎo j iǎo b áo :1.5 #0.2 @小寶小寶
+áo b ǎo j iǎo b ào :1.5 #0.2 @小寶小寶
+áo b ǎo iǎo b ǎo :1.5 #0.2 @小寶小寶
+áo b ǎo iǎo b áo :1.5 #0.2 @小寶小寶
+áo b ǎo iǎo b ào :1.5 #0.2 @小寶小寶
+áo b áo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+áo b áo x iǎo b áo :1.5 #0.2 @小寶小寶
+áo b áo x iǎo b ào :1.5 #0.2 @小寶小寶
+áo b áo x iáo b ǎo :1.5 #0.2 @小寶小寶
+áo b áo x iáo b áo :1.5 #0.2 @小寶小寶
+áo b áo x iáo b ào :1.5 #0.2 @小寶小寶
+áo b áo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+áo b áo j iǎo b áo :1.5 #0.2 @小寶小寶
+áo b áo j iǎo b ào :1.5 #0.2 @小寶小寶
+áo b áo iǎo b ǎo :1.5 #0.2 @小寶小寶
+áo b áo iǎo b áo :1.5 #0.2 @小寶小寶
+áo b áo iǎo b ào :1.5 #0.2 @小寶小寶
+ǎo b ǎo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+ǎo b ǎo x iǎo b áo :1.5 #0.2 @小寶小寶
+ǎo b ǎo x iǎo b ào :1.5 #0.2 @小寶小寶
+ǎo b ǎo x iáo b ǎo :1.5 #0.2 @小寶小寶
+ǎo b ǎo x iáo b áo :1.5 #0.2 @小寶小寶
+ǎo b ǎo x iáo b ào :1.5 #0.2 @小寶小寶
+ǎo b ǎo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+ǎo b ǎo j iǎo b áo :1.5 #0.2 @小寶小寶
+ǎo b ǎo j iǎo b ào :1.5 #0.2 @小寶小寶
+ǎo b ǎo iǎo b ǎo :1.5 #0.2 @小寶小寶
+ǎo b ǎo iǎo b áo :1.5 #0.2 @小寶小寶
+ǎo b ǎo iǎo b ào :1.5 #0.2 @小寶小寶
+ǎo b áo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+ǎo b áo x iǎo b áo :1.5 #0.2 @小寶小寶
+ǎo b áo x iǎo b ào :1.5 #0.2 @小寶小寶
+ǎo b áo x iáo b ǎo :1.5 #0.2 @小寶小寶
+ǎo b áo x iáo b áo :1.5 #0.2 @小寶小寶
+ǎo b áo x iáo b ào :1.5 #0.2 @小寶小寶
+ǎo b áo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+ǎo b áo j iǎo b áo :1.5 #0.2 @小寶小寶
+ǎo b áo j iǎo b ào :1.5 #0.2 @小寶小寶
+ǎo b áo iǎo b ǎo :1.5 #0.2 @小寶小寶
+ǎo b áo iǎo b áo :1.5 #0.2 @小寶小寶
+ǎo b áo iǎo b ào :1.5 #0.2 @小寶小寶
+iǎo b ǎo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+iǎo b ǎo x iǎo b áo :1.5 #0.2 @小寶小寶
+iǎo b ǎo x iǎo b ào :1.5 #0.2 @小寶小寶
+iǎo b ǎo x iáo b ǎo :1.5 #0.2 @小寶小寶
+iǎo b ǎo x iáo b áo :1.5 #0.2 @小寶小寶
+iǎo b ǎo x iáo b ào :1.5 #0.2 @小寶小寶
+iǎo b ǎo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+iǎo b ǎo j iǎo b áo :1.5 #0.2 @小寶小寶
+iǎo b ǎo j iǎo b ào :1.5 #0.2 @小寶小寶
+iǎo b ǎo iǎo b ǎo :1.5 #0.2 @小寶小寶
+iǎo b ǎo iǎo b áo :1.5 #0.2 @小寶小寶
+iǎo b ǎo iǎo b ào :1.5 #0.2 @小寶小寶
+iǎo b áo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+iǎo b áo x iǎo b áo :1.5 #0.2 @小寶小寶
+iǎo b áo x iǎo b ào :1.5 #0.2 @小寶小寶
+iǎo b áo x iáo b ǎo :1.5 #0.2 @小寶小寶
+iǎo b áo x iáo b áo :1.5 #0.2 @小寶小寶
+iǎo b áo x iáo b ào :1.5 #0.2 @小寶小寶
+iǎo b áo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+iǎo b áo j iǎo b áo :1.5 #0.2 @小寶小寶
+iǎo b áo j iǎo b ào :1.5 #0.2 @小寶小寶
+iǎo b áo iǎo b ǎo :1.5 #0.2 @小寶小寶
+iǎo b áo iǎo b áo :1.5 #0.2 @小寶小寶
+iǎo b áo iǎo b ào :1.5 #0.2 @小寶小寶
+iáo b ǎo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+iáo b ǎo x iǎo b áo :1.5 #0.2 @小寶小寶
+iáo b ǎo x iǎo b ào :1.5 #0.2 @小寶小寶
+iáo b ǎo x iáo b ǎo :1.5 #0.2 @小寶小寶
+iáo b ǎo x iáo b áo :1.5 #0.2 @小寶小寶
+iáo b ǎo x iáo b ào :1.5 #0.2 @小寶小寶
+iáo b ǎo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+iáo b ǎo j iǎo b áo :1.5 #0.2 @小寶小寶
+iáo b ǎo j iǎo b ào :1.5 #0.2 @小寶小寶
+iáo b ǎo iǎo b ǎo :1.5 #0.2 @小寶小寶
+iáo b ǎo iǎo b áo :1.5 #0.2 @小寶小寶
+iáo b ǎo iǎo b ào :1.5 #0.2 @小寶小寶
+iáo b áo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+iáo b áo x iǎo b áo :1.5 #0.2 @小寶小寶
+iáo b áo x iǎo b ào :1.5 #0.2 @小寶小寶
+iáo b áo x iáo b ǎo :1.5 #0.2 @小寶小寶
+iáo b áo x iáo b áo :1.5 #0.2 @小寶小寶
+iáo b áo x iáo b ào :1.5 #0.2 @小寶小寶
+iáo b áo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+iáo b áo j iǎo b áo :1.5 #0.2 @小寶小寶
+iáo b áo j iǎo b ào :1.5 #0.2 @小寶小寶
+iáo b áo iǎo b ǎo :1.5 #0.2 @小寶小寶
+iáo b áo iǎo b áo :1.5 #0.2 @小寶小寶
+iáo b áo iǎo b ào :1.5 #0.2 @小寶小寶
+iāo b ǎo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+iāo b ǎo x iǎo b áo :1.5 #0.2 @小寶小寶
+iāo b ǎo x iǎo b ào :1.5 #0.2 @小寶小寶
+iāo b ǎo x iáo b ǎo :1.5 #0.2 @小寶小寶
+iāo b ǎo x iáo b áo :1.5 #0.2 @小寶小寶
+iāo b ǎo x iáo b ào :1.5 #0.2 @小寶小寶
+iāo b ǎo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+iāo b ǎo j iǎo b áo :1.5 #0.2 @小寶小寶
+iāo b ǎo j iǎo b ào :1.5 #0.2 @小寶小寶
+iāo b ǎo iǎo b ǎo :1.5 #0.2 @小寶小寶
+iāo b ǎo iǎo b áo :1.5 #0.2 @小寶小寶
+iāo b ǎo iǎo b ào :1.5 #0.2 @小寶小寶
+iāo b áo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+iāo b áo x iǎo b áo :1.5 #0.2 @小寶小寶
+iāo b áo x iǎo b ào :1.5 #0.2 @小寶小寶
+iāo b áo x iáo b ǎo :1.5 #0.2 @小寶小寶
+iāo b áo x iáo b áo :1.5 #0.2 @小寶小寶
+iāo b áo x iáo b ào :1.5 #0.2 @小寶小寶
+iāo b áo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+iāo b áo j iǎo b áo :1.5 #0.2 @小寶小寶
+iāo b áo j iǎo b ào :1.5 #0.2 @小寶小寶
+iāo b áo iǎo b ǎo :1.5 #0.2 @小寶小寶
+iāo b áo iǎo b áo :1.5 #0.2 @小寶小寶
+iāo b áo iǎo b ào :1.5 #0.2 @小寶小寶
+x iǎo b ǎo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iǎo b ǎo x iǎo b áo :1.5 #0.2 @小寶小寶
+x iǎo b ǎo x iǎo b ào :1.5 #0.2 @小寶小寶
+x iǎo b ǎo x iáo b ǎo :1.5 #0.2 @小寶小寶
+x iǎo b ǎo x iáo b áo :1.5 #0.2 @小寶小寶
+x iǎo b ǎo x iáo b ào :1.5 #0.2 @小寶小寶
+x iǎo b ǎo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iǎo b ǎo j iǎo b áo :1.5 #0.2 @小寶小寶
+x iǎo b ǎo j iǎo b ào :1.5 #0.2 @小寶小寶
+x iǎo b ǎo iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iǎo b ǎo iǎo b áo :1.5 #0.2 @小寶小寶
+x iǎo b ǎo iǎo b ào :1.5 #0.2 @小寶小寶
+x iǎo b áo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iǎo b áo x iǎo b áo :1.5 #0.2 @小寶小寶
+x iǎo b áo x iǎo b ào :1.5 #0.2 @小寶小寶
+x iǎo b áo x iáo b ǎo :1.5 #0.2 @小寶小寶
+x iǎo b áo x iáo b áo :1.5 #0.2 @小寶小寶
+x iǎo b áo x iáo b ào :1.5 #0.2 @小寶小寶
+x iǎo b áo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iǎo b áo j iǎo b áo :1.5 #0.2 @小寶小寶
+x iǎo b áo j iǎo b ào :1.5 #0.2 @小寶小寶
+x iǎo b áo iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iǎo b áo iǎo b áo :1.5 #0.2 @小寶小寶
+x iǎo b áo iǎo b ào :1.5 #0.2 @小寶小寶
+x iáo b ǎo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iáo b ǎo x iǎo b áo :1.5 #0.2 @小寶小寶
+x iáo b ǎo x iǎo b ào :1.5 #0.2 @小寶小寶
+x iáo b ǎo x iáo b ǎo :1.5 #0.2 @小寶小寶
+x iáo b ǎo x iáo b áo :1.5 #0.2 @小寶小寶
+x iáo b ǎo x iáo b ào :1.5 #0.2 @小寶小寶
+x iáo b ǎo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iáo b ǎo j iǎo b áo :1.5 #0.2 @小寶小寶
+x iáo b ǎo j iǎo b ào :1.5 #0.2 @小寶小寶
+x iáo b ǎo iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iáo b ǎo iǎo b áo :1.5 #0.2 @小寶小寶
+x iáo b ǎo iǎo b ào :1.5 #0.2 @小寶小寶
+x iáo b áo x iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iáo b áo x iǎo b áo :1.5 #0.2 @小寶小寶
+x iáo b áo x iǎo b ào :1.5 #0.2 @小寶小寶
+x iáo b áo x iáo b ǎo :1.5 #0.2 @小寶小寶
+x iáo b áo x iáo b áo :1.5 #0.2 @小寶小寶
+x iáo b áo x iáo b ào :1.5 #0.2 @小寶小寶
+x iáo b áo j iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iáo b áo j iǎo b áo :1.5 #0.2 @小寶小寶
+x iáo b áo j iǎo b ào :1.5 #0.2 @小寶小寶
+x iáo b áo iǎo b ǎo :1.5 #0.2 @小寶小寶
+x iáo b áo iǎo b áo :1.5 #0.2 @小寶小寶
+x iáo b áo iǎo b ào :1.5 #0.2 @小寶小寶
+b ǎo x iǎo b ǎo :1.5 #0.3 @小寶小寶
+b ǎo x iáo b ǎo :1.5 #0.3 @小寶小寶
+b áo x iǎo b ǎo :1.5 #0.3 @小寶小寶
+b áo x iáo b ǎo :1.5 #0.3 @小寶小寶
+āi x iǎo b ǎo :1.5 #0.2 @小寶
+āi x iǎo b áo :1.5 #0.2 @小寶
+āi x iǎo b ào :1.5 #0.2 @小寶
+āi x iáo b ǎo :1.5 #0.2 @小寶
+āi x iáo b áo :1.5 #0.2 @小寶
+āi x iáo b ào :1.5 #0.2 @小寶
+āi j iǎo b ǎo :1.5 #0.2 @小寶
+āi j iǎo b áo :1.5 #0.2 @小寶
+āi j iǎo b ào :1.5 #0.2 @小寶
+āi q iáo b ǎo :1.5 #0.2 @小寶
+āi q iáo b áo :1.5 #0.2 @小寶
+āi q iáo b ào :1.5 #0.2 @小寶
+āi iǎo b ǎo :1.5 #0.2 @小寶
+āi iǎo b áo :1.5 #0.2 @小寶
+āi iǎo b ào :1.5 #0.2 @小寶
+ài x iǎo b ǎo :1.5 #0.2 @小寶
+ài x iǎo b áo :1.5 #0.2 @小寶
+ài x iǎo b ào :1.5 #0.2 @小寶
+ài x iáo b ǎo :1.5 #0.2 @小寶
+ài x iáo b áo :1.5 #0.2 @小寶
+ài x iáo b ào :1.5 #0.2 @小寶
+ài j iǎo b ǎo :1.5 #0.2 @小寶
+ài j iǎo b áo :1.5 #0.2 @小寶
+ài j iǎo b ào :1.5 #0.2 @小寶
+ài q iáo b ǎo :1.5 #0.2 @小寶
+ài q iáo b áo :1.5 #0.2 @小寶
+ài q iáo b ào :1.5 #0.2 @小寶
+ài iǎo b ǎo :1.5 #0.2 @小寶
+ài iǎo b áo :1.5 #0.2 @小寶
+ài iǎo b ào :1.5 #0.2 @小寶
+ái x iǎo b ǎo :1.5 #0.2 @小寶
+ái x iǎo b áo :1.5 #0.2 @小寶
+ái x iǎo b ào :1.5 #0.2 @小寶
+ái x iáo b ǎo :1.5 #0.2 @小寶
+ái x iáo b áo :1.5 #0.2 @小寶
+ái x iáo b ào :1.5 #0.2 @小寶
+ái j iǎo b ǎo :1.5 #0.2 @小寶
+ái j iǎo b áo :1.5 #0.2 @小寶
+ái j iǎo b ào :1.5 #0.2 @小寶
+ái q iáo b ǎo :1.5 #0.2 @小寶
+ái q iáo b áo :1.5 #0.2 @小寶
+ái q iáo b ào :1.5 #0.2 @小寶
+ái iǎo b ǎo :1.5 #0.2 @小寶
+ái iǎo b áo :1.5 #0.2 @小寶
+ái iǎo b ào :1.5 #0.2 @小寶
+ǎi x iǎo b ǎo :1.5 #0.2 @小寶
+ǎi x iǎo b áo :1.5 #0.2 @小寶
+ǎi x iǎo b ào :1.5 #0.2 @小寶
+ǎi x iáo b ǎo :1.5 #0.2 @小寶
+ǎi x iáo b áo :1.5 #0.2 @小寶
+ǎi x iáo b ào :1.5 #0.2 @小寶
+ǎi j iǎo b ǎo :1.5 #0.2 @小寶
+ǎi j iǎo b áo :1.5 #0.2 @小寶
+ǎi j iǎo b ào :1.5 #0.2 @小寶
+ǎi q iáo b ǎo :1.5 #0.2 @小寶
+ǎi q iáo b áo :1.5 #0.2 @小寶
+ǎi q iáo b ào :1.5 #0.2 @小寶
+ǎi iǎo b ǎo :1.5 #0.2 @小寶
+ǎi iǎo b áo :1.5 #0.2 @小寶
+ǎi iǎo b ào :1.5 #0.2 @小寶
+AY1 x iǎo b ǎo :1.5 #0.2 @小寶
+AY1 x iǎo b áo :1.5 #0.2 @小寶
+AY1 x iǎo b ào :1.5 #0.2 @小寶
+AY1 x iáo b ǎo :1.5 #0.2 @小寶
+AY1 x iáo b áo :1.5 #0.2 @小寶
+AY1 x iáo b ào :1.5 #0.2 @小寶
+AY1 j iǎo b ǎo :1.5 #0.2 @小寶
+AY1 j iǎo b áo :1.5 #0.2 @小寶
+AY1 j iǎo b ào :1.5 #0.2 @小寶
+AY1 q iáo b ǎo :1.5 #0.2 @小寶
+AY1 q iáo b áo :1.5 #0.2 @小寶
+AY1 q iáo b ào :1.5 #0.2 @小寶
+AY1 iǎo b ǎo :1.5 #0.2 @小寶
+AY1 iǎo b áo :1.5 #0.2 @小寶
+AY1 iǎo b ào :1.5 #0.2 @小寶
+ēi x iǎo b ǎo :1.5 #0.2 @小寶
+ēi x iǎo b áo :1.5 #0.2 @小寶
+ēi x iǎo b ào :1.5 #0.2 @小寶
+ēi x iáo b ǎo :1.5 #0.2 @小寶
+ēi x iáo b áo :1.5 #0.2 @小寶
+ēi x iáo b ào :1.5 #0.2 @小寶
+ēi j iǎo b ǎo :1.5 #0.2 @小寶
+ēi j iǎo b áo :1.5 #0.2 @小寶
+ēi j iǎo b ào :1.5 #0.2 @小寶
+ēi q iáo b ǎo :1.5 #0.2 @小寶
+ēi q iáo b áo :1.5 #0.2 @小寶
+ēi q iáo b ào :1.5 #0.2 @小寶
+ēi iǎo b ǎo :1.5 #0.2 @小寶
+ēi iǎo b áo :1.5 #0.2 @小寶
+ēi iǎo b ào :1.5 #0.2 @小寶
+EY1 x iǎo b ǎo :1.5 #0.2 @小寶
+EY1 x iǎo b áo :1.5 #0.2 @小寶
+EY1 x iǎo b ào :1.5 #0.2 @小寶
+EY1 x iáo b ǎo :1.5 #0.2 @小寶
+EY1 x iáo b áo :1.5 #0.2 @小寶
+EY1 x iáo b ào :1.5 #0.2 @小寶
+EY1 j iǎo b ǎo :1.5 #0.2 @小寶
+EY1 j iǎo b áo :1.5 #0.2 @小寶
+EY1 j iǎo b ào :1.5 #0.2 @小寶
+EY1 q iáo b ǎo :1.5 #0.2 @小寶
+EY1 q iáo b áo :1.5 #0.2 @小寶
+EY1 q iáo b ào :1.5 #0.2 @小寶
+EY1 iǎo b ǎo :1.5 #0.2 @小寶
+EY1 iǎo b áo :1.5 #0.2 @小寶
+EY1 iǎo b ào :1.5 #0.2 @小寶
+āi b ō b ō :1.5 #0.26 @BoBo
+āi b ō g uō :1.5 #0.26 @BoBo
+āi b ō g uó :1.5 #0.26 @BoBo
+āi b ō B OW1 :1.5 #0.26 @BoBo
+āi b ō B OW0 :1.5 #0.26 @BoBo
+āi b ō b ó :1.5 #0.26 @BoBo
+āi b ō b o :1.5 #0.26 @BoBo
+āi b ō g uò :1.5 #0.26 @BoBo
+āi g uō b ō :1.5 #0.26 @BoBo
+āi g uō g uō :1.5 #0.26 @BoBo
+āi g uō g uó :1.5 #0.26 @BoBo
+āi g uō B OW1 :1.5 #0.26 @BoBo
+āi g uō B OW0 :1.5 #0.26 @BoBo
+āi g uō b ó :1.5 #0.26 @BoBo
+āi g uō b o :1.5 #0.26 @BoBo
+āi g uō g uò :1.5 #0.26 @BoBo
+āi g uó b ō :1.5 #0.26 @BoBo
+āi g uó g uō :1.5 #0.26 @BoBo
+āi g uó g uó :1.5 #0.26 @BoBo
+āi g uó B OW1 :1.5 #0.26 @BoBo
+āi g uó B OW0 :1.5 #0.26 @BoBo
+āi g uó b ó :1.5 #0.26 @BoBo
+āi g uó b o :1.5 #0.26 @BoBo
+āi g uó g uò :1.5 #0.26 @BoBo
+āi B OW1 b ō :1.5 #0.26 @BoBo
+āi B OW1 g uō :1.5 #0.26 @BoBo
+āi B OW1 g uó :1.5 #0.26 @BoBo
+āi B OW1 B OW1 :1.5 #0.26 @BoBo
+āi B OW1 B OW0 :1.5 #0.26 @BoBo
+āi B OW1 b ó :1.5 #0.26 @BoBo
+āi B OW1 b o :1.5 #0.26 @BoBo
+āi B OW1 g uò :1.5 #0.26 @BoBo
+āi b ó b ō :1.5 #0.26 @BoBo
+āi b ó g uō :1.5 #0.26 @BoBo
+āi b ó g uó :1.5 #0.26 @BoBo
+āi b ó B OW1 :1.5 #0.26 @BoBo
+āi b ó B OW0 :1.5 #0.26 @BoBo
+āi b ó b ó :1.5 #0.26 @BoBo
+āi b ó b o :1.5 #0.26 @BoBo
+āi b ó g uò :1.5 #0.26 @BoBo
+ài b ō b ō :1.5 #0.26 @BoBo
+ài b ō g uō :1.5 #0.26 @BoBo
+ài b ō g uó :1.5 #0.26 @BoBo
+ài b ō B OW1 :1.5 #0.26 @BoBo
+ài b ō B OW0 :1.5 #0.26 @BoBo
+ài b ō b ó :1.5 #0.26 @BoBo
+ài b ō b o :1.5 #0.26 @BoBo
+ài b ō g uò :1.5 #0.26 @BoBo
+ài g uō b ō :1.5 #0.26 @BoBo
+ài g uō g uō :1.5 #0.26 @BoBo
+ài g uō g uó :1.5 #0.26 @BoBo
+ài g uō B OW1 :1.5 #0.26 @BoBo
+ài g uō B OW0 :1.5 #0.26 @BoBo
+ài g uō b ó :1.5 #0.26 @BoBo
+ài g uō b o :1.5 #0.26 @BoBo
+ài g uō g uò :1.5 #0.26 @BoBo
+ài g uó b ō :1.5 #0.26 @BoBo
+ài g uó g uō :1.5 #0.26 @BoBo
+ài g uó g uó :1.5 #0.26 @BoBo
+ài g uó B OW1 :1.5 #0.26 @BoBo
+ài g uó B OW0 :1.5 #0.26 @BoBo
+ài g uó b ó :1.5 #0.26 @BoBo
+ài g uó b o :1.5 #0.26 @BoBo
+ài g uó g uò :1.5 #0.26 @BoBo
+ài B OW1 b ō :1.5 #0.26 @BoBo
+ài B OW1 g uō :1.5 #0.26 @BoBo
+ài B OW1 g uó :1.5 #0.26 @BoBo
+ài B OW1 B OW1 :1.5 #0.26 @BoBo
+ài B OW1 B OW0 :1.5 #0.26 @BoBo
+ài B OW1 b ó :1.5 #0.26 @BoBo
+ài B OW1 b o :1.5 #0.26 @BoBo
+ài B OW1 g uò :1.5 #0.26 @BoBo
+ài b ó b ō :1.5 #0.26 @BoBo
+ài b ó g uō :1.5 #0.26 @BoBo
+ài b ó g uó :1.5 #0.26 @BoBo
+ài b ó B OW1 :1.5 #0.26 @BoBo
+ài b ó B OW0 :1.5 #0.26 @BoBo
+ài b ó b ó :1.5 #0.26 @BoBo
+ài b ó b o :1.5 #0.26 @BoBo
+ài b ó g uò :1.5 #0.26 @BoBo
+ái b ō b ō :1.5 #0.26 @BoBo
+ái b ō g uō :1.5 #0.26 @BoBo
+ái b ō g uó :1.5 #0.26 @BoBo
+ái b ō B OW1 :1.5 #0.26 @BoBo
+ái b ō B OW0 :1.5 #0.26 @BoBo
+ái b ō b ó :1.5 #0.26 @BoBo
+ái b ō b o :1.5 #0.26 @BoBo
+ái b ō g uò :1.5 #0.26 @BoBo
+ái g uō b ō :1.5 #0.26 @BoBo
+ái g uō g uō :1.5 #0.26 @BoBo
+ái g uō g uó :1.5 #0.26 @BoBo
+ái g uō B OW1 :1.5 #0.26 @BoBo
+ái g uō B OW0 :1.5 #0.26 @BoBo
+ái g uō b ó :1.5 #0.26 @BoBo
+ái g uō b o :1.5 #0.26 @BoBo
+ái g uō g uò :1.5 #0.26 @BoBo
+ái g uó b ō :1.5 #0.26 @BoBo
+ái g uó g uō :1.5 #0.26 @BoBo
+ái g uó g uó :1.5 #0.26 @BoBo
+ái g uó B OW1 :1.5 #0.26 @BoBo
+ái g uó B OW0 :1.5 #0.26 @BoBo
+ái g uó b ó :1.5 #0.26 @BoBo
+ái g uó b o :1.5 #0.26 @BoBo
+ái g uó g uò :1.5 #0.26 @BoBo
+ái B OW1 b ō :1.5 #0.26 @BoBo
+ái B OW1 g uō :1.5 #0.26 @BoBo
+ái B OW1 g uó :1.5 #0.26 @BoBo
+ái B OW1 B OW1 :1.5 #0.26 @BoBo
+ái B OW1 B OW0 :1.5 #0.26 @BoBo
+ái B OW1 b ó :1.5 #0.26 @BoBo
+ái B OW1 b o :1.5 #0.26 @BoBo
+ái B OW1 g uò :1.5 #0.26 @BoBo
+ái b ó b ō :1.5 #0.26 @BoBo
+ái b ó g uō :1.5 #0.26 @BoBo
+ái b ó g uó :1.5 #0.26 @BoBo
+ái b ó B OW1 :1.5 #0.26 @BoBo
+ái b ó B OW0 :1.5 #0.26 @BoBo
+ái b ó b ó :1.5 #0.26 @BoBo
+ái b ó b o :1.5 #0.26 @BoBo
+ái b ó g uò :1.5 #0.26 @BoBo
+ǎi b ō b ō :1.5 #0.26 @BoBo
+ǎi b ō g uō :1.5 #0.26 @BoBo
+ǎi b ō g uó :1.5 #0.26 @BoBo
+ǎi b ō B OW1 :1.5 #0.26 @BoBo
+ǎi b ō B OW0 :1.5 #0.26 @BoBo
+ǎi b ō b ó :1.5 #0.26 @BoBo
+ǎi b ō b o :1.5 #0.26 @BoBo
+ǎi b ō g uò :1.5 #0.26 @BoBo
+ǎi g uō b ō :1.5 #0.26 @BoBo
+ǎi g uō g uō :1.5 #0.26 @BoBo
+ǎi g uō g uó :1.5 #0.26 @BoBo
+ǎi g uō B OW1 :1.5 #0.26 @BoBo
+ǎi g uō B OW0 :1.5 #0.26 @BoBo
+ǎi g uō b ó :1.5 #0.26 @BoBo
+ǎi g uō b o :1.5 #0.26 @BoBo
+ǎi g uō g uò :1.5 #0.26 @BoBo
+ǎi g uó b ō :1.5 #0.26 @BoBo
+ǎi g uó g uō :1.5 #0.26 @BoBo
+ǎi g uó g uó :1.5 #0.26 @BoBo
+ǎi g uó B OW1 :1.5 #0.26 @BoBo
+ǎi g uó B OW0 :1.5 #0.26 @BoBo
+ǎi g uó b ó :1.5 #0.26 @BoBo
+ǎi g uó b o :1.5 #0.26 @BoBo
+ǎi g uó g uò :1.5 #0.26 @BoBo
+ǎi B OW1 b ō :1.5 #0.26 @BoBo
+ǎi B OW1 g uō :1.5 #0.26 @BoBo
+ǎi B OW1 g uó :1.5 #0.26 @BoBo
+ǎi B OW1 B OW1 :1.5 #0.26 @BoBo
+ǎi B OW1 B OW0 :1.5 #0.26 @BoBo
+ǎi B OW1 b ó :1.5 #0.26 @BoBo
+ǎi B OW1 b o :1.5 #0.26 @BoBo
+ǎi B OW1 g uò :1.5 #0.26 @BoBo
+ǎi b ó b ō :1.5 #0.26 @BoBo
+ǎi b ó g uō :1.5 #0.26 @BoBo
+ǎi b ó g uó :1.5 #0.26 @BoBo
+ǎi b ó B OW1 :1.5 #0.26 @BoBo
+ǎi b ó B OW0 :1.5 #0.26 @BoBo
+ǎi b ó b ó :1.5 #0.26 @BoBo
+ǎi b ó b o :1.5 #0.26 @BoBo
+ǎi b ó g uò :1.5 #0.26 @BoBo
+AY1 b ō b ō :1.5 #0.26 @BoBo
+AY1 b ō g uō :1.5 #0.26 @BoBo
+AY1 b ō g uó :1.5 #0.26 @BoBo
+AY1 b ō B OW1 :1.5 #0.26 @BoBo
+AY1 b ō B OW0 :1.5 #0.26 @BoBo
+AY1 b ō b ó :1.5 #0.26 @BoBo
+AY1 b ō b o :1.5 #0.26 @BoBo
+AY1 b ō g uò :1.5 #0.26 @BoBo
+AY1 g uō b ō :1.5 #0.26 @BoBo
+AY1 g uō g uō :1.5 #0.26 @BoBo
+AY1 g uō g uó :1.5 #0.26 @BoBo
+AY1 g uō B OW1 :1.5 #0.26 @BoBo
+AY1 g uō B OW0 :1.5 #0.26 @BoBo
+AY1 g uō b ó :1.5 #0.26 @BoBo
+AY1 g uō b o :1.5 #0.26 @BoBo
+AY1 g uō g uò :1.5 #0.26 @BoBo
+AY1 g uó b ō :1.5 #0.26 @BoBo
+AY1 g uó g uō :1.5 #0.26 @BoBo
+AY1 g uó g uó :1.5 #0.26 @BoBo
+AY1 g uó B OW1 :1.5 #0.26 @BoBo
+AY1 g uó B OW0 :1.5 #0.26 @BoBo
+AY1 g uó b ó :1.5 #0.26 @BoBo
+AY1 g uó b o :1.5 #0.26 @BoBo
+AY1 g uó g uò :1.5 #0.26 @BoBo
+AY1 B OW1 b ō :1.5 #0.26 @BoBo
+AY1 B OW1 g uō :1.5 #0.26 @BoBo
+AY1 B OW1 g uó :1.5 #0.26 @BoBo
+AY1 B OW1 B OW1 :1.5 #0.26 @BoBo
+AY1 B OW1 B OW0 :1.5 #0.26 @BoBo
+AY1 B OW1 b ó :1.5 #0.26 @BoBo
+AY1 B OW1 b o :1.5 #0.26 @BoBo
+AY1 B OW1 g uò :1.5 #0.26 @BoBo
+AY1 b ó b ō :1.5 #0.26 @BoBo
+AY1 b ó g uō :1.5 #0.26 @BoBo
+AY1 b ó g uó :1.5 #0.26 @BoBo
+AY1 b ó B OW1 :1.5 #0.26 @BoBo
+AY1 b ó B OW0 :1.5 #0.26 @BoBo
+AY1 b ó b ó :1.5 #0.26 @BoBo
+AY1 b ó b o :1.5 #0.26 @BoBo
+AY1 b ó g uò :1.5 #0.26 @BoBo
+ēi b ō b ō :1.5 #0.26 @BoBo
+ēi b ō g uō :1.5 #0.26 @BoBo
+ēi b ō g uó :1.5 #0.26 @BoBo
+ēi b ō B OW1 :1.5 #0.26 @BoBo
+ēi b ō B OW0 :1.5 #0.26 @BoBo
+ēi b ō b ó :1.5 #0.26 @BoBo
+ēi b ō b o :1.5 #0.26 @BoBo
+ēi b ō g uò :1.5 #0.26 @BoBo
+ēi g uō b ō :1.5 #0.26 @BoBo
+ēi g uō g uō :1.5 #0.26 @BoBo
+ēi g uō g uó :1.5 #0.26 @BoBo
+ēi g uō B OW1 :1.5 #0.26 @BoBo
+ēi g uō B OW0 :1.5 #0.26 @BoBo
+ēi g uō b ó :1.5 #0.26 @BoBo
+ēi g uō b o :1.5 #0.26 @BoBo
+ēi g uō g uò :1.5 #0.26 @BoBo
+ēi g uó b ō :1.5 #0.26 @BoBo
+ēi g uó g uō :1.5 #0.26 @BoBo
+ēi g uó g uó :1.5 #0.26 @BoBo
+ēi g uó B OW1 :1.5 #0.26 @BoBo
+ēi g uó B OW0 :1.5 #0.26 @BoBo
+ēi g uó b ó :1.5 #0.26 @BoBo
+ēi g uó b o :1.5 #0.26 @BoBo
+ēi g uó g uò :1.5 #0.26 @BoBo
+ēi B OW1 b ō :1.5 #0.26 @BoBo
+ēi B OW1 g uō :1.5 #0.26 @BoBo
+ēi B OW1 g uó :1.5 #0.26 @BoBo
+ēi B OW1 B OW1 :1.5 #0.26 @BoBo
+ēi B OW1 B OW0 :1.5 #0.26 @BoBo
+ēi B OW1 b ó :1.5 #0.26 @BoBo
+ēi B OW1 b o :1.5 #0.26 @BoBo
+ēi B OW1 g uò :1.5 #0.26 @BoBo
+ēi b ó b ō :1.5 #0.26 @BoBo
+ēi b ó g uō :1.5 #0.26 @BoBo
+ēi b ó g uó :1.5 #0.26 @BoBo
+ēi b ó B OW1 :1.5 #0.26 @BoBo
+ēi b ó B OW0 :1.5 #0.26 @BoBo
+ēi b ó b ó :1.5 #0.26 @BoBo
+ēi b ó b o :1.5 #0.26 @BoBo
+ēi b ó g uò :1.5 #0.26 @BoBo
+EY1 b ō b ō :1.5 #0.26 @BoBo
+EY1 b ō g uō :1.5 #0.26 @BoBo
+EY1 b ō g uó :1.5 #0.26 @BoBo
+EY1 b ō B OW1 :1.5 #0.26 @BoBo
+EY1 b ō B OW0 :1.5 #0.26 @BoBo
+EY1 b ō b ó :1.5 #0.26 @BoBo
+EY1 b ō b o :1.5 #0.26 @BoBo
+EY1 b ō g uò :1.5 #0.26 @BoBo
+EY1 g uō b ō :1.5 #0.26 @BoBo
+EY1 g uō g uō :1.5 #0.26 @BoBo
+EY1 g uō g uó :1.5 #0.26 @BoBo
+EY1 g uō B OW1 :1.5 #0.26 @BoBo
+EY1 g uō B OW0 :1.5 #0.26 @BoBo
+EY1 g uō b ó :1.5 #0.26 @BoBo
+EY1 g uō b o :1.5 #0.26 @BoBo
+EY1 g uō g uò :1.5 #0.26 @BoBo
+EY1 g uó b ō :1.5 #0.26 @BoBo
+EY1 g uó g uō :1.5 #0.26 @BoBo
+EY1 g uó g uó :1.5 #0.26 @BoBo
+EY1 g uó B OW1 :1.5 #0.26 @BoBo
+EY1 g uó B OW0 :1.5 #0.26 @BoBo
+EY1 g uó b ó :1.5 #0.26 @BoBo
+EY1 g uó b o :1.5 #0.26 @BoBo
+EY1 g uó g uò :1.5 #0.26 @BoBo
+EY1 B OW1 b ō :1.5 #0.26 @BoBo
+EY1 B OW1 g uō :1.5 #0.26 @BoBo
+EY1 B OW1 g uó :1.5 #0.26 @BoBo
+EY1 B OW1 B OW1 :1.5 #0.26 @BoBo
+EY1 B OW1 B OW0 :1.5 #0.26 @BoBo
+EY1 B OW1 b ó :1.5 #0.26 @BoBo
+EY1 B OW1 b o :1.5 #0.26 @BoBo
+EY1 B OW1 g uò :1.5 #0.26 @BoBo
+EY1 b ó b ō :1.5 #0.26 @BoBo
+EY1 b ó g uō :1.5 #0.26 @BoBo
+EY1 b ó g uó :1.5 #0.26 @BoBo
+EY1 b ó B OW1 :1.5 #0.26 @BoBo
+EY1 b ó B OW0 :1.5 #0.26 @BoBo
+EY1 b ó b ó :1.5 #0.26 @BoBo
+EY1 b ó b o :1.5 #0.26 @BoBo
+EY1 b ó g uò :1.5 #0.26 @BoBo
+HH AY1 B OW1 B :1.5 #0.26 @BoBo
+HH AY1 B OW1 G :1.5 #0.26 @BoBo
+HH AY1 B OW1 B AH0 :1.5 #0.26 @BoBo
+AY1 B OW1 B :1.5 #0.26 @BoBo
+AY1 B OW1 G :1.5 #0.26 @BoBo
+AY1 B OW1 B AH0 :1.5 #0.26 @BoBo

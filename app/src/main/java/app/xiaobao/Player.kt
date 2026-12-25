@@ -53,7 +53,7 @@ class Player {
     fun play(b: ByteArray) { if (b.isNotEmpty()) q.offer(b) }
     /** A short sentence; padded so that it always fills the speaker buffer and starts. */
     fun clip(b: ByteArray) { play(b); play(ByteArray((size - b.size).coerceAtLeast(0) / 2 * 2)) }
-    val busy: Boolean get() = q.isNotEmpty() || System.currentTimeMillis() < endAt + 350
+    val busy: Boolean get() = q.isNotEmpty() || System.currentTimeMillis() < endAt + 600
     fun stop() { q.clear(); flush = true; endAt = 0L }
     fun close() { closed = true }
 }

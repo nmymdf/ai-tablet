@@ -35,6 +35,7 @@ object Tools {
         .put(f("tv_open_app", "在電視上打開 App", s("app", "netflix、youtube、appletv")))
         .put(f("tv_youtube_search", "在電視的 YouTube 搜尋，同時拿到有編號的影片清單。使用者說要看第幾個時，再用 tv_youtube_play", s("query", "要找的影片或歌")))
         .put(f("tv_youtube_play", "在電視上直接播放一部 YouTube 影片", s("video_id", "tv_youtube_search 結果裡的影片代號")))
+        .put(f("change_voice", "換你自己說話的聲音。使用者說換一個聲音、換男生或女生的聲音、換溫暖一點的聲音時用", s("voice", "next 下一種；male 男生；female 女生；或直接填 輕柔、溫婉、溫暖、清亮、年輕、柔順、男生 穩重、男生 柔和、男生 活潑")))
         .put(f("screen", "開或關這台平板自己的螢幕（不是電視）", s("state", "on 或 off")))
         .put(f("end_conversation", "使用者表示聊完了，結束這次對話"))
 
