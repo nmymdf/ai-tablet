@@ -279,7 +279,7 @@ class EarService : Service() {
                     }
                     continue
                 }
-                val talking = player.busy; if (!talking) greet = false
+                val talking = player.busy; if (!talking || l.lastModel > woke) greet = false
                 val busy = talking || l.working
                 // while the speaker is playing, silence is sent so that it does not hear itself
                 if (busy) {
