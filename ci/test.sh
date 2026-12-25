@@ -37,12 +37,12 @@ tool tv_volume '{"action":"set","value":50}' '音量現在是 50'
 tool tv_volume '{"action":"set","value":10}' '音量現在是 10'
 tool tv_power '{"state":"off"}' '電視關了'; tool tv_power '{"state":"on"}' '電視開了'
 tool tv_key '{"key":"right","times":3}' '好了'; tool tv_open_app '{"app":"netflix"}' '已經叫'
-tool tv_youtube_search '{"query":"鄧麗君 月亮代表我的心"}' 'YouTube 搜尋'
+tool tv_youtube_search '{"query":"鄧麗君 月亮代表我的心"}' '影片代號'
 tool tv_youtube_play '{"video_id":"dQw4w9WgXcQ"}' '播放'
 echo "--- live information from the real sites"
 tool get_weather '{"place":"新店","latitude":24.97,"longitude":121.54}' '濕度'
 for t in top us world sports; do tool get_news "{\"topic\":\"$t\"}" '標題'; adb logcat -d -s xiaobao:I | grep "TOOL get_news" | tail -1 >> shots/news.txt; done
-tool get_news '{"topic":"top","query":"Japan earthquake"}' '標題'; tool search_web '{"query":"今天 汽油 價格"}' '標題'
+tool get_news '{"topic":"top","query":"Japan earthquake"}' '標題'; tool search_web '{"query":"今天 汽油 價格"}' '摘要.*油價'
 tool get_price '{"symbol":"GOLD_TW"}' '銀樓'; tool get_price '{"symbol":"TWD=X"}' '價格'; tool get_price '{"symbol":"BTC-USD"}' '價格'
 F0=$FAIL; tool get_price '{"symbol":"2330.TW"}' '' ; tool read_page '{"url":"https://zh.wikipedia.org/wiki/%E9%84%A7%E9%BA%97%E5%90%9B"}' '內容'; FAIL=$F0
 tool read_page '{"url":"http://192.168.1.1/"}' '不能開'

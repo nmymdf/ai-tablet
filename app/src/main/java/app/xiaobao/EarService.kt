@@ -156,7 +156,7 @@ class EarService : Service() {
         }
 
         fun finish(msg: String) {
-            live?.close(); live = null; player.stop(); Core.doing = ""; Thread.sleep(120); held.clear(); pre.clear(); open = 0; ww?.restart()
+            live?.close(); live = null; player.stop(); Core.doing = ""; Core.endedAt = System.currentTimeMillis(); Thread.sleep(120); held.clear(); pre.clear(); open = 0; ww?.restart()
             Core.st = if (prefs.mic) St.IDLE else St.OFF
             Core.log(msg)
             try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {}

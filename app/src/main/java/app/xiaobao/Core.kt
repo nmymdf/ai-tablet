@@ -50,7 +50,12 @@ object Core {
         while (msgs.size > 30) msgs.removeAt(0)
         onChange?.invoke()
     }
-    fun clearMsgs() = main.post { msgs.clear(); newTurn = true; onChange?.invoke() }
+    /** The previous talk, kept in memory for a few minutes so that "tell me more" works after calling again. */
+    @Volatile var recent = ""; private set
+    @Volatile var endedAt = 0L
+    fun clearMsgs() = main.post {
+        recent = msgs.takeLast(8).joinToString("\n") { (if (it.mine) "他：" else "你：") + it.text.take(300) }
+        msgs.clear(); newTurn = true; onChange?.invoke() }
 
     @Volatile private var client: OkHttpClient? = null
 

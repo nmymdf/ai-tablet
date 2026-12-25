@@ -28,7 +28,7 @@ class Info(c: Context) {
     }
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
-    private fun plain(s: String) = s.replace(Regex("<!\\[CDATA\\[|\\]\\]>"), "").replace("&lt;", "<").replace("&gt;", ">")
+    private fun plain(s: String) = Regex("&#(\\d{1,7});").replace(s) { m -> try { String(Character.toChars(m.groupValues[1].toInt())) } catch (e: Throwable) { " " } }.replace(Regex("<!\\[CDATA\\[|\\]\\]>"), "").replace("&lt;", "<").replace("&gt;", ">")
         .replace(Regex("(?s)<[^>]*>"), " ").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")
         .replace("&nbsp;", " ").replace(Regex("\\s+"), " ").trim()
     private fun tag(x: String, t: String) = Regex("(?s)<$t[^>]*>(.*?)</$t>").find(x)?.groupValues?.get(1) ?: ""
@@ -86,28 +86,30 @@ class Info(c: Context) {
             .put("時間", tag(x, "pubDate")).put("網址", link)
     }
 
+    /** Web results from Yahoo Taiwan (Bing's machine-readable results turned out to be unrelated to the question). */
     fun search(q: String): JSONObject {
         val out = JSONArray()
-        try { items(get("https://www.bing.com/search?q=${enc(q)}&format=rss&setlang=zh-tw&cc=tw")).take(8).forEach { out.put(bing(it)) } }
-        catch (e: Throwable) { Core.log("Bing：${e.message}") }
+        try {
+            get("https://tw.search.yahoo.com/search?p=${enc(q)}").split("<h3 class=\"title").drop(1).forEach { x ->
+                val u = Regex("/RU=([^/]+)/RK").find(x)?.groupValues?.get(1)?.let { URLDecoder.decode(it, "UTF-8") } ?: return@forEach
+                val t = Regex("aria-label=\"([^\"]*)\"").find(x)?.groupValues?.get(1) ?: return@forEach
+                val d = Regex("(?s)class=\"s-desc[^>]*>(.*?)</p>").find(x)?.groupValues?.get(1) ?: ""
+                if (out.length() < 8 && t.isNotBlank()) out.put(JSONObject().put("標題", plain(t)).put("摘要", plain(d).take(400)).put("網址", u))
+            }
+        } catch (e: Throwable) { Core.log("搜尋：${e.message}") }
         val n = try { news("", q).getJSONArray("新聞") } catch (e: Throwable) { JSONArray() }
         if (out.length() == 0 && n.length() == 0) throw IllegalStateException("搜尋現在沒有回應")
-        val some = JSONArray(); for (i in 0 until minOf(8, n.length())) some.put(n.get(i))
+        val some = JSONArray(); for (i in 0 until minOf(if (out.length() > 0) 4 else 10, n.length())) some.put(n.get(i))
         return JSONObject().put("網頁", out).put("相關新聞", some)
     }
 
     /** YouTube videos about something, numbered so that one can be picked by voice. */
     fun videos(q: String): JSONArray {
         val out = JSONArray(); val seen = HashSet<String>()
-        for (u in listOf("https://www.bing.com/search?q=${enc("$q site:youtube.com/watch")}&format=rss&count=20", "https://www.bing.com/search?q=${enc("$q youtube")}&format=rss&count=20")) {
-            try {
-                items(get(u)).forEach {
-                    val b = bing(it); val id = Regex("(?:v=|youtu\\.be/)([\\w-]{11})").find(b.getString("網址"))?.groupValues?.get(1)
-                    if (id != null && out.length() < 8 && seen.add(id)) out.put(JSONObject().put("編號", out.length() + 1)
-                        .put("名稱", b.getString("標題").removeSuffix(" - YouTube")).put("影片代號", id))
-                }
-            } catch (e: Throwable) { Core.log("影片清單：${e.message}") }
-            if (out.length() >= 4) break
+        get("https://tw.video.search.yahoo.com/search/video?p=${enc(q)}").split("data-referenceurl=\"").drop(1).forEach { x ->
+            val id = Regex("^https?://(?:www\\.)?youtube\\.com/watch\\?v=([\\w-]{11})").find(x)?.groupValues?.get(1) ?: return@forEach
+            val t = Regex("alt=\"([^\"]+)\"").find(x)?.groupValues?.get(1) ?: return@forEach
+            if (out.length() < 12 && seen.add(id)) out.put(JSONObject().put("編號", out.length() + 1).put("名稱", plain(t).take(80)).put("影片代號", id))
         }
         return out
     }
@@ -127,7 +129,7 @@ class Info(c: Context) {
     fun price(sym: String): JSONObject {
         val s = sym.trim().uppercase(Locale.US)
         if (s == "GOLD_TW") {
-            fun last(f: String) = get("https://raw.githubusercontent.com/nmymdf/gold/main/data/$f.csv").trim().lines().last { it.isNotBlank() }.trim().split(",")
+            fun last(f: String) = get("https://raw.githubusercontent.com/nmymdf/gold/HEAD/data/$f.csv").trim().lines().last { it.isNotBlank() }.trim().split(",")
             val a = last("bot"); val b = last("shop")
             return JSONObject().put("幣別", "新台幣")
                 .put("台灣銀行黃金存摺每公克", JSONObject().put("日期", a[0]).put("時段", a[1]).put("賣出", a[3]).put("買進", a[4]))

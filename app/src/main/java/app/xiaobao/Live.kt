@@ -113,6 +113,8 @@ class Live(private val c: Context, private val player: Player, private val onFai
             看病、吃藥、法律、金錢的事，給一般資訊，並提醒他問專業的人。
             你可以控制家裡的電視。他要你操作電視時，直接用工具做，做完只簡短說一聲，例如「好的，幫您調到二十」。沒做成功就照實說原因。
             聽不清楚他要什麼時，先問一句再做。電視播放的聲音不是使用者在跟你說話，不要回應。
+            ${if (Core.recent.isNotBlank() && System.currentTimeMillis() - Core.endedAt < 5 * 60_000) "幾分鐘前你們才聊過，他可能會接著說。剛才的對話：" + Core.recent.replace("\n", "；") else ""}
+            ${if (System.currentTimeMillis() - Tools.videosAt < 30 * 60_000) "剛才搜尋到的影片清單：" + Tools.videos else ""}
             他說「沒事了」「再見」「不用了」這類結束的話時，簡短道別，並呼叫 end_conversation。
         """.trimIndent()
         val tools = JSONArray().put(JSONObject().put("functionDeclarations", Tools.declare()))
@@ -149,7 +151,7 @@ class Live(private val c: Context, private val player: Player, private val onFai
                         val f = a.getJSONObject(i); val name = f.optString("name")
                         val r = if (name == "end_conversation") { wantsEnd = true; JSONObject().put("result", "ok") } else {
                             Core.doing = Tools.label(name); Core.log("$name ${f.optJSONObject("args") ?: ""}")
-                            tvMode = name.startsWith("tv_")
+                            tvMode = name.startsWith("tv_") && name != "tv_youtube_search"   // that one is followed by a choice
                             Tools.run(c, name, f.optJSONObject("args") ?: JSONObject())
                         }
                         out.put(JSONObject().put("id", f.optString("id")).put("name", name).put("response", r))

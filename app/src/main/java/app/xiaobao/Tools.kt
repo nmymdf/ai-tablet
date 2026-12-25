@@ -6,6 +6,8 @@ import org.json.JSONObject
 
 /** What the assistant can do besides talking. Gemini picks one, the tablet carries it out. */
 object Tools {
+    @Volatile var videos = ""; private set         // the last list, for "play number three"
+    @Volatile var videosAt = 0L; private set
     private fun f(name: String, about: String, vararg a: Triple<String, String, String>, need: Int = a.size) =
         JSONObject().put("name", name).put("description", about).also { o ->
             if (a.isNotEmpty()) o.put("parameters", JSONObject().put("type", "OBJECT")
@@ -64,8 +66,9 @@ object Tools {
                     val q = a.getString("query")
                     tv.youtube(q)
                     val v = try { Info(c).videos(q) } catch (e: Throwable) { JSONArray() }
+                    if (v.length() > 0) { videos = v.toString(); videosAt = System.currentTimeMillis() }
                     JSONObject().put("result", "電視已打開 YouTube 搜尋").put("影片", v)
-                        .put("說明", if (v.length() > 0) "簡短唸出前幾個影片的編號和名稱，問要看第幾個" else "沒有清單，請使用者看電視，用 tv_key 幫忙選")
+                        .put("說明", if (v.length() > 0) "簡短唸出前四個影片的編號和名稱，問要看第幾個；電視畫面上的順序可能和這份清單不同，播放時以這份清單為準" else "沒有清單，請使用者看電視，用 tv_key 幫忙選")
                 }
                 "tv_youtube_play" -> { tv.video(a.getString("video_id")); done("已經叫電視播放") }
                 else -> done("ok")
