@@ -4,13 +4,5 @@ jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          U="Mozilla/5.0 (Linux; Android 5.0.2; P022) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          g() { echo "=== $1"; curl -sSL -m 15 -A "$U" -w "\n[%{http_code} %{size_download}]\n" "$1" | cut -c1-900 | head -${2:-12}; }
-          g "https://api.open-meteo.com/v1/forecast?latitude=24.96&longitude=121.54&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4"
-          for s in 2330.TW TWD=X GC=F BTC-USD %5ETWII NVDA; do g "https://query1.finance.yahoo.com/v8/finance/chart/$s?range=1d&interval=1d" 3; done
-          g "https://news.google.com/rss/search?q=%E4%BB%8A%E5%A4%A9%20%E6%B2%B9%E5%83%B9&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" 8
-          g "https://www.bing.com/search?q=%E4%BB%8A%E5%A4%A9%E6%B2%B9%E5%83%B9%2095%E7%84%A1%E9%89%9B&format=rss&cc=tw&setlang=zh-tw" 8
-          g "https://html.duckduckgo.com/html/?q=%E4%BB%8A%E5%A4%A9%E6%B2%B9%E5%83%B9" 5
-          g "https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=%E6%96%B0%E5%BA%97&format=json&utf8=1&srlimit=2" 4
-          for h in api.open-meteo.com query1.finance.yahoo.com news.google.com www.bing.com zh.wikipedia.org; do echo "$h: $(echo | openssl s_client -connect $h:443 -servername $h -tls1_2 2>/dev/null | grep -E 'Cipher is|i:' | tr '\n' ' ')"; done
+      - uses: actions/checkout@v4
+      - run: pip install -q requests; python3 probe.py
