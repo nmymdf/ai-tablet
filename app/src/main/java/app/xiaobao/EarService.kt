@@ -54,6 +54,12 @@ class EarService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT)
         startForeground(1, Notification.Builder(this).setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("小寶").setContentText("喊「小寶小寶」，我就來").setContentIntent(open).build())
+        Core.onDark = { off ->
+            Core.dark = off; Core.log(if (off) "螢幕關閉，只用聲音" else "螢幕打開"); Core.changed()
+            if (off) { try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {} }
+            else { bright?.acquire(60_000L)
+                startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
+        }
         run = true
         Voice.prepare(this)
         loop = Thread({ main() }, "ear").also { it.start() }
@@ -193,8 +199,8 @@ class EarService : Service() {
             Thread { tv.look() }.also { it.isDaemon = true }.start()      // ready before the command comes
             Core.note = ""; Core.clearMsgs(); Core.st = St.LISTEN
             Core.log(if (touch) "用手點開始說話" else "聽到「小寶小寶」")
-            bright?.acquire(10 * 60_000L)
-            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+            if (!Core.dark) { bright?.acquire(10 * 60_000L)
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
             if (prefs.key.isBlank()) { Core.note = "還沒有輸入 Gemini 金鑰，請到設定輸入"; finish("沒有金鑰"); return }
             live = Live(this, player) { m -> failText = m }.also { it.start() }
             Core.changed()

@@ -27,6 +27,9 @@ object Core {
     @Volatile var load = 0               // % of one CPU core used by name listening
     @Volatile var kwsReady = false
     var onChange: (() -> Unit)? = null
+    /** The user closed the screen: everything goes on by voice alone until they open it. */
+    @Volatile var dark = false
+    @Volatile var onDark: ((Boolean) -> Unit)? = null
     val main = Handler(Looper.getMainLooper())
 
     fun changed() = main.post { onChange?.invoke() }

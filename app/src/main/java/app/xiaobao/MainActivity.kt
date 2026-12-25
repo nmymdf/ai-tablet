@@ -17,6 +17,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
 import android.util.TypedValue
+import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -80,7 +81,7 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onResume() { super.onResume(); Core.onChange = { draw(false) }; hideBars(); openTv(); draw(true) }
+    override fun onResume() { super.onResume(); if (Core.dark) { Core.dark = false; Core.log("螢幕打開") }; Core.onChange = { draw(false) }; hideBars(); openTv(); draw(true) }
     override fun onPause() { super.onPause(); tv.stopFind() }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) hideBars() }
     override fun onBackPressed() { if (page != "home" || live()) go("home") }
@@ -141,7 +142,34 @@ class MainActivity : Activity() {
 
     // ---------------------------------------------------------------- pages
 
+    /** Two taps on an empty place close the screen, two taps on the dark screen open it again. */
+    private val taps by lazy { GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+        override fun onDoubleTap(e: MotionEvent): Boolean {
+            if (Core.dark) Core.onDark?.invoke(false) else if (!button(root, e.rawX.toInt(), e.rawY.toInt())) Core.onDark?.invoke(true)
+            return true
+        }
+    }) }
+    private fun button(v: View, x: Int, y: Int): Boolean {
+        val a = IntArray(2); v.getLocationOnScreen(a)
+        if (x < a[0] || y < a[1] || x >= a[0] + v.width || y >= a[1] + v.height) return false
+        return v.hasOnClickListeners() || (v is ViewGroup && (0 until v.childCount).any { button(v.getChildAt(it), x, y) })
+    }
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        val was = Core.dark
+        taps.onTouchEvent(e)
+        return if (was || Core.dark) true else super.dispatchTouchEvent(e)
+    }
+    private var dim = false
+    private fun light() {
+        if (dim == Core.dark) return
+        dim = Core.dark
+        window.attributes = window.attributes.apply { screenBrightness = if (dim) 0f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; buttonBrightness = if (dim) 0f else -1f }
+        shown = ""
+    }
+
     private fun draw(force: Boolean) {
+        light()
+        if (Core.dark) { if (shown != "dark") { shown = "dark"; root.removeAllViews(); root.setBackgroundColor(Color.BLACK) }; return }
         if (live() && page != "chat") { ret = if (page == "tv" || page == "pad") page else ""; page = "chat" }
         else if (!live() && page == "chat" && ret.isNotEmpty() && Core.note.isBlank()) { page = ret; ret = "" }
         val sig = when (page) {
@@ -165,6 +193,7 @@ class MainActivity : Activity() {
                 !Core.kwsReady -> "小寶準備中…"; else -> "喊「小寶小寶」，我就來" }, if (Core.note.isNotBlank()) 36 else 48, true).apply { maxLines = 2 },
                 LinearLayout.LayoutParams(0, -2, 1f))
             addView(outline(if (Core.st == St.OFF) "開麥克風" else "關麥克風", if (Core.st == St.OFF) rust else navy) { EarService.send(this@MainActivity, EarService.MIC) }, lp(-2, 72, l = 20))
+            addView(outline("關螢幕") { Core.onDark?.invoke(true) }, lp(-2, 72, l = 20))
             addView(outline("設定") { go("set") }, lp(-2, 72, l = 20))
         }, lp(-1, 72))
         addView(row {

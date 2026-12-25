@@ -15,13 +15,14 @@ class Player {
     @Volatile private var flush = false
     private val size: Int get() = maxOf(rate * 2 / 5,
         AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT))
+    private var why = ""
     private var track: AudioTrack? = null     // only open while there is something to say
 
     private fun open(): AudioTrack? {
         track?.let { return it }
         val t = try { AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
-            AudioFormat.ENCODING_PCM_16BIT, size, AudioTrack.MODE_STREAM) } catch (e: Throwable) { return null }
-        if (t.state != AudioTrack.STATE_INITIALIZED) { t.release(); return null }
+            AudioFormat.ENCODING_PCM_16BIT, size, AudioTrack.MODE_STREAM) } catch (e: Throwable) { why = "${e.message}"; return null }
+        if (t.state != AudioTrack.STATE_INITIALIZED) { why = "state ${t.state} size $size"; t.release(); return null }
         t.play(); track = t
         return t
     }
@@ -36,7 +37,7 @@ class Player {
                 var tries = 0
                 var k = open()
                 while (k == null && tries++ < 20 && !flush && !closed) { Thread.sleep(250); k = open() }
-                if (k == null) { Core.log("喇叭打不開"); continue }
+                if (k == null) { if (!flush && !closed) { q.clear(); Core.log("喇叭打不開（$why）") }; continue }     // do not wait again for every piece
                 endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2)
                 var off = 0
                 while (off < b.size && !flush && !closed) {

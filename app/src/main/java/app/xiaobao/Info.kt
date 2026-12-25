@@ -88,6 +88,12 @@ class Info(c: Context) {
             "world" -> { google("$base/headlines/section/topic/WORLD?$zh", 7); google("$base/headlines/section/topic/WORLD?$us", 5) }
             else -> google(sec[topic]?.let { "$base/headlines/section/topic/$it?$zh" } ?: "$base?$zh", 10)
         }
+        if (out.length() == 0 && query.isBlank()) {              // Google is busy: the same kind of news from Bing
+            val w = mapOf("world" to "國際新聞", "us" to "美國", "taiwan" to "台灣", "business" to "財經", "tech" to "科技", "sports" to "體育", "health" to "健康",
+                "entertainment" to "娛樂", "science" to "科學")[topic] ?: "台灣 頭條"
+            try { items(get("https://www.bing.com/news/search?q=${enc(w)}&format=rss&setlang=zh-tw&cc=tw")).take(10).forEach { out.put(bing(it)) } }
+            catch (e: Throwable) { Core.log("Bing 新聞：${e.message}") }
+        }
         if (out.length() == 0) throw IllegalStateException("新聞來源現在沒有回應")
         return JSONObject().put("新聞", out)
     }

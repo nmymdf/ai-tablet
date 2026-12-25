@@ -26,7 +26,7 @@ adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/before.t
 for i in $(seq 25); do [ $(adb logcat -d -s xiaobao:I | grep -c "聽到「小寶小寶」") -ge 2 ] && break; sleep 1; done; sleep 0.4; adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/after.txt; shot 5-wake
 waitlog "連線成功" 25; sleep 4; shot 6-chat; sleep 3; shot 7-listen; waitlog "回去等名字" 40; sleep 2; shot 8-idle
 waitlog "新聲音準備好了" 30
-$A --es page set; sleep 1; adb shell input tap 830 274; sleep 4; shot 16-voice; grep -q "Sulafat" shots/mock.txt || { echo "MISSING voice choice"; FAIL=1; }
+sleep 3; $A --es page set; sleep 2; adb shell input tap 830 274; sleep 4; shot 16-voice; grep -q "Sulafat" shots/mock.txt || { echo "MISSING voice choice"; FAIL=1; }
 echo "--- the TV: find, pair, buttons, tools"
 tool() { $A --es tool "$1" --es args "'$2'"; waitlog "TOOL $1 → .*$3" ${4:-40}; }
 $A --es page tv; sleep 2; shot 10-find; sleep 10; shot 11-found; $A --ez pick true; sleep 4; shot 12-code
@@ -52,8 +52,14 @@ for w in loud soft; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmo
 touch hold; $A --es wav /data/local/tmp/loud.wav --es cmd talk; waitlog "平板自己聽懂：大聲" 15; sleep 1
 $A --es wav /data/local/tmp/soft.wav; waitlog "平板自己聽懂：小聲" 12; shot 17-soft; waitlog "回去等名字" 30; rm hold
 echo "--- the app is closed and opened again: still paired"
-adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/first.txt; adb shell am force-stop app.xiaobao; sleep 1; adb logcat -c; $A --es page tv; waitlog "認名字的程式準備好了" 60; sleep 3; shot 18-again
+adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/first.txt; adb logcat -d -v time | grep -iE "audio|mediaserver" | tail -60 > shots/audio.txt; adb shell am force-stop app.xiaobao; sleep 1; adb logcat -c; $A --es page tv; waitlog "認名字的程式準備好了" 60; sleep 3; shot 18-again
 tool tv_volume '{"action":"set","value":70}' '音量現在是 70'; tool tv_power '{"state":"off"}' '電視關了'; sleep 14; tool tv_power '{"state":"on"}' '電視開了'
+echo "--- two taps close the screen, a call is answered in the dark, two taps open it"
+$A --es page home; sleep 1; shot 19-home; adb shell input tap 300 76 & sleep .15; adb shell input tap 300 76; waitlog "螢幕關閉" 5; sleep 1; shot 20-dark
+adb shell input tap 640 400 & sleep .15; adb shell input tap 640 400; waitlog "螢幕打開" 5; sleep 1; shot 21-open
+sleep 1; touch hold; $A --es wav /data/local/tmp/name4.wav; adb shell input tap 300 76 & sleep .15; adb shell input tap 300 76; sleep .5; adb shell input keyevent 26
+waitlog "聽到「小寶小寶」" 20; sleep 2; adb shell dumpsys power | grep "Display Power" > shots/dark.txt; grep -q "state=OFF" shots/dark.txt || { echo "MISSING dark answer"; FAIL=1; }
+adb shell input keyevent 26; sleep 2; shot 22-woken; waitlog "回去等名字" 25; rm hold
 $A --es page tv; sleep 1; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10
 $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd mic
 adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/second.txt; cat shots/first.txt shots/second.txt > shots/log.txt; adb shell dumpsys meminfo app.xiaobao | grep -E 'TOTAL|Native Heap' > shots/mem.txt
