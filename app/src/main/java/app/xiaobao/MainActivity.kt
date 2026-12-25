@@ -196,6 +196,7 @@ class MainActivity : Activity() {
             "tv", "pad" -> "$page${tv.paired}${tv.linked}${tv.on}$tvNote${found.values.joinToString { it.name }}${pairing?.ip}$code"
             else -> "$page${Core.st}${Core.note}${Core.kwsReady}"
         }
+        if (page == "tv" || page == "pad") tvLine?.let { val t = line(); if (it.text.toString() != t) it.text = t }     // without rebuilding the keys under a finger
         if (!force && sig == shown) return
         shown = sig
         if (root.width == 0) return
@@ -275,6 +276,9 @@ class MainActivity : Activity() {
     }
 
     /** The remote control: talking on the left, the most used keys on the right. */
+    private var tvLine: TextView? = null
+    private fun line(): String = tvNote.ifBlank {
+        listOf(if (tv.linked && tv.on) "電視開著" + (if (tv.percent >= 0) "　音量 ${tv.percent}" else "") else "或喊「Hi 小寶，音量二十」", TvTimer.text(this)).filter { it.isNotBlank() }.joinToString("\n") }
     private fun remote(arrows: Boolean = false): View = frame {
         addView(if (arrows) header("方向鍵", "回遙控器") { go("tv") } else header(prefs.tvName.ifBlank { "電視" }.take(16)), lp(-1, 72))
         addView(LinearLayout(this@MainActivity).apply {
@@ -283,14 +287,15 @@ class MainActivity : Activity() {
                 setOnClickListener { EarService.send(this@MainActivity, EarService.TALK) }
                 addView(Icon(this@MainActivity, "mic"), lp(170, 170))
                 addView(text("按一下說話", 64, true).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 24))
-                addView(text(tvNote.ifBlank { "或喊「Hi 小寶，\n音量二十」" }, 34, tvNote.isNotBlank()).apply { gravity = Gravity.CENTER; setPadding(px(20), 0, px(20), 0) }, lp(-1, 130, t = 20))
+                tvLine = text(line(), 34, tvNote.isNotBlank()).apply { gravity = Gravity.CENTER; setPadding(px(20), 0, px(20), 0) }
+                addView(tvLine, lp(-1, 130, t = 20))
             }, lp(440, -1))
             val power = !(tv.linked && tv.on)
             fun k(t: String, c: Int) = Key(t) { tvDo { tv.key(c); "" } }
             fun app(t: String, n: String) = Key(t) { tvDo("正在打開 $t…") { tv.app(n); "" } }
             val soft = k("小聲", Tv.SOFT).also { it.hold = true }; val loud = k("大聲", Tv.LOUD).also { it.hold = true }
-            addView(grid(3, if (arrows) listOf(k("返回", Tv.BACK), k("上", Tv.UP), k("電視主頁", Tv.HOME), k("左", Tv.LEFT), k("Enter", Tv.OK).also { it.color = blue },
-                k("右", Tv.RIGHT), soft, k("下", Tv.DOWN), loud) else listOf(app("Netflix", "netflix"), app("YouTube", "youtube"), app("Apple TV", "appletv"), soft, k("暫停", Tv.PAUSE), loud,
+            addView(grid(3, if (arrows) listOf(k("返回", Tv.BACK), k("上", Tv.UP).also { it.hold = true }, k("電視主頁", Tv.HOME), k("左", Tv.LEFT).also { it.hold = true }, k("Enter", Tv.OK).also { it.color = blue },
+                k("右", Tv.RIGHT).also { it.hold = true }, soft, k("下", Tv.DOWN).also { it.hold = true }, loud, k("倒轉", Tv.REW), k("暫停", Tv.PAUSE), k("快轉", Tv.FWD)) else listOf(app("Netflix", "netflix"), app("YouTube", "youtube"), app("Apple TV", "appletv"), soft, k("暫停", Tv.PAUSE), loud,
                 k("返回", Tv.BACK), k("Enter", Tv.OK).also { it.color = blue }, Key("方向鍵") { go("pad") },
                 Key("略過廣告") { tvDo { if (!Yt.get(this@MainActivity).skip()) tv.key(Tv.OK); "" } }, k("靜音", Tv.MUTE), Key(if (power) "開電視" else "關電視") { tvDo(if (power) "正在開電視…" else "正在關電視…") { tv.power(power) } }), 40),
                 LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = px(32) })
@@ -435,10 +440,14 @@ class MainActivity : Activity() {
             }
             item("YouTube 廣告") {
                 val y = Yt.get(this@MainActivity)
-                if (y.paired) choice(listOf("自動略過" to true, "不要" to false), prefs.ytSkip) { prefs.ytSkip = it }
+                if (y.paired) choice(listOf("自動略過" to 1, "不要" to 0), prefs.ytAds) { prefs.ytAds = it }
                 else addView(text("可以自動按「略過」", 32, false).apply { setTextColor(soft) }, LinearLayout.LayoutParams(0, -2, 1f))
                 if (y.paired) addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 1, 1f))
                 addView(outline(if (y.paired) "重新連接" else "連接") { digits = ""; tvNote = ""; go("yt") }, lp(-2, 72))
+            }
+            if (TvTimer.text(this@MainActivity).isNotBlank()) item("電視定時") {
+                addView(text(TvTimer.text(this@MainActivity), 36, false).apply { setTextColor(gold) }, LinearLayout.LayoutParams(0, -2, 1f))
+                addView(outline("取消定時") { TvTimer.set(this@MainActivity, "cancel", 0.0, ""); draw(true) }, lp(-2, 72))
             }
             item("關電視的方式") { choice(listOf("第一種" to "power", "第二種" to "sleep", "第三種" to "tv"), prefs.tvOff) { prefs.tvOff = it } }
             item("聽名字靈敏度") { choice(listOf("低" to "low", "中" to "mid", "高" to "high"), prefs.sens) { prefs.sens = it; EarService.send(this@MainActivity, EarService.RELOAD) } }

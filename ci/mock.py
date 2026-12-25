@@ -1,8 +1,9 @@
 """Stands in for Gemini in the emulator test: calls the tools once it has heard about 2 seconds of sound, then answers with a tone."""
 import os, asyncio, base64, json, math, struct, websockets
-pcm = b"".join(struct.pack("<h", int(8000*math.sin(i/24000*440*6.283))) for i in range(24000*3))
+PCM = pcm = b"".join(struct.pack("<h", int(8000*math.sin(i/24000*440*6.283))) for i in range(24000*3))
 def J(o): return json.dumps(o, ensure_ascii=False)
 async def sound(ws, n):
+    pcm = PCM * (n // len(PCM) + 1)
     for i in range(0, n, 9600):
         await ws.send(J({"serverContent": {"modelTurn": {"parts": [{"inlineData": {"mimeType": "audio/pcm;rate=24000", "data": base64.b64encode(pcm[i:i+9600]).decode()}}]}}}))
 async def h(ws):

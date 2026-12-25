@@ -250,7 +250,7 @@ class Tv private constructor(private val c: Context) {
                     if (m.containsKey(2)) { put(Pb().msg(2, Pb().int(1, FEATURES))); greeted = System.currentTimeMillis() }
                     (m[8] as? ByteArray)?.let { r -> put(Pb().msg(9, Pb().int(1, (Pb.read(r)[1] as? Long)?.toInt() ?: 0))) }
                     (m[40] as? ByteArray)?.let { r -> on = (Pb.read(r)[1] as? Long) == 1L; started = true; Core.changed() }
-                    (m[50] as? ByteArray)?.let { r -> val v = Pb.read(r); max = (v[6] as? Long)?.toInt() ?: 0; level = (v[7] as? Long)?.toInt() ?: 0 }
+                    (m[50] as? ByteArray)?.let { r -> val v = Pb.read(r); max = (v[6] as? Long)?.toInt() ?: 0; level = (v[7] as? Long)?.toInt() ?: 0; Core.changed() }
                     if (System.currentTimeMillis() - lastUse > 30 * 60_000) break
                 }
             } catch (e: Throwable) {}
@@ -357,10 +357,16 @@ class Tv private constructor(private val c: Context) {
 
     private fun link(u: String) {
         ready(true)
-        if (!on) { power(true); Thread.sleep(2500) }
+        val cold = !on
+        if (cold) { power(true); Thread.sleep(2500) }
         lastUse = System.currentTimeMillis()
         put(Pb().msg(90, Pb().str(1, u)))
+        // a TV that has just woken up often misses the first order
+        if (cold) Thread { try { Thread.sleep(5000); lastUse = System.currentTimeMillis(); put(Pb().msg(90, Pb().str(1, u))); Core.log("電視剛醒，再送一次") } catch (e: Throwable) {} }.also { it.isDaemon = true }.start()
     }
+    fun open(u: String) = link(u)
+    val percent: Int get() = if (max > 0 && level >= 0) level * 100 / max else -1
+    fun status(): String { look(); return if (!paired) "電視還沒連接" else if (!linked) "連不到電視，可能關著" else if (!on) "電視關著" else "電視開著" + if (percent >= 0) "，音量 $percent" else "" }
     fun app(n: String) = link(apps[n] ?: throw IllegalStateException("還不會開這個 App"))
     fun video(id: String) { if (!Regex("[\\w-]{11}").matches(id)) throw IllegalStateException("影片代號不對"); link("https://www.youtube.com/watch?v=$id") }
     fun youtube(q: String) = link("https://www.youtube.com/results?search_query=" + URLEncoder.encode(q, "UTF-8"))

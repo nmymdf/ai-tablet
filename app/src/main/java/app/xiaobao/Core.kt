@@ -101,7 +101,10 @@ class Prefs(c: Context) {
     var yt: String get() = g("yt"); set(v) = s("yt", v)                    // emulator test only
     var ytScreen: String get() = g("ytScreen"); set(v) = s("ytScreen", v)
     var ytId: String get() = g("ytId"); set(v) = s("ytId", v)
-    var ytSkip: Boolean get() = p.getBoolean("ytSkip", true); set(v) { p.edit().putBoolean("ytSkip", v).apply() }
+    /** 0 leave the advertisements alone, 1 skip them */
+    var ytAds: Int get() = p.getInt("ytAds", 1); set(v) { p.edit().putInt("ytAds", v).apply() }
+    /** "time in ms:on" or "time in ms:off" */
+    var tvTimer: String get() = g("tvTimer"); set(v) = s("tvTimer", v)
     /** The model that refused the finer settings. */
     var plain: String get() = g("plain"); set(v) = s("plain", v)
     /** Minutes between charging reminders; 0 is off. */

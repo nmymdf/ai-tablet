@@ -17,9 +17,9 @@ class H(BaseHTTPRequestHandler):
         if u.path.endswith("availability"): return self.out(json.dumps({"screens": [{"status": "online"}]}).encode())
         if "SID" not in q:
             log("CONNECT", f["name"], f["device"], f["loungeIdToken"]); return self.out(chunk([[0, ["c", "sid1", "", 8]], [1, ["S", "gs1"]]]))
-        log("COMMAND", f["req0__sc"], "ofs", f["ofs"], "RID", q["RID"], "SID", q["SID"], q["gsessionid"]); self.out(b"ok")
+        log("COMMAND", f["req0__sc"], "ofs", f["ofs"], {k: v for k, v in f.items() if k.startswith("req0_") and k != "req0__sc"}, "RID", q["RID"], "SID", q["SID"], q["gsessionid"]); self.out(b"ok")
     def do_GET(self):
         log("LISTEN", self.path[:60]); self.send_response(200); self.end_headers(); w = lambda e: (self.wfile.write(chunk(e)), self.wfile.flush())
-        w([[2, ["noop"]]]); time.sleep(1); w([[3, ["adPlaying", dict(ad("false"), isSkippable="true")]]]); time.sleep(3); log("SKIPPABLE NOW"); w([[4, ["onAdStateChange", ad("true")]]])
-        time.sleep(20); w([[5, ["loungeScreenDisconnected", {"reason": "x"}]]])
+        w([[2, ["noop"]]]); time.sleep(1); w([[3, ["onVolumeChanged", {"volume": "40", "muted": "false"}]], [4, ["nowPlaying", {"videoId": "dQw4w9WgXcQ", "currentTime": "60", "duration": "213", "state": "1"}]], [5, ["adPlaying", dict(ad("false"), isSkippable="true")]]]); time.sleep(3); log("SKIPPABLE NOW"); w([[6, ["onAdStateChange", ad("true")]]]); time.sleep(1); w([[7, ["onAdStateChange", dict(ad("false"), adState="0")]]])
+        time.sleep(20); w([[8, ["loungeScreenDisconnected", {"reason": "x"}]]])
 ThreadingHTTPServer(("0.0.0.0", 8770), H).serve_forever()

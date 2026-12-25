@@ -33,7 +33,8 @@ class Info(c: Context) {
     private fun get(url: String, ref: String? = null, again: Boolean = true): String {
         val b = Request.Builder().url(url).header("User-Agent", ua).header("Accept-Language", "zh-TW,zh;q=0.9,en;q=0.7")
         if (ref != null) b.header("Referer", ref)
-        http.newCall(b.build()).execute().use { r ->
+        val call = try { http.newCall(b.build()).execute() } catch (e: java.io.IOException) { if (!again) throw e; Thread.sleep(300); return get(url, ref, false) }
+        call.use { r ->
             if (r.code >= 500 && again) { r.close(); Thread.sleep(600); return get(url, ref, false) }     // a hiccup on their side
             if (!r.isSuccessful) throw IllegalStateException("HTTP ${r.code}")
             return r.body?.string() ?: ""
@@ -132,6 +133,29 @@ class Info(c: Context) {
             if (out.length() < 12 && seen.add(id)) out.put(JSONObject().put("編號", out.length() + 1).put("名稱", plain(t).filter { !it.isSurrogate() }.take(80)).put("影片代號", id))
         }
         return out
+    }
+
+    class Show(val name: String, val link: String, val app: String)
+    /** The page of a film or series on Netflix or Apple TV, so that the TV can open it at once. */
+    fun show(title: String, app: String): Show {
+        fun bare(x: String) = x.lowercase().filter { it.isLetterOrDigit() }
+        fun look(net: Boolean): Show? {
+            val found = ArrayList<Show>()
+            get("https://tw.search.yahoo.com/search?p=" + enc(if (net) "$title netflix netflix.com/title" else "$title Apple TV tv.apple.com")).split("class=\"compTitle").drop(1).forEach { x ->
+                val u = Regex("/RU=([^/\"]+)/RK").find(x)?.groupValues?.get(1)?.let { URLDecoder.decode(it, "UTF-8") } ?: return@forEach
+                val h = plain((Regex("(?s)<h3[^>]*>(.*?)</h3>").find(x)?.groupValues?.get(1) ?: "").replace(Regex("(?s)<span class=\"d-ib p-abs.*?</span></span>"), ""))
+                val link = if (net) Regex("https://www\\.netflix\\.com/(?:[a-z-]+/)?title/(\\d+)", RegexOption.IGNORE_CASE).find(u)?.let { "https://www.netflix.com/title/" + it.groupValues[1] }
+                    else Regex("https://tv\\.apple\\.com/[^?]*umc\\.cmc\\.[a-z0-9]+").find(u)?.value
+                val name = Regex("[《〈](.+?)[》〉]").find(h)?.groupValues?.get(1) ?: h.replace(Regex("(?i)^\\W*watch |\\s*[-|].*$"), "").trim()
+                if (link != null) found.add(Show(name, link, if (net) "Netflix" else "Apple TV"))
+            }
+            val t = bare(title)
+            return found.firstOrNull { bare(it.name) == t } ?: found.filter { bare(it.name).contains(t) }.minByOrNull { it.name.length }
+                ?: found.firstOrNull()?.takeIf { f -> title.none { it.code > 0x2E80 } || f.name.none { it.code > 0x2E80 } || bare(f.name).any { it in t } }
+        }
+        val order = if (app == "appletv") listOf(false) else if (app == "netflix") listOf(true) else listOf(true, false)
+        for (n in order) look(n)?.let { return it }
+        throw IllegalStateException("找不到這部片，可能片名不同或沒有上架")
     }
 
     /** Reads one public web page. Addresses inside the home network are refused. */

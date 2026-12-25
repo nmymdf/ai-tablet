@@ -39,6 +39,10 @@ tool tv_volume '{"action":"set","value":50}' '音量現在是 50'
 tool tv_volume '{"action":"set","value":10}' '音量現在是 10'
 tool tv_power '{"state":"off"}' '電視關了'; tool tv_power '{"state":"on"}' '電視開了'
 tool tv_key '{"key":"right","times":3}' '好了'; tool tv_open_app '{"app":"netflix"}' '已經叫'
+tool tv_play_show '{"title":"魷魚遊戲","app":"any"}' '《魷魚遊戲》'; grep -q "netflix.com/title/81040344" shots/tv.txt || { echo "MISSING netflix title"; FAIL=1; }
+tool tv_play_show '{"title":"Severance","app":"appletv"}' 'Apple TV 打開'
+tool tv_status '{}' '音量'; tool tv_timer '{"action":"off","minutes":0.1,"at":""}' '會關電視'; waitlog "電視定時到了：電視關了" 30; tool tv_power '{"state":"on"}' '電視開了'; tool tv_timer '{"action":"off","at":"23:30"}' '23:30 會關電視'
+$A --es page set; sleep 1; adb shell input swipe 640 600 640 400 800; sleep 1; shot 34-timer; tool tv_timer '{"action":"cancel"}' '取消了'
 tool tv_youtube_search '{"query":"鄧麗君 月亮代表我的心"}' '影片代號'
 tool tv_youtube_play '{"video_id":"dQw4w9WgXcQ"}' '播放'
 echo "--- live information from the real sites"
@@ -54,17 +58,17 @@ rm -f long twice spanish voice english half screenoff; touch hold; $A --es wav /
 $A --es wav /data/local/tmp/soft.wav; waitlog "平板自己聽懂：小聲" 12; shot 17-soft; waitlog "回去等名字" 30; rm hold
 echo "--- YouTube: link with the TV code, skip the advertisement when it may be skipped"
 $A --es cmd stop; sleep 2; $A --es page yt --es yt http://10.0.2.2:8770; sleep 1; $A --es digits 111111; sleep 1; shot 30-digits; $A --es digits 111111; waitlog "代碼不對" 15; shot 31-wrong
-$A --es digits 123456789012; waitlog "YouTube 連接成功" 15; waitlog "略過廣告" 30; sleep 1; shot 32-linked; grep -q "COMMAND \['skipAd'\]" shots/yt.txt || { echo "MISSING skip"; FAIL=1; }
+$A --es digits 123456789012; waitlog "YouTube 連接成功" 15; waitlog "略過廣告" 30; sleep 1; tool tv_seek '{"seconds":60,"from":"now"}' "好了"; grep -a "seekTo" shots/yt.txt | grep -qE "1[2-4][0-9]" || { echo "MISSING seek"; FAIL=1; }; tool tv_status '{}' "播到"; shot 32-linked; grep -q "COMMAND \['skipAd'\]" shots/yt.txt || { echo "MISSING skip"; FAIL=1; }
 echo "--- the same answer twice, the wrong language"
 $A --es page home; touch twice; $A --es cmd talk; waitlog "同一個答案又來一次" 30; sleep 3; shot 33-once; rm twice; $A --es cmd stop; sleep 2
 touch spanish; $A --es cmd talk; waitlog "說錯語言了" 30; sleep 3; rm spanish; grep -q "SAY （剛才說錯語言了" shots/mock.txt || { echo "MISSING again"; FAIL=1; }; $A --es cmd stop; sleep 2
 echo "--- a long English answer is spoken to the end; a broken one is completed"
-touch english; $A --es cmd talk; waitlog "說完：6[0-9] 字，聲音 20" 30; rm english; sleep 12; $A --es cmd stop; sleep 2
+touch english; $A --es cmd talk; waitlog "說完：6[0-9] 字，聲音 20" 50; rm english; sleep 12; $A --es cmd stop; sleep 2
 touch screenoff; $A --es cmd talk; waitlog "螢幕關閉" 30; rm screenoff; sleep 18; [ $(adb logcat -d -s xiaobao:I | grep -a "關螢幕不是聊完了" -A40 | grep -acE "聊完了$|回去等名字") = 0 ] || { echo "MISSING stays after screen off"; FAIL=1; }; waitlog "回去等名字" 60; $A --es cmd stop; sleep 1; $A --es tool screen --es args "'{\"state\":\"on\"}'"; sleep 2
 touch half; $A --es cmd talk; waitlog "中間斷了" 30; sleep 3; rm half; grep -a "SAY （你的聲音中途斷了" shots/mock.txt || { echo "MISSING rest"; FAIL=1; }; $A --es cmd stop; sleep 2
 echo "--- a person who talks for 35 seconds is listened to until the end"
 python3 -c "
-import wave;w=wave.open('app/src/main/res/raw/selftest.wav');P=w.getparams();d=w.readframes(w.getnframes())[32000:80000];o=wave.open('talk.wav','wb');o.setparams(P);o.writeframes(bytes(96000)+(d+bytes(16000))*18);o.close()"
+import wave;w=wave.open('ci/talk1.wav');P=w.getparams();d=w.readframes(w.getnframes());o=wave.open('talk.wav','wb');o.setparams(P);o.writeframes(bytes(96000)+(d+bytes(16000))*8);o.close()"
 adb push talk.wav /data/local/tmp/talk.wav; adb shell chmod 644 /data/local/tmp/talk.wav; touch hold; N=$(adb logcat -d -s xiaobao:I | grep -ac "回去等名字"); $A --es cmd talk --es wav /data/local/tmp/talk.wav; sleep 33
 [ $(adb logcat -d -s xiaobao:I | grep -ac "回去等名字") = $N ] || { echo "MISSING patience"; FAIL=1; }; $A --es cmd stop; sleep 2; rm hold
 echo "--- charging reminders (one minute lasts two seconds here)"

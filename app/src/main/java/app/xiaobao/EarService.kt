@@ -39,6 +39,8 @@ class EarService : Service() {
     @Volatile private var failText: String? = null
     private var loop: Thread? = null
     private var power: Power? = null
+    private var timerAt = 0L
+    private fun now0() = System.currentTimeMillis()
 
     override fun onBind(i: Intent?): IBinder? = null
 
@@ -232,6 +234,7 @@ class EarService : Service() {
                     }
                 }
                 if (live == null) power?.check()
+                if (now0() - timerAt > 2000) { timerAt = now0(); TvTimer.check(this) }
                 if (!prefs.mic) { closeMic(); Core.st = St.OFF; Thread.sleep(150); continue }
                 if (!openMic()) { Core.note = "麥克風打不開"; Core.log("麥克風打不開，3 秒後再試"); closeMic(); Thread.sleep(3000); continue }
                 if (!read(buf)) { Core.log("麥克風中斷，重新打開"); closeMic(); Thread.sleep(300); continue }

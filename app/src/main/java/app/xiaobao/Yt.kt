@@ -113,19 +113,58 @@ class Yt private constructor(private val c: Context) {
         when (e.optString(0)) {
             "c" -> sid = e.getString(1)
             "S" -> gs = e.getString(1)
-            "adPlaying", "onAdStateChange" -> if (p.ytSkip && e.optJSONObject(1)?.optString("isSkipEnabled") == "true") skip()
-            "loungeScreenDisconnected" -> { sid = ""; gs = ""; token = ""; Core.log("電視的 YouTube 關了") }
+            "adPlaying", "onAdStateChange" -> e.optJSONObject(1)?.let { a ->
+                val ad = a.optString("adState", "1") !in listOf("0", "-1")
+                if (ad && p.ytAds > 0 && a.optString("isSkipEnabled") == "true") skip()
+            }
+            "nowPlaying", "onStateChange" -> e.optJSONObject(1)?.let { a ->
+                a.optString("videoId").takeIf { it.isNotEmpty() }?.let { video = it }
+                a.optString("currentTime").toDoubleOrNull()?.let { at = it; atWhen = System.currentTimeMillis() }
+                a.optString("duration").toDoubleOrNull()?.let { length = it }
+                state = a.optString("state", state)
+            }
+            "loungeScreenDisconnected" -> { video = ""; sid = ""; gs = ""; token = ""; Core.log("電視的 YouTube 關了") }
         }
+    }
+
+    // ---- what is playing
+    @Volatile private var video = ""
+    @Volatile private var at = 0.0
+    @Volatile private var atWhen = 0L
+    @Volatile private var length = 0.0
+    @Volatile private var state = ""
+    private fun position() = at + if (state == "1") (System.currentTimeMillis() - atWhen) / 1000.0 else 0.0
+
+    fun playing(): String {
+        if (!linked) return ""
+        command("getNowPlaying"); Thread.sleep(1200)
+        if (video.isEmpty()) return "YouTube 沒有在播"
+        val t = try { quick.newCall(Request.Builder().url("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$video").build()).execute()
+            .use { JSONObject(it.body?.string() ?: "").getString("title") } } catch (e: Throwable) { "" }
+        return "YouTube：$t，播到 ${(position() / 60).toInt()} 分，全長 ${(length / 60).toInt()} 分"
+    }
+
+    /** Moves to a place in the video; seconds from now, or from the start. */
+    fun seek(sec: Double, fromStart: Boolean): Boolean {
+        if (!linked) return false
+        if (!fromStart) { command("getNowPlaying"); Thread.sleep(1000); if (atWhen == 0L) return false }
+        val to = (if (fromStart) sec else position() + sec).coerceIn(0.0, if (length > 5) length - 3 else 86_400.0)
+        return command("seekTo", "newTime" to "${to.toInt()}").also { if (it) { at = to; atWhen = System.currentTimeMillis() } }
+    }
+
+    private fun command(name: String, vararg f: Pair<String, String>): Boolean {
+        if (!linked) return false
+        val n = synchronized(this) { offset++ }
+        return try {
+            quick.newCall(Request.Builder().url(url().addQueryParameter("RID", "${n + 1}").build())
+                .post(form("count" to "1", "ofs" to "$n", "req0__sc" to name, *f.map { "req0_${it.first}" to it.second }.toTypedArray())).build()).execute().use { it.isSuccessful }
+        } catch (e: Throwable) { Core.log("YouTube $name：${e.message}"); false }
     }
 
     /** Presses "skip" on the advertisement; true when YouTube took the order. */
     fun skip(): Boolean {
         if (!linked) return false
         synchronized(this) { if (System.currentTimeMillis() - skipAt < 1500) return true; skipAt = System.currentTimeMillis() }
-        val n = synchronized(this) { offset++ }
-        return try {
-            quick.newCall(Request.Builder().url(url().addQueryParameter("RID", "${n + 1}").build())
-                .post(form("count" to "1", "ofs" to "$n", "req0__sc" to "skipAd")).build()).execute().use { r -> Core.log("略過廣告${if (r.isSuccessful) "" else "失敗 ${r.code}"}"); r.isSuccessful }
-        } catch (e: Throwable) { Core.log("略過廣告失敗：${e.message}"); false }
+        return command("skipAd").also { Core.log("略過廣告${if (it) "" else "失敗"}") }
     }
 }

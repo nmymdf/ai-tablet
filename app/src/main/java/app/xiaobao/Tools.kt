@@ -35,7 +35,11 @@ object Tools {
         .put(f("tv_open_app", "在電視上打開 App", s("app", "netflix、youtube、appletv")))
         .put(f("tv_youtube_search", "在電視的 YouTube 搜尋，同時拿到有編號的影片清單。使用者說要看第幾個時，再用 tv_youtube_play", s("query", "要找的影片或歌")))
         .put(f("tv_youtube_play", "在電視上直接播放一部 YouTube 影片", s("video_id", "tv_youtube_search 結果裡的影片代號")))
-        .put(f("tv_skip_ad", "略過電視 YouTube 正在播的廣告"))
+        .put(f("tv_play_show", "在電視的 Netflix 或 Apple TV 直接打開一部電影、影集。使用者說看某部片、放某部劇時用；要的是 YouTube 影片或歌才用 tv_youtube_search", s("title", "片名，用他說的語言"), s("app", "netflix、appletv；沒說就填 any")))
+        .put(f("tv_skip_ad", "略過廣告、略過片頭、略過前情提要，或按下畫面上出現的「下一集」「繼續看」"))
+        .put(f("tv_seek", "把正在播的影片往前或往後跳，或跳到某個時間", n("seconds", "秒數；往回跳用負數"), s("from", "now 從現在算；start 從開頭算，例如從頭播就是 0")))
+        .put(f("tv_status", "查電視開著沒、音量多少、YouTube 正在播什麼、有沒有定時"))
+        .put(f("tv_timer", "定時開關電視，例如三十分鐘後關電視、十一點半關電視、取消定時", s("action", "off 關、on 開、cancel 取消"), n("minutes", "幾分鐘以後；用時刻就填 0"), s("at", "24 小時制時刻，例如 23:30；沒有就空白"), need = 1))
         .put(f("change_voice", "換你自己說話的聲音。使用者說換一個聲音、換男生或女生的聲音、換溫暖一點的聲音時用", s("voice", "next 下一種；male 男生；female 女生；或直接填 輕柔、溫婉、溫暖、清亮、年輕、柔順、男生 穩重、男生 柔和、男生 活潑")))
         .put(f("get_battery", "查這台平板自己還有多少電、有沒有在充電"))
         .put(f("battery_reminder_ok", "使用者對充電或拔線的提醒說知道了、等一下再說、不要再提醒時用，會安靜 30 分鐘"))
@@ -66,6 +70,14 @@ object Tools {
                         ?: throw IllegalStateException("沒有這個鍵")
                     tv.key(k, a.optDouble("times", 1.0).toInt()); done("好了")
                 }
+                "tv_play_show" -> { val x = Info(c).show(a.getString("title"), a.optString("app")); tv.open(x.link); Core.log("打開 ${x.app}：${x.name} ${x.link}"); done("已經在電視的 ${x.app} 打開《${x.name}》。只說片名就好") }
+                "tv_seek" -> {
+                    val sec = a.optDouble("seconds", 0.0); val start = a.optString("from") == "start"
+                    if (Yt.get(c).seek(sec, start)) done("好了") else if (start) throw IllegalStateException("只有連接過的 YouTube 才能跳到指定時間")
+                    else { tv.key(if (sec < 0) Tv.REW else Tv.FWD, Math.round(Math.abs(sec) / 10).toInt().coerceIn(1, 15)); done("好了") }
+                }
+                "tv_status" -> done(listOf(tv.status(), Yt.get(c).playing(), TvTimer.text(c)).filter { it.isNotBlank() }.joinToString("；"))
+                "tv_timer" -> done(TvTimer.set(c, a.optString("action"), a.optDouble("minutes", 0.0), a.optString("at")))
                 "tv_skip_ad" -> { if (!Yt.get(c).skip()) tv.key(Tv.OK); done("好了") }
                 "tv_open_app" -> { tv.app(a.optString("app")); done("已經叫電視打開") }
                 "tv_youtube_search" -> {
