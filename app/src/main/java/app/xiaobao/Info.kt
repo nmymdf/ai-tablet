@@ -30,10 +30,11 @@ class Info(c: Context) {
         .cookieJar(jar).build()
     private val ua = "XiaoBao/${BuildConfig.VERSION_NAME} (personal home assistant; Android tablet)"
 
-    private fun get(url: String, ref: String? = null): String {
+    private fun get(url: String, ref: String? = null, again: Boolean = true): String {
         val b = Request.Builder().url(url).header("User-Agent", ua).header("Accept-Language", "zh-TW,zh;q=0.9,en;q=0.7")
         if (ref != null) b.header("Referer", ref)
         http.newCall(b.build()).execute().use { r ->
+            if (r.code >= 500 && again) { r.close(); Thread.sleep(600); return get(url, ref, false) }     // a hiccup on their side
             if (!r.isSuccessful) throw IllegalStateException("HTTP ${r.code}")
             return r.body?.string() ?: ""
         }

@@ -26,6 +26,7 @@ adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/before.t
 for i in $(seq 25); do [ $(adb logcat -d -s xiaobao:I | grep -c "聽到「小寶小寶」") -ge 2 ] && break; sleep 1; done; sleep 0.4; adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/after.txt; shot 5-wake
 waitlog "連線成功" 25; sleep 4; shot 6-chat; sleep 3; shot 7-listen; waitlog "回去等名字" 40; sleep 2; shot 8-idle
 waitlog "新聲音準備好了" 30
+$A --es page set; sleep 1; adb shell input tap 635 274; sleep 4; shot 16-voice; grep -q "Sulafat" shots/mock.txt || { echo "MISSING voice choice"; FAIL=1; }
 echo "--- the TV: find, pair, buttons, tools"
 tool() { $A --es tool "$1" --es args "'$2'"; waitlog "TOOL $1 → .*$3" ${4:-40}; }
 $A --es page tv; sleep 2; shot 10-find; sleep 10; shot 11-found; $A --ez pick true; sleep 4; shot 12-code
