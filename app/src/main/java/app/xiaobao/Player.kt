@@ -16,6 +16,7 @@ class Player {
     private val size: Int get() = maxOf(rate * 2 / 5,
         AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT))
     private var why = ""
+    private var deaf = false
     private var track: AudioTrack? = null     // only open while there is something to say
 
     private fun open(): AudioTrack? {
@@ -34,9 +35,15 @@ class Player {
                 if (flush) { flush = false; endAt = 0L; try { track?.pause(); track?.flush() } catch (e: Throwable) {}; shut() }
                 val b = q.poll(100, TimeUnit.MILLISECONDS)
                 if (b == null) { if (track != null && System.currentTimeMillis() > endAt + 4000) shut(); continue }
+                if (deaf) {                       // the emulator's loudspeaker got stuck: only keep the time
+                    endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2)
+                    while (System.currentTimeMillis() < endAt - 300 && !flush && !closed) Thread.sleep(20)
+                    continue
+                }
                 var tries = 0
                 var k = open()
-                while (k == null && tries++ < 20 && !flush && !closed) { Thread.sleep(250); k = open() }
+                while (k == null && tries++ < (if (BuildConfig.HOOKS) 3 else 20) && !flush && !closed) { Thread.sleep(250); k = open() }
+                if (k == null && BuildConfig.HOOKS) { deaf = true; Core.log("模擬器喇叭卡住"); continue }
                 if (k == null) { if (!flush && !closed) { q.clear(); Core.log("喇叭打不開（$why）") }; continue }     // do not wait again for every piece
                 endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2)
                 var off = 0

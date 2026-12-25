@@ -67,7 +67,8 @@ object Tools {
                 "tv_youtube_search" -> {
                     val q = a.getString("query")
                     tv.youtube(q)
-                    val v = try { Info(c).videos(q) } catch (e: Throwable) { JSONArray() }
+                    fun list() = try { Info(c).videos(q) } catch (e: Throwable) { JSONArray() }
+                    val v = list().let { if (it.length() > 0) it else list() }
                     if (v.length() > 0) { videos = v.toString(); videosAt = System.currentTimeMillis() }
                     JSONObject().put("result", "電視已打開 YouTube 搜尋").put("影片", v)
                         .put("說明", if (v.length() > 0) "簡短唸出前四個影片的編號和名稱，問要看第幾個；電視畫面上的順序可能和這份清單不同，播放時以這份清單為準" else "沒有清單，請使用者看電視，用 tv_key 幫忙選")
