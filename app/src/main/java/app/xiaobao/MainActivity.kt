@@ -178,7 +178,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             addView(Icon(this@MainActivity, "mic"), lp(180, 180))
             addView(text("我在", 150, true).apply { gravity = Gravity.CENTER }, lp(-1, -2))
-            addView(text("正在聽，請說", 52, true).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 10))
+            addView(text("正在聽", 52, true).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 10))
             addView(outline("停止", green, Color.WHITE, 40, 64) { EarService.send(this@MainActivity, EarService.STOP) }, lp(-2, 96, t = 36))
         }, LinearLayout.LayoutParams(-1, 0, 1f))
     }
@@ -198,7 +198,7 @@ class MainActivity : Activity() {
         }, FrameLayout.LayoutParams(-1, -2))
         addView(sc, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(16); bottomMargin = px(24) })
         sc.post { sc.fullScroll(View.FOCUS_DOWN) }
-        val t = when (Core.st) { St.LISTEN -> "正在聽，請說（點這裡停止）"; St.SPEAK -> if (Core.doing.isNotBlank()) Core.doing else "小寶在說話（點這裡停止）"; else -> "喊「小寶小寶」，或點這裡說話" }
+        val t = when (Core.st) { St.LISTEN -> "正在聽（點這裡停止）"; St.SPEAK -> if (Core.doing.isNotBlank()) Core.doing else "小寶在說話（點這裡停止）"; else -> "喊「小寶小寶」，或點這裡說話" }
         addView(row {
             gravity = Gravity.CENTER
             background = press(if (Core.st == St.LISTEN) Color.parseColor("#094F37") else if (Core.st == St.SPEAK) panel else blue, 36)
@@ -328,6 +328,7 @@ class MainActivity : Activity() {
                             listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE).forEach { b -> d.getButton(b).textSize = 24f } }
                 }, lp(-2, 72))
             }
+            item("關電視的方式") { choice(listOf("第一種" to "power", "第二種" to "sleep", "第三種" to "tv"), prefs.tvOff) { prefs.tvOff = it } }
             item("聽名字靈敏度") { choice(listOf("低" to "low", "中" to "mid", "高" to "high"), prefs.sens) { prefs.sens = it; EarService.send(this@MainActivity, EarService.RELOAD) } }
             item("住的地方") {
                 addView(text(prefs.place, 36, false).apply { setTextColor(soft) }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -389,7 +390,7 @@ class MainActivity : Activity() {
     }
 
     private fun <T> LinearLayout.choice(o: List<Pair<String, T>>, now: T, f: (T) -> Unit) = o.forEach { (t, v) ->
-        addView(outline(t, if (v == now) blue else navy, if (v == now) Color.WHITE else line, 36, 44) { f(v); draw(true) }, lp(-2, 76, l = if (childCount > 1) 16 else 0))
+        addView(outline(t, if (v == now) blue else navy, if (v == now) Color.WHITE else line, 36, 38) { f(v); draw(true) }, lp(-2, 76, l = if (childCount > 1) 16 else 0))
     }
 
     private fun ask(title: String, now: String, secret: Boolean, ok: (String) -> Unit) {

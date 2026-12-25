@@ -12,6 +12,8 @@ key = rsa.generate_private_key(65537, 2048); nm = x509.Name([x509.NameAttribute(
 cert = x509.CertificateBuilder().subject_name(nm).issuer_name(nm).public_key(key.public_key()).serial_number(1000).not_valid_before(now).not_valid_after(datetime.datetime(2040, 1, 1)).sign(key, hashes.SHA256())
 ctx = SSL.Context(SSL.TLS_SERVER_METHOD); ctx.use_privatekey(crypto.PKey.from_cryptography_key(key)); ctx.use_certificate(crypto.X509.from_cryptography(cert))
 ctx.set_verify(SSL.VERIFY_PEER | SSL.VERIFY_FAIL_IF_NO_PEER_CERT, lambda *a: True); ctx.set_session_id(b"tv")
+key2 = rsa.generate_private_key(65537, 2048); cert2 = x509.CertificateBuilder().subject_name(nm).issuer_name(nm).public_key(key2.public_key()).serial_number(7).not_valid_before(now).not_valid_after(datetime.datetime(2040, 1, 1)).sign(key2, hashes.SHA256())
+ctx2 = SSL.Context(SSL.TLS_SERVER_METHOD); ctx2.use_privatekey(crypto.PKey.from_cryptography_key(key2)); ctx2.use_certificate(crypto.X509.from_cryptography(cert2)); ctx2.set_verify(SSL.VERIFY_PEER | SSL.VERIFY_FAIL_IF_NO_PEER_CERT, lambda *a: True); ctx2.set_session_id(b"tv2")
 known = set(); tv = {"on": True, "vol": 5}
 def log(*a): print(*a, flush=True)
 def rd(c):
@@ -49,7 +51,11 @@ def remote(c):
     def vol(): x = m(); x.remote_set_volume_level.volume_max = 30; x.remote_set_volume_level.volume_level = tv["vol"]; x.remote_set_volume_level.volume_muted = False; wr(c, x)
     def st(): x = m(); x.remote_start.started = tv["on"]; wr(c, x)
     x = m(); x.remote_configure.code1 = 639; x.remote_configure.device_info.model = "QM"; x.remote_configure.device_info.vendor = "SAMPO"; wr(c, x)
-    n = 0
+    def pings():
+        try:
+            while True: time.sleep(5); x = m(); x.remote_ping_request.val1 = 8; wr(c, x)
+        except Exception: pass
+    threading.Thread(target=pings, daemon=True).start()
     while True:
         i = m(); i.ParseFromString(rd(c)); f = [d.name for d, _ in i.ListFields()][0]
         if f == "remote_configure": log("CONFIG", i.remote_configure.code1); x = m(); x.remote_set_active.active = 639; wr(c, x)
@@ -58,14 +64,16 @@ def remote(c):
         elif f == "remote_key_inject":
             k = i.remote_key_inject; name = R.RemoteKeyCode.Name(k.key_code); assert k.direction == R.RemoteDirection.SHORT
             if k.key_code in (24, 25): time.sleep(.04); tv["vol"] = max(0, min(30, tv["vol"] + (1 if k.key_code == 24 else -1))); vol()
-            if k.key_code == 26: tv["on"] = not tv["on"]; st()
+            if k.key_code in (26, 177): tv["on"] = not tv["on"]; st()
+            if k.key_code == 223: tv["on"] = False; st()
+            if k.key_code == 224 and not tv["on"]: tv["on"] = True; st()
             log("KEY", name, "vol", tv["vol"], "on", tv["on"])
         elif f == "remote_app_link_launch_request": log("LINK", i.remote_app_link_launch_request.app_link)
         else: log("??", f)
 def serve(port, f):
     s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", port)); s.listen(20)
     def one(c):
-        try: x = SSL.Connection(ctx, c); x.set_accept_state(); x.do_handshake()
+        try: x = SSL.Connection(ctx if port == 6467 else ctx2, c); x.set_accept_state(); x.do_handshake()
         except Exception as e: return
         try: f(x)
         except (SSL.Error, IndexError): log("closed", port)

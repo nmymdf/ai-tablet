@@ -8,7 +8,7 @@ import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineStream
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 
-/** Offline detector for 「小寶小寶」. Nothing given to it is stored or sent anywhere. */
+/** Offline detector for 「小寶小寶」 (low, mid, high) or for "louder" and "softer" (vol). Nothing given to it is stored or sent anywhere. */
 class WakeWord(c: Context, sens: String) {
     private val kws = KeywordSpotter(c.assets, KeywordSpotterConfig(
         featConfig = FeatureConfig(16000, 80, 0f),
@@ -18,12 +18,14 @@ class WakeWord(c: Context, sens: String) {
         keywordsFile = "kws/$sens.txt"))
     private var stream: OnlineStream = kws.createStream()
 
+    var word = ""; private set          // what the last hit was
     fun feed(x: FloatArray): Boolean {
         stream.acceptWaveform(x, 16000)
         var hit = false
         while (kws.isReady(stream)) {
             kws.decode(stream)
-            if (kws.getResult(stream).keyword.isNotBlank()) { hit = true; kws.reset(stream) }
+            val k = kws.getResult(stream).keyword
+            if (k.isNotBlank()) { hit = true; word = k; kws.reset(stream) }
         }
         return hit
     }

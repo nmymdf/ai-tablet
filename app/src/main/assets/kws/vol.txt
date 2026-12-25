@@ -1,0 +1,192 @@
+d à sh ēng y ī d ián :2 #0.12 @loud
+d à sh ēn y ī d ián :2 #0.12 @loud
+d à sh ēng y i d ián :2 #0.12 @loud
+d à sh ēn y i d ián :2 #0.12 @loud
+d à sh ēng y i d iǎn :2 #0.12 @loud
+d à sh ēn y i d iǎn :2 #0.12 @loud
+d à sh ēng y ì d iǎn :2 #0.12 @loud
+d à sh ēn y ì d iǎn :2 #0.12 @loud
+d à sh ēng y í d iǎn :2 #0.12 @loud
+d à sh ēn y í d iǎn :2 #0.12 @loud
+d à sh ēng y ī d iǎn :2 #0.12 @loud
+d à sh ēn y ī d iǎn :2 #0.12 @loud
+d à sh ēng y ì d ián :2 #0.12 @loud
+d à sh ēn y ì d ián :2 #0.12 @loud
+d à sh ēng y í d ián :2 #0.12 @loud
+d à sh ēn y í d ián :2 #0.12 @loud
+d à sh ēng d iǎn :2 #0.12 @loud
+d à sh ēn d iǎn :2 #0.12 @loud
+d à sh ēng d ián :2 #0.12 @loud
+d à sh ēn d ián :2 #0.12 @loud
+sh ēng y īn d à y i d ián :2 #0.12 @loud
+sh ēn y īn d à y i d ián :2 #0.12 @loud
+sh ēng y īn d à y ī d iǎn :2 #0.12 @loud
+sh ēn y īn d à y ī d iǎn :2 #0.12 @loud
+sh ēng y īn d à y ì d iǎn :2 #0.12 @loud
+sh ēn y īn d à y ì d iǎn :2 #0.12 @loud
+sh ēng y īn d à y ī d ián :2 #0.12 @loud
+sh ēn y īn d à y ī d ián :2 #0.12 @loud
+sh ēng y īn d à y i d iǎn :2 #0.12 @loud
+sh ēn y īn d à y i d iǎn :2 #0.12 @loud
+sh ēng y īn d à y í d iǎn :2 #0.12 @loud
+sh ēn y īn d à y í d iǎn :2 #0.12 @loud
+sh ēng y īn d à y ì d ián :2 #0.12 @loud
+sh ēn y īn d à y ì d ián :2 #0.12 @loud
+sh ēng y īn d à y í d ián :2 #0.12 @loud
+sh ēn y īn d à y í d ián :2 #0.12 @loud
+y īn l iàng d à y ī d iǎn :2 #0.12 @loud
+y īn l iàng d à y i d iǎn :2 #0.12 @loud
+y īn l iàng d à y ì d iǎn :2 #0.12 @loud
+y īn l iàng d à y ī d ián :2 #0.12 @loud
+y īn l iàng d à y i d ián :2 #0.12 @loud
+y īn l iàng d à y ì d ián :2 #0.12 @loud
+y īn l iàng d à y í d iǎn :2 #0.12 @loud
+y īn l iàng d à y í d ián :2 #0.12 @loud
+x iáo sh ēng y ì d iǎn :2 #0.12 @soft
+iáo sh ēng y ì d iǎn :2 #0.16999999999999998 @soft
+j iáo sh ēng y ì d iǎn :2 #0.16999999999999998 @soft
+q iáo sh ēng y ì d iǎn :2 #0.16999999999999998 @soft
+x iáo sh ēn y ì d iǎn :2 #0.12 @soft
+x iáo sh ēng y ī d ián :2 #0.12 @soft
+iáo sh ēng y ī d ián :2 #0.16999999999999998 @soft
+j iáo sh ēng y ī d ián :2 #0.16999999999999998 @soft
+q iáo sh ēng y ī d ián :2 #0.16999999999999998 @soft
+x iáo sh ēn y ī d ián :2 #0.12 @soft
+x iáo sh ēng y í d iǎn :2 #0.12 @soft
+iáo sh ēng y í d iǎn :2 #0.16999999999999998 @soft
+j iáo sh ēng y í d iǎn :2 #0.16999999999999998 @soft
+q iáo sh ēng y í d iǎn :2 #0.16999999999999998 @soft
+x iáo sh ēn y í d iǎn :2 #0.12 @soft
+x iǎo sh ēng y ì d iǎn :2 #0.12 @soft
+iǎo sh ēng y ì d iǎn :2 #0.16999999999999998 @soft
+j iǎo sh ēng y ì d iǎn :2 #0.16999999999999998 @soft
+q iǎo sh ēng y ì d iǎn :2 #0.16999999999999998 @soft
+x iǎo sh ēn y ì d iǎn :2 #0.12 @soft
+x iǎo sh ēng y ī d ián :2 #0.12 @soft
+iǎo sh ēng y ī d ián :2 #0.16999999999999998 @soft
+j iǎo sh ēng y ī d ián :2 #0.16999999999999998 @soft
+q iǎo sh ēng y ī d ián :2 #0.16999999999999998 @soft
+x iǎo sh ēn y ī d ián :2 #0.12 @soft
+x iǎo sh ēng y í d iǎn :2 #0.12 @soft
+iǎo sh ēng y í d iǎn :2 #0.16999999999999998 @soft
+j iǎo sh ēng y í d iǎn :2 #0.16999999999999998 @soft
+q iǎo sh ēng y í d iǎn :2 #0.16999999999999998 @soft
+x iǎo sh ēn y í d iǎn :2 #0.12 @soft
+x iáo sh ēng y i d iǎn :2 #0.12 @soft
+iáo sh ēng y i d iǎn :2 #0.16999999999999998 @soft
+j iáo sh ēng y i d iǎn :2 #0.16999999999999998 @soft
+q iáo sh ēng y i d iǎn :2 #0.16999999999999998 @soft
+x iáo sh ēn y i d iǎn :2 #0.12 @soft
+x iǎo sh ēng y i d iǎn :2 #0.12 @soft
+iǎo sh ēng y i d iǎn :2 #0.16999999999999998 @soft
+j iǎo sh ēng y i d iǎn :2 #0.16999999999999998 @soft
+q iǎo sh ēng y i d iǎn :2 #0.16999999999999998 @soft
+x iǎo sh ēn y i d iǎn :2 #0.12 @soft
+x iáo sh ēng y ī d iǎn :2 #0.12 @soft
+iáo sh ēng y ī d iǎn :2 #0.16999999999999998 @soft
+j iáo sh ēng y ī d iǎn :2 #0.16999999999999998 @soft
+q iáo sh ēng y ī d iǎn :2 #0.16999999999999998 @soft
+x iáo sh ēn y ī d iǎn :2 #0.12 @soft
+x iǎo sh ēng y ī d iǎn :2 #0.12 @soft
+iǎo sh ēng y ī d iǎn :2 #0.16999999999999998 @soft
+j iǎo sh ēng y ī d iǎn :2 #0.16999999999999998 @soft
+q iǎo sh ēng y ī d iǎn :2 #0.16999999999999998 @soft
+x iǎo sh ēn y ī d iǎn :2 #0.12 @soft
+x iáo sh ēng y ì d ián :2 #0.12 @soft
+iáo sh ēng y ì d ián :2 #0.16999999999999998 @soft
+j iáo sh ēng y ì d ián :2 #0.16999999999999998 @soft
+q iáo sh ēng y ì d ián :2 #0.16999999999999998 @soft
+x iáo sh ēn y ì d ián :2 #0.12 @soft
+x iǎo sh ēng y ì d ián :2 #0.12 @soft
+iǎo sh ēng y ì d ián :2 #0.16999999999999998 @soft
+j iǎo sh ēng y ì d ián :2 #0.16999999999999998 @soft
+q iǎo sh ēng y ì d ián :2 #0.16999999999999998 @soft
+x iǎo sh ēn y ì d ián :2 #0.12 @soft
+x iáo sh ēng y í d ián :2 #0.12 @soft
+iáo sh ēng y í d ián :2 #0.16999999999999998 @soft
+j iáo sh ēng y í d ián :2 #0.16999999999999998 @soft
+q iáo sh ēng y í d ián :2 #0.16999999999999998 @soft
+x iáo sh ēn y í d ián :2 #0.12 @soft
+x iǎo sh ēng y í d ián :2 #0.12 @soft
+iǎo sh ēng y í d ián :2 #0.16999999999999998 @soft
+j iǎo sh ēng y í d ián :2 #0.16999999999999998 @soft
+q iǎo sh ēng y í d ián :2 #0.16999999999999998 @soft
+x iǎo sh ēn y í d ián :2 #0.12 @soft
+x iáo sh ēng y i d ián :2 #0.12 @soft
+iáo sh ēng y i d ián :2 #0.16999999999999998 @soft
+j iáo sh ēng y i d ián :2 #0.16999999999999998 @soft
+q iáo sh ēng y i d ián :2 #0.16999999999999998 @soft
+x iáo sh ēn y i d ián :2 #0.12 @soft
+x iǎo sh ēng y i d ián :2 #0.12 @soft
+iǎo sh ēng y i d ián :2 #0.16999999999999998 @soft
+j iǎo sh ēng y i d ián :2 #0.16999999999999998 @soft
+q iǎo sh ēng y i d ián :2 #0.16999999999999998 @soft
+x iǎo sh ēn y i d ián :2 #0.12 @soft
+x iáo sh ēng d ián :2 #0.12 @soft
+iáo sh ēng d ián :2 #0.16999999999999998 @soft
+j iáo sh ēng d ián :2 #0.16999999999999998 @soft
+q iáo sh ēng d ián :2 #0.16999999999999998 @soft
+x iáo sh ēn d ián :2 #0.12 @soft
+x iǎo sh ēng d iǎn :2 #0.12 @soft
+iǎo sh ēng d iǎn :2 #0.16999999999999998 @soft
+j iǎo sh ēng d iǎn :2 #0.16999999999999998 @soft
+q iǎo sh ēng d iǎn :2 #0.16999999999999998 @soft
+x iǎo sh ēn d iǎn :2 #0.12 @soft
+x iǎo sh ēng d ián :2 #0.12 @soft
+iǎo sh ēng d ián :2 #0.16999999999999998 @soft
+j iǎo sh ēng d ián :2 #0.16999999999999998 @soft
+q iǎo sh ēng d ián :2 #0.16999999999999998 @soft
+x iǎo sh ēn d ián :2 #0.12 @soft
+x iáo sh ēng d iǎn :2 #0.12 @soft
+iáo sh ēng d iǎn :2 #0.16999999999999998 @soft
+j iáo sh ēng d iǎn :2 #0.16999999999999998 @soft
+q iáo sh ēng d iǎn :2 #0.16999999999999998 @soft
+x iáo sh ēn d iǎn :2 #0.12 @soft
+sh ēng y īn x iǎo y í d iǎn :2 #0.12 @soft
+sh ēn y īn x iǎo y í d iǎn :2 #0.12 @soft
+sh ēng y īn x iáo y ī d ián :2 #0.12 @soft
+sh ēn y īn x iáo y ī d ián :2 #0.12 @soft
+sh ēng y īn x iáo y ì d iǎn :2 #0.12 @soft
+sh ēn y īn x iáo y ì d iǎn :2 #0.12 @soft
+sh ēng y īn x iáo y í d iǎn :2 #0.12 @soft
+sh ēn y īn x iáo y í d iǎn :2 #0.12 @soft
+sh ēng y īn x iáo y i d iǎn :2 #0.12 @soft
+sh ēn y īn x iáo y i d iǎn :2 #0.12 @soft
+sh ēng y īn x iǎo y ī d iǎn :2 #0.12 @soft
+sh ēn y īn x iǎo y ī d iǎn :2 #0.12 @soft
+sh ēng y īn x iáo y ī d iǎn :2 #0.12 @soft
+sh ēn y īn x iáo y ī d iǎn :2 #0.12 @soft
+sh ēng y īn x iǎo y ì d ián :2 #0.12 @soft
+sh ēn y īn x iǎo y ì d ián :2 #0.12 @soft
+sh ēng y īn x iǎo y í d ián :2 #0.12 @soft
+sh ēn y īn x iǎo y í d ián :2 #0.12 @soft
+sh ēng y īn x iǎo y i d ián :2 #0.12 @soft
+sh ēn y īn x iǎo y i d ián :2 #0.12 @soft
+sh ēng y īn x iáo y ì d ián :2 #0.12 @soft
+sh ēn y īn x iáo y ì d ián :2 #0.12 @soft
+sh ēng y īn x iáo y í d ián :2 #0.12 @soft
+sh ēn y īn x iáo y í d ián :2 #0.12 @soft
+sh ēng y īn x iáo y i d ián :2 #0.12 @soft
+sh ēn y īn x iáo y i d ián :2 #0.12 @soft
+sh ēng y īn x iǎo y ì d iǎn :2 #0.12 @soft
+sh ēn y īn x iǎo y ì d iǎn :2 #0.12 @soft
+sh ēng y īn x iǎo y ī d ián :2 #0.12 @soft
+sh ēn y īn x iǎo y ī d ián :2 #0.12 @soft
+sh ēng y īn x iǎo y i d iǎn :2 #0.12 @soft
+sh ēn y īn x iǎo y i d iǎn :2 #0.12 @soft
+y īn l iàng x iǎo y ī d iǎn :2 #0.12 @soft
+y īn l iàng x iáo y ī d iǎn :2 #0.12 @soft
+y īn l iàng x iǎo y ì d ián :2 #0.12 @soft
+y īn l iàng x iǎo y í d ián :2 #0.12 @soft
+y īn l iàng x iǎo y i d ián :2 #0.12 @soft
+y īn l iàng x iáo y ì d ián :2 #0.12 @soft
+y īn l iàng x iáo y í d ián :2 #0.12 @soft
+y īn l iàng x iáo y i d ián :2 #0.12 @soft
+y īn l iàng x iǎo y ì d iǎn :2 #0.12 @soft
+y īn l iàng x iǎo y ī d ián :2 #0.12 @soft
+y īn l iàng x iǎo y i d iǎn :2 #0.12 @soft
+y īn l iàng x iǎo y í d iǎn :2 #0.12 @soft
+y īn l iàng x iáo y ī d ián :2 #0.12 @soft
+y īn l iàng x iáo y ì d iǎn :2 #0.12 @soft
+y īn l iàng x iáo y í d iǎn :2 #0.12 @soft
+y īn l iàng x iáo y i d iǎn :2 #0.12 @soft

@@ -22,18 +22,22 @@ import kotlin.math.abs
  * The conversation voice is asked first (same person, warm tone), then the reading voice; until then a soft bell.
  */
 object Voice {
-    val voices = listOf("溫柔" to "Aoede", "溫暖" to "Sulafat", "輕聲" to "Achernar", "男聲" to "Charon")
-    private val lines = mapOf("here" to "我在，請說。", "sorry" to "不好意思，現在連不上網路，請看一下螢幕。")
+    val voices = listOf("輕柔" to "Achernar", "溫婉" to "Vindemiatrix", "溫暖" to "Sulafat", "清亮" to "Aoede", "男聲" to "Charon")
+    private val lines = mapOf("here1" to "我在。", "here2" to "在。", "here3" to "我在呢。", "here4" to "嗯？", "sorry" to "連不上網路了，看一下螢幕。")
+    private var turn = 0
     @Volatile private var busy = false
     @Volatile private var pause = 0L          // after a failure, do not ask again at once
 
-    private fun file(c: Context, voice: String, id: String) = File(c.filesDir, "say_${voice}_$id.pcm")
+    private fun file(c: Context, voice: String, id: String) = File(c.filesDir, "say3_${voice}_$id.pcm")
 
-    fun has(c: Context) = file(c, Prefs(c).voice, "here").exists()
+    fun has(c: Context) = file(c, Prefs(c).voice, "here1").exists()
 
     fun play(c: Context, player: Player, id: String) {
-        val f = file(c, Prefs(c).voice, id)
-        if (f.exists()) { player.clip(f.readBytes()); return }
+        // 我在 most often, the others in between, never the same twice in a row
+        val order = if (id == "here") listOf("here1", "here2", "here1", "here3", "here1", "here4") else listOf(id)
+        val f = order.indices.map { file(c, Prefs(c).voice, order[(turn + it) % order.size]) }.firstOrNull { it.exists() }
+        if (id == "here") turn++
+        if (f != null) { player.clip(f.readBytes()); if (id == "here" && lines.keys.any { !file(c, Prefs(c).voice, it).exists() }) prepare(c); return }
         val wav = c.resources.openRawResource(if (id == "here") R.raw.chime else R.raw.sorry).use { it.readBytes() }
         player.clip(wav.copyOfRange(44, wav.size))          // a soft bell until the voice is ready
         prepare(c)
@@ -46,12 +50,14 @@ object Voice {
         val todo = lines.filter { !file(c, voice, it.key).exists() }
         if (todo.isEmpty()) { done?.invoke(true); return }
         busy = true
+        c.filesDir.listFiles()?.filter { it.name.startsWith("say_") }?.forEach { it.delete() }     // the old greeting
         Thread {
             var ok = true
             try {
                 val chat = try { if (p.model.isNotBlank()) p.model else if (BuildConfig.HOOKS && p.ws.isNotBlank()) "test-live" else Live.models(c, p.key).firstOrNull() } catch (e: Throwable) { null }
-                val left = if (chat == null) todo else todo.filter { (id, text) ->
-                    try { file(c, voice, id).writeBytes(trim(live(c, p, chat, voice, text))); false } catch (e: Throwable) { Core.log("語音（對話）：${e.message?.take(90)}"); true }
+                val left = if (chat == null) todo else {
+                    try { live(c, p, chat, voice, todo.toList()) { id, b -> file(c, voice, id).writeBytes(trim(b)) } } catch (e: Throwable) { Core.log("語音（對話）：${e.message?.take(90)}") }
+                    todo.filter { !file(c, voice, it.key).exists() }
                 }
                 if (left.isEmpty()) { Core.log("「我在」的新聲音準備好了"); return@Thread }
                 val found = try { ttsModels(c, p.key) } catch (e: Throwable) { emptyList() }
@@ -73,28 +79,35 @@ object Voice {
 
     private fun bare(t: String) = t.filter { it.isLetterOrDigit() }
 
-    /** Has the conversation voice say one sentence, and checks that it said exactly that. */
-    private fun live(c: Context, p: Prefs, model: String, voice: String, text: String): ByteArray {
-        val out = ByteArrayOutputStream(); val said = StringBuilder(); val end = LinkedBlockingQueue<String>()
+    /** Has the conversation voice say the sentences one by one, and keeps those that it said exactly. */
+    private fun live(c: Context, p: Prefs, model: String, voice: String, all: List<Pair<String, String>>, keep: (String, ByteArray) -> Unit) {
+        val out = ByteArrayOutputStream(); var n = 0; val said = StringBuilder(); val end = LinkedBlockingQueue<String>()
         val ws = Core.http(c).newWebSocket(Request.Builder().url(Live.url(p)).build(), object : WebSocketListener() {
             override fun onOpen(w: WebSocket, r: Response) {
                 w.send(JSONObject().put("setup", JSONObject().put("model", "models/$model")
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
                         .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", voice)))))
                     .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text",
-                        "你是配音員。使用者給你一句話，你就用台灣國語、像高級飯店服務人員那樣溫暖輕柔、帶著微笑的語氣，把那句話一字不差地唸出來。只唸那句話，不要加任何字。"))))
+                        "你是配音員。使用者給你一句話，你就用台灣國語、非常輕柔溫暖、帶著微笑、像在耳邊輕聲說話的語氣，把那句話一字不差地唸出來。只唸那句話，不要加任何字。"))))
                     .put("outputAudioTranscription", JSONObject())).toString())
             }
             private fun got(s: String) {
                 try {
                     val o = JSONObject(s)
-                    if (o.has("setupComplete")) ws(text)
+                    if (o.has("setupComplete")) ws(all[0].second)
                     val sc = o.optJSONObject("serverContent") ?: return
                     sc.optJSONObject("modelTurn")?.optJSONArray("parts")?.let { a ->
                         for (i in 0 until a.length()) a.getJSONObject(i).optJSONObject("inlineData")?.optString("data")?.let { out.write(Base64.decode(it, Base64.DEFAULT)) }
                     }
                     sc.optJSONObject("outputTranscription")?.optString("text")?.let { said.append(it) }
-                    if (sc.optBoolean("turnComplete")) end.offer("")
+                    if (sc.optBoolean("turnComplete")) {
+                        val (id, text) = all[n]; val a = bare(said.toString()); val b = bare(text); val z = out.size()
+                        // the transcript may come in simplified characters, so length and beginning are compared
+                        val same = a.isEmpty() || (kotlin.math.abs(a.length - b.length) <= 1 && a.take(1) == b.take(1))
+                        if (z > 7200 && z < 48000 * (if (b.length > 4) 7 else 4) && same) keep(id, out.toByteArray()) else Core.log("「$text」唸成「$said」，不用")
+                        out.reset(); said.setLength(0); n++
+                        if (n < all.size) ws(all[n].second) else end.offer("")
+                    }
                 } catch (e: Throwable) { end.offer("$e") }
             }
             private var me: WebSocket? = null
@@ -104,15 +117,9 @@ object Voice {
             override fun onClosing(w: WebSocket, code: Int, reason: String) { w.close(1000, null); end.offer("$code $reason") }
             override fun onFailure(w: WebSocket, t: Throwable, r: Response?) { end.offer("${r?.code ?: ""} ${t.message}") }
         })
-        val why = end.poll(20, TimeUnit.SECONDS) ?: "太久沒有回應"
+        val why = end.poll(45, TimeUnit.SECONDS) ?: "太久沒有回應"
         ws.close(1000, null)
         if (why.isNotEmpty()) throw IllegalStateException(why)
-        if (out.size() < 9600) throw IllegalStateException("沒有聲音")
-        if (out.size() > 24000 * 2 * 9) throw IllegalStateException("唸太長")
-        // the transcript may come in simplified characters, so length and beginning are compared
-        val a = bare(said.toString()); val b = bare(text)
-        if (a.isNotEmpty() && (kotlin.math.abs(a.length - b.length) > 1 || a.take(2) != b.take(2))) throw IllegalStateException("唸成「$said」")
-        return out.toByteArray()
     }
 
     private const val API = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -148,8 +155,8 @@ object Voice {
     private fun trim(b: ByteArray): ByteArray {
         val n = b.size / 2
         fun v(i: Int) = abs(((b[i * 2].toInt() and 255) or (b[i * 2 + 1].toInt() shl 8)).toShort().toInt())
-        var a = 0; while (a < n && v(a) < 500) a++
-        var z = n - 1; while (z > a && v(z) < 300) z--
+        var a = 0; while (a < n && v(a) < 260) a++
+        var z = n - 1; while (z > a && v(z) < 160) z--
         a = maxOf(0, a - 720); z = minOf(n, z + 2400)
         return if (z > a) b.copyOfRange(a * 2, z * 2) else b
     }

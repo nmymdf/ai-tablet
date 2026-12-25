@@ -26,7 +26,7 @@ adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/before.t
 for i in $(seq 25); do [ $(adb logcat -d -s xiaobao:I | grep -c "聽到「小寶小寶」") -ge 2 ] && break; sleep 1; done; sleep 0.4; adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/after.txt; shot 5-wake
 waitlog "連線成功" 25; sleep 4; shot 6-chat; sleep 3; shot 7-listen; waitlog "回去等名字" 40; sleep 2; shot 8-idle
 waitlog "新聲音準備好了" 30
-$A --es page set; sleep 1; adb shell input tap 635 274; sleep 4; shot 16-voice; grep -q "Sulafat" shots/mock.txt || { echo "MISSING voice choice"; FAIL=1; }
+$A --es page set; sleep 1; adb shell input tap 830 274; sleep 4; shot 16-voice; grep -q "Sulafat" shots/mock.txt || { echo "MISSING voice choice"; FAIL=1; }
 echo "--- the TV: find, pair, buttons, tools"
 tool() { $A --es tool "$1" --es args "'$2'"; waitlog "TOOL $1 → .*$3" ${4:-40}; }
 $A --es page tv; sleep 2; shot 10-find; sleep 10; shot 11-found; $A --ez pick true; sleep 4; shot 12-code
@@ -47,9 +47,16 @@ tool get_news '{"topic":"top","query":"Japan earthquake"}' '標題'; tool search
 tool get_price '{"symbol":"GOLD_TW"}' '銀樓'; tool get_price '{"symbol":"TWD=X"}' '價格'; tool get_price '{"symbol":"BTC-USD"}' '價格'
 F0=$FAIL; tool get_price '{"symbol":"2330.TW"}' '' ; tool read_page '{"url":"https://zh.wikipedia.org/wiki/%E9%84%A7%E9%BA%97%E5%90%9B"}' '內容'; FAIL=$F0
 tool read_page '{"url":"http://192.168.1.1/"}' '不能開'
+echo "--- louder and softer, understood by the tablet itself"
+for w in loud soft; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmod 644 /data/local/tmp/$w.wav; done
+touch hold; $A --es wav /data/local/tmp/loud.wav --es cmd talk; waitlog "平板自己聽懂：大聲" 15; sleep 1
+$A --es wav /data/local/tmp/soft.wav; waitlog "平板自己聽懂：小聲" 12; shot 17-soft; waitlog "回去等名字" 30; rm hold
+echo "--- the app is closed and opened again: still paired"
+adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/first.txt; adb shell am force-stop app.xiaobao; sleep 1; adb logcat -c; $A --es page tv; waitlog "認名字的程式準備好了" 60; sleep 3; shot 18-again
+tool tv_volume '{"action":"set","value":70}' '音量現在是 70'; tool tv_power '{"state":"off"}' '電視關了'; sleep 14; tool tv_power '{"state":"on"}' '電視開了'
 $A --es page tv; sleep 1; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10
 $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd mic
-adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/log.txt; adb shell dumpsys meminfo app.xiaobao | grep -E 'TOTAL|Native Heap' > shots/mem.txt
+adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/second.txt; cat shots/first.txt shots/second.txt > shots/log.txt; adb shell dumpsys meminfo app.xiaobao | grep -E 'TOTAL|Native Heap' > shots/mem.txt
 cat shots/*.txt; grep -q "SECRET True" shots/tv.txt || FAIL=1; grep -q "ERROR" shots/tv.txt && FAIL=1; grep -q "FATAL" shots/log.txt && FAIL=1
 grep -q "state=ON" shots/after.txt || FAIL=1
 echo "RESULT ${FAIL:-0}" | tee shots/result.txt

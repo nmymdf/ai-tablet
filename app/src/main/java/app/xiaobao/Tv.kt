@@ -16,7 +16,6 @@ import java.net.URLEncoder
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.SecureRandom
-import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import java.security.interfaces.RSAPublicKey
 import java.util.concurrent.LinkedBlockingQueue
@@ -74,7 +73,7 @@ class Tv private constructor(private val c: Context) {
         fun get(c: Context): Tv = one ?: synchronized(this) { one ?: Tv(c.applicationContext).also { one = it } }
         const val HOME = 3; const val BACK = 4; const val UP = 19; const val DOWN = 20; const val LEFT = 21; const val RIGHT = 22; const val OK = 23
         const val LOUD = 24; const val SOFT = 25; const val POWER = 26; const val PAUSE = 85; const val NEXT = 87; const val PREV = 88
-        const val REW = 89; const val FWD = 90; const val MUTE = 164
+        const val REW = 89; const val FWD = 90; const val MUTE = 164; const val WAKE = 224
         val apps = mapOf("youtube" to "https://www.youtube.com", "netflix" to "netflix://", "appletv" to "https://tv.apple.com")
         const val FEATURES = 1 + 2 + 32 + 64 + 512      // ping, keys, power, volume, open links
     }
@@ -129,7 +128,7 @@ class Tv private constructor(private val c: Context) {
                 while (nsd === mine) {
                     val i = n.getAndIncrement(); if (i > 254) break
                     val ip = "$base.$i"; if (ip == me) continue
-                    try { java.net.Socket().use { s -> s.connect(InetSocketAddress(ip, pairPort), 500) }; on(Found("電視（$ip）", ip)) } catch (e: Throwable) {}
+                    try { java.net.Socket().use { s -> s.connect(InetSocketAddress(ip, remotePort), 500) }; on(Found("電視（$ip）", ip)) } catch (e: Throwable) {}
                 }
             }.also { it.isDaemon = true }.start()
         }
@@ -147,22 +146,21 @@ class Tv private constructor(private val c: Context) {
     }
     private fun sha(b: ByteArray) = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(b), Base64.NO_WRAP)
 
-    private fun dial(ip: String, port: Int, pin: String?): SSLSocket {
+    private fun dial(ip: String, port: Int, wait: Int = 3500): SSLSocket {
         val none = CharArray(0)
         val ks = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null); setKeyEntry("me", me.keyPair.private, none, arrayOf(me.certificate)) }
         val km = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(ks, none) }
-        // TVs use a home-made certificate: accept it while pairing, afterwards only that very one
+        // TVs use a home-made certificate, and some make a new one now and then. The TV recognises us by our own certificate.
         val tm = object : X509TrustManager {
             override fun checkClientTrusted(a: Array<X509Certificate>, t: String) {}
             override fun checkServerTrusted(a: Array<X509Certificate>, t: String) {
-                if (pin != null && sha(a[0].encoded) != pin) throw CertificateException("這不是原本配對的電視")
             }
             override fun getAcceptedIssuers() = arrayOf<X509Certificate>()
         }
         val x = SSLContext.getInstance("TLS").apply { init(km.keyManagers, arrayOf(tm), SecureRandom()) }
         val s = x.socketFactory.createSocket() as SSLSocket
         try {
-            s.connect(InetSocketAddress(ip, port), 3500); s.soTimeout = 20_000; s.tcpNoDelay = true; s.startHandshake()
+            s.connect(InetSocketAddress(ip, port), wait); s.soTimeout = 15_000; s.tcpNoDelay = true; s.startHandshake()
         } catch (e: Throwable) { try { s.close() } catch (e2: Throwable) {}; throw e }
         return s
     }
@@ -183,7 +181,7 @@ class Tv private constructor(private val c: Context) {
     /** After this the TV shows a code of six characters. */
     fun pairStart(f: Found) {
         pairStop()
-        val s = dial(f.ip, pairPort, null); pair = s; pairIp = f.ip; pairName = f.name
+        val s = dial(f.ip, pairPort); s.soTimeout = 300_000; pair = s; pairIp = f.ip; pairName = f.name
         val o = s.outputStream
         o.write(outer(10, Pb().str(1, "atvremote").str(2, "小寶"))); step(s, 11)
         val enc = Pb().int(1, 3).int(2, 6)
@@ -225,36 +223,44 @@ class Tv private constructor(private val c: Context) {
     private val out = Any()          // one writer at a time; separate from the lock that waits for the connection
 
     private fun drop() { try { sock?.close() } catch (e: Throwable) {}; sock = null; started = false; on = false; level = -1; max = 0; Core.changed() }
-    val linked: Boolean get() = sock != null && started
+    @Volatile private var heard = 0L            // the TV says something every five seconds; silence means it has gone
+    val linked: Boolean get() = sock != null && started && System.currentTimeMillis() - heard < 12_000
+    @Volatile private var refused = false
     /** Quietly finds out whether the TV is on, for the buttons. */
-    @Synchronized fun look() { try { lastUse = System.currentTimeMillis(); if (paired && !linked) attach(p.tvIp) } catch (e: Throwable) {} }
+    @Synchronized fun look() { try { lastUse = System.currentTimeMillis(); if (paired && !linked) attach(p.tvIp, 1500) } catch (e: Throwable) {} }
     private fun put(m: Pb) = synchronized(out) {
         val s = sock ?: throw IllegalStateException("電視沒有連線")
         s.outputStream.write(m.framed()); s.outputStream.flush()
     }
 
-    private fun attach(ip: String) {
-        drop()
-        val s = dial(ip, remotePort, p.tvPin); sock = s
+    private fun attach(ip: String, wait: Int = 3500) {
+        drop(); refused = false
+        val s = try { dial(ip, remotePort, wait) } catch (e: javax.net.ssl.SSLException) { refused = true; throw e }
+        sock = s; heard = System.currentTimeMillis()
+        var greeted = 0L
         Thread {
             try {
                 while (sock === s) {
                     val m = Pb.read(Pb.frame(s.inputStream) ?: break)
+                    heard = System.currentTimeMillis()
                     (m[1] as? ByteArray)?.let { r ->
                         val can = (Pb.read(r)[1] as? Long)?.toInt() ?: FEATURES
                         put(Pb().msg(1, Pb().int(1, can and FEATURES).msg(2, Pb().int(3, 1).str(4, "1").str(5, "atvremote").str(6, "1.0.0"))))
                     }
-                    if (m.containsKey(2)) put(Pb().msg(2, Pb().int(1, FEATURES)))
+                    if (m.containsKey(2)) { put(Pb().msg(2, Pb().int(1, FEATURES))); greeted = System.currentTimeMillis() }
                     (m[8] as? ByteArray)?.let { r -> put(Pb().msg(9, Pb().int(1, (Pb.read(r)[1] as? Long)?.toInt() ?: 0))) }
                     (m[40] as? ByteArray)?.let { r -> on = (Pb.read(r)[1] as? Long) == 1L; started = true; Core.changed() }
                     (m[50] as? ByteArray)?.let { r -> val v = Pb.read(r); max = (v[6] as? Long)?.toInt() ?: 0; level = (v[7] as? Long)?.toInt() ?: 0 }
-                    if (System.currentTimeMillis() - lastUse > 180_000) break
+                    if (System.currentTimeMillis() - lastUse > 30 * 60_000) break
                 }
             } catch (e: Throwable) {}
             if (sock === s) drop()
         }.also { it.isDaemon = true; it.start() }
         val end = System.currentTimeMillis() + 5000
-        while (!started && sock === s && System.currentTimeMillis() < end) Thread.sleep(40)
+        // a sleeping TV may greet without saying whether it is on: that counts as asleep
+        while (!started && sock === s && System.currentTimeMillis() < end && !(greeted > 0 && System.currentTimeMillis() - greeted > 1500)) Thread.sleep(40)
+        if (!started && greeted > 0 && sock === s) started = true
+        if (!started && sock !== s) refused = true
         if (!started) { drop(); throw IllegalStateException("電視沒有回應") }
         try {
             File("/proc/net/arp").readLines().firstOrNull { it.startsWith("$ip ") }?.split(Regex("\\s+"))?.getOrNull(3)
@@ -280,58 +286,77 @@ class Tv private constructor(private val c: Context) {
     @Synchronized private fun ready(wake: Boolean = false) {
         lastUse = System.currentTimeMillis()
         if (!paired) throw IllegalStateException("還沒連接電視，請先到「電視」畫面連接")
-        if (sock != null && started) return
+        if (linked) return
         try { attach(p.tvIp); return } catch (e: Throwable) {
-            if (generateSequence(e) { it.cause }.any { it is CertificateException }) throw IllegalStateException("電視的配對失效了，請到「電視」畫面重新連接")
             Core.log("連電視：${e.message}")
         }
-        if (wake) repeat(5) { knock(); Thread.sleep(1500); try { attach(p.tvIp); return } catch (e: Throwable) {} }
+        if (!wake) try { Thread.sleep(300); attach(p.tvIp); return } catch (e: Throwable) {}
+        val no = refused
+        if (wake) repeat(6) { knock(); Thread.sleep(1500); try { attach(p.tvIp); return } catch (e: Throwable) {} }
         val seen = LinkedBlockingQueue<Found>()             // the router may have given the TV another address
         try {
             find { seen.offer(it) }
-            val end = System.currentTimeMillis() + 9000
+            val end = System.currentTimeMillis() + (if (wake) 9000 else 6000)
             while (System.currentTimeMillis() < end) {
                 val f = seen.poll(500, TimeUnit.MILLISECONDS) ?: continue
                 if (f.ip != p.tvIp) try { attach(f.ip); p.tvIp = f.ip; return } catch (e: Throwable) {}
             }
         } finally { stopFind() }
-        throw IllegalStateException(if (wake) "叫不醒電視，可能待機時沒有連網" else "連不到電視，可能沒開，或不在同一個 WiFi")
+        throw IllegalStateException(if (no) "電視沒有接受小寶的連線，過一下再試" else if (wake) "叫不醒電視，可能待機時沒有連網" else "連不到電視，可能沒開，或不在同一個 WiFi")
     }
 
     private fun send(k: Int) { lastUse = System.currentTimeMillis(); put(Pb().msg(10, Pb().int(1, k).int(2, 3))) }
-    fun key(k: Int, times: Int = 1) { ready(); for (i in 0 until times.coerceIn(1, 20)) { if (i > 0) Thread.sleep(180); send(k) } }
+    fun key(k: Int, times: Int = 1) { ready(); for (i in 0 until times.coerceIn(1, 20)) { if (i > 0) Thread.sleep(110); send(k) } }
     private fun until(ms: Long, ok: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + ms
         while (!ok() && System.currentTimeMillis() < end) Thread.sleep(25)
         return ok()
     }
 
+    @Volatile private var lastTry = 0L
+
     fun power(want: Boolean): String {
-        if (want) ready(true) else try { ready() } catch (e: IllegalStateException) { if (paired) return "連不到電視，可能本來就關著"; throw e }
-        if (on == want) return if (want) "電視本來就開著" else "電視本來就關著"
-        send(POWER)
-        return if (until(6000) { on == want }) (if (want) "電視開了" else "電視關了") else "指令送出了，但電視沒有確認"
+        if (!want) {
+            try { ready() } catch (e: IllegalStateException) { if (paired) return "連不到電視，可能本來就關著"; throw e }
+            if (!on) { drop(); return "電視本來就關著" }
+            send(when (p.tvOff) { "sleep" -> 223; "tv" -> 177; else -> POWER })
+            val ok = until(5000) { !on || !linked }
+            Core.log("關電視（${p.tvOff}）電視${if (ok) "有" else "沒有"}確認")
+            Thread.sleep(400); drop()                     // an open connection could keep the TV from sleeping properly
+            return if (ok) "電視關了" else "關電視的指令送出了，但電視沒有確認"
+        }
+        val again = System.currentTimeMillis() - lastTry < 40_000; lastTry = System.currentTimeMillis()
+        ready(true)
+        val was = on
+        send(WAKE)                                        // harmless when it is already on
+        if (was && !again) { Core.log("開電視：電視說它已經開著"); return "電視說它已經開著；如果螢幕是黑的，請使用者再說一次開電視" }
+        if (was || !until(2500) { on }) { send(POWER); if (was) { Thread.sleep(1500) } }
+        val ok = until(7000) { on }
+        Core.log("開電視：${if (ok) "成功" else "沒有確認"}")
+        return if (ok) "電視開了" else "指令送出了，但電視沒有確認"
     }
 
-    /** Steps to the wanted level one press at a time, following what the TV reports back. */
+    /** Goes to the wanted level in one quick run, then corrects by what the TV reports back. */
     fun volume(percent: Int): String {
         ready()
         until(1500) { level >= 0 }
         if (max <= 0) throw IllegalStateException("電視沒有回報音量，只能說大聲一點或小聲一點")
         val goal = Math.round(percent.coerceIn(0, 100) * max / 100f)
-        val end = System.currentTimeMillis() + 25_000
+        val end = System.currentTimeMillis() + 20_000
         var stuck = 0
         while (level != goal && stuck < 3 && System.currentTimeMillis() < end) {
-            val was = level
-            send(if (was < goal) LOUD else SOFT)
-            if (until(800) { level != was }) stuck = 0 else stuck++
+            val was = level; val n = kotlin.math.abs(goal - was)
+            for (i in 0 until n) { send(if (was < goal) LOUD else SOFT); Thread.sleep(70) }
+            until(500 + n * 20L) { level == goal }
+            var seen = level; while (until(250) { level != seen }) seen = level     // let it settle
+            if (level == was) stuck++ else stuck = 0
         }
         return "音量現在是 ${level * 100 / max}"
     }
 
     private fun link(u: String) {
         ready(true)
-        if (!on) { send(POWER); until(6000) { on }; Thread.sleep(2500) }
+        if (!on) { power(true); Thread.sleep(2500) }
         lastUse = System.currentTimeMillis()
         put(Pb().msg(90, Pb().str(1, u)))
     }

@@ -1,5 +1,5 @@
 """Stands in for Gemini in the emulator test: calls the tools once it has heard about 2 seconds of sound, then answers with a tone."""
-import asyncio, base64, json, math, struct, websockets
+import os, asyncio, base64, json, math, struct, websockets
 pcm = b"".join(struct.pack("<h", int(8000*math.sin(i/24000*440*6.283))) for i in range(24000*3))
 def J(o): return json.dumps(o, ensure_ascii=False)
 async def sound(ws, n):
@@ -21,7 +21,7 @@ async def h(ws):
             await ws.send(J({"serverContent": {"outputTranscription": {"text": ri["text"]}}})); await ws.send(J({"serverContent": {"turnComplete": True}})); continue
         a = base64.b64decode(ri["audio"]["data"]); v = struct.unpack("<%dh" % (len(a)//2), a); n += 1
         if max(map(abs, v)) > 500: loud += 1
-        if done == 0 and n >= 20:
+        if done == 0 and n >= 20 and not os.path.exists("hold"):
             done = 1; print("REPLY frames", n, "loud", loud, flush=True)
             await ws.send(J({"serverContent": {"inputTranscription": {"text": "明天會下雨嗎"}}}))
             await ws.send(J({"toolCall": {"functionCalls": [{"id": "a1", "name": "get_weather", "args": {"place": "台北", "latitude": 25.04, "longitude": 121.56}},

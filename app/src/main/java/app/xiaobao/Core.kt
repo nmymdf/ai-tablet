@@ -81,13 +81,14 @@ object Core {
 class Prefs(c: Context) {
     private val p = c.applicationContext.getSharedPreferences("x", Context.MODE_PRIVATE)
     var key: String get() = p.getString("key", "")!!; set(v) { p.edit().putString("key", v.trim()).commit() }
-    private fun s(k: String, v: String) { p.edit().putString(k, v).apply() }
+    private fun s(k: String, v: String) { p.edit().putString(k, v).commit() }
     private fun g(k: String) = p.getString(k, "")!!
-    var voice: String get() = p.getString("voice", if (p.getBoolean("female", true)) "Aoede" else "Charon")!!; set(v) = s("voice", v)
+    var voice: String get() = p.getString("voice13", if (p.getString("voice", "") == "Charon") "Charon" else "Achernar")!!; set(v) = s("voice13", v)
     var ttsModel: String get() = g("tts"); set(v) = s("tts", v)
     var tvIp: String get() = g("tvIp"); set(v) = s("tvIp", v)
     var tvName: String get() = g("tvName"); set(v) = s("tvName", v)
     var tvPin: String get() = g("tvPin"); set(v) = s("tvPin", v)
+    var tvOff: String get() = g("tvOff").ifBlank { "power" }; set(v) = s("tvOff", v)
     var tvMac: String get() = g("tvMac"); set(v) = s("tvMac", v)
     var sens: String get() = p.getString("sens", "mid")!!; set(v) { p.edit().putString("sens", v).apply() }
     var place: String get() = p.getString("place", "台灣")!!; set(v) { p.edit().putString("place", v.trim()).apply() }
