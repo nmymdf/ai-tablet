@@ -55,7 +55,7 @@ class Power(private val c: Context, private val player: Player, private val ligh
         }
         if (need != was) {
             next = 0L
-            if (need.isEmpty()) { alert = ""; Core.log(if (plugged) "充電提醒：已經插上" else "充電提醒：已經拔掉"); Core.changed() }
+            if (need.isEmpty()) { alert = ""; Core.log("充電提醒：" + if (was == "low" && plugged) "已經插上" else if (was == "full" && !plugged) "已經拔掉" else "不用提醒了"); Core.changed() }
         }
         val now = System.currentTimeMillis()
         if (need.isEmpty() || now < next) return

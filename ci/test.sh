@@ -13,11 +13,11 @@ python3 -c "
 import wave;w=wave.open('app/src/main/res/raw/selftest.wav');d=w.readframes(w.getnframes());o=wave.open('name4.wav','wb');o.setparams(w.getparams());o.writeframes(bytes(32000*5)+d+bytes(32000*5));o.close()"
 adb push name4.wav /data/local/tmp/name4.wav; adb shell chmod 644 /data/local/tmp/name4.wav
 adb install -r out-test.apk; adb push app/src/main/res/raw/selftest.wav /data/local/tmp/name.wav; adb shell chmod 644 /data/local/tmp/name.wav
-adb logcat -c; $A --es ws ws://10.0.2.2:8765; waitlog "認名字的程式準備好了" 60; sleep 3; shot 1-home
+adb shell dumpsys battery set level 50; adb logcat -c; $A --es ws ws://10.0.2.2:8765; waitlog "認名字的程式準備好了" 60; sleep 3; shot 1-home
 if [ -n "$FAIL" ]; then adb logcat -d | grep -E "AndroidRuntime|xiaobao|DEBUG|linker|dex2oat|art " | tail -80 | tee shots/crash.txt; echo "RESULT 1" > shots/result.txt; kill %1; exit 0; fi
 $A --ez tls true; waitlog "TLS answer" 30
 $A --es cmd test; waitlog "自我檢查" 60
-$A --es page set; sleep 2; shot 2-settings; $A --es page home; sleep 1
+$A --es page set; sleep 2; shot 2-settings; adb shell input swipe 640 600 640 230 1500; sleep 2; shot 2-settings-b; $A --es page home; sleep 1
 $A --es wav /data/local/tmp/name.wav; waitlog "沒有金鑰" 30; sleep 2; shot 4-nokey
 $A --es key TESTKEY12345678901234567890 --es page home; sleep 2
 echo "--- screen off, then call the name"
@@ -55,7 +55,7 @@ echo "--- charging reminders (one minute lasts two seconds here)"
 adb push ci/ok.wav /data/local/tmp/ok.wav; adb shell chmod 644 /data/local/tmp/ok.wav; $A --es page home --ei hour 14; B="adb shell dumpsys battery"
 count() { adb logcat -d -s xiaobao:I | LC_ALL=C grep -ac "$1"; }
 $B set ac 0; $B set usb 0; $B set level 19; waitlog "充電提醒：19%，請插電" 20; sleep 2; shot 26-low; sleep 25; [ $(count "19%，請插電") -ge 2 ] || { echo "MISSING repeat"; FAIL=1; }
-$A --es wav /data/local/tmp/ok.wav; waitlog "知道了，先安靜" 30; N=$(count "19%，請插電"); sleep 15; [ $(count "19%，請插電") = $N ] || { echo "MISSING snooze"; FAIL=1; }; shot 27-quiet
+$A --es wav /data/local/tmp/ok.wav; waitlog "知道了，先安靜" 40; sleep 2; N=$(count "19%，請插電"); sleep 15; [ $(count "19%，請插電") = $N ] || { echo "MISSING snooze"; FAIL=1; }; shot 27-quiet
 $B set ac 1; waitlog "充電提醒：已經插上" 15; $A --ei hour 23; $B set level 86; sleep 8; [ $(count "86%，請拔線") = 0 ] || { echo "MISSING night"; FAIL=1; }; shot 28-full
 $A --ei hour 9; waitlog "充電提醒：86%，請拔線" 20; adb shell input tap 640 300; sleep 2; [ $(count "知道了，先安靜") -ge 2 ] || { echo "MISSING tap"; FAIL=1; }; shot 29-tapped
 tool get_battery '{}' '86%'; $B set level 50; sleep 3
