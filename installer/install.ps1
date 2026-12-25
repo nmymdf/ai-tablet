@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$ver = 'v0.3'
+$ver = 'v1.2'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $work = Join-Path $env:LOCALAPPDATA 'xiaobao'
 New-Item -ItemType Directory -Force $work | Out-Null
@@ -17,7 +17,7 @@ $form = New-Object Windows.Forms.Form
 $form.Text = "小寶安裝程式 $ver"; $form.ClientSize = '900,620'; $form.BackColor = $navy; $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedSingle'; $form.MaximizeBox = $false; $form.AutoScaleMode = 'None'
 $title = Lbl $(if ($Remove) { '移除小寶' } else { '把小寶裝到平板' }) 24 60 40 ([Drawing.Color]::White)
-$msg = Lbl $(if ($Remove) { "請用 USB 線接上平板，再按下面的按鈕。`n小寶和它的設定會從平板移除。" } else { "1. 用 USB 線把平板接上電腦`n2. 把 Gemini 金鑰貼在下面（可以先空著，之後在平板輸入）`n3. 按「開始安裝」" }) 96 210 27 ([Drawing.Color]::White)
+$msg = Lbl $(if ($Remove) { "請用 USB 線接上平板，再按下面的按鈕。`n小寶和它的設定會從平板移除。" } else { "1. 用 USB 線把平板接上電腦`n2. 把 Gemini 金鑰貼在下面（更新的話空著就好）`n3. 按「開始安裝」" }) 96 210 27 ([Drawing.Color]::White)
 $key = New-Object Windows.Forms.TextBox; $key.SetBounds(150, 330, 600, 44); $key.Font = F 26 'Regular'; $key.TextAlign = 'Center'; $key.UseSystemPasswordChar = $true
 $key.Visible = -not $Remove; $form.Controls.Add($key)
 $go = New-Object Windows.Forms.Button; $go.Text = $(if ($Remove) { '開始移除' } else { '開始安裝' }); $go.SetBounds(270, 410, 360, 96)

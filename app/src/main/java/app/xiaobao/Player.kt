@@ -1,6 +1,5 @@
 package app.xiaobao
 
-import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
@@ -51,11 +50,8 @@ class Player {
     }.also { it.isDaemon = true; it.start() }
 
     fun play(b: ByteArray) { if (b.isNotEmpty()) q.offer(b) }
-    /** A bundled prompt; padded so that a short clip always fills the speaker buffer and starts. */
-    fun prompt(c: Context, res: Int) {
-        val b = c.resources.openRawResource(res).use { it.readBytes() }
-        play(b.copyOfRange(44, b.size)); play(ByteArray((size - (b.size - 44)).coerceAtLeast(0) / 2 * 2))
-    }
+    /** A short sentence; padded so that it always fills the speaker buffer and starts. */
+    fun clip(b: ByteArray) { play(b); play(ByteArray((size - b.size).coerceAtLeast(0) / 2 * 2)) }
     val busy: Boolean get() = q.isNotEmpty() || System.currentTimeMillis() < endAt + 350
     fun stop() { q.clear(); flush = true; endAt = 0L }
     fun close() { closed = true }

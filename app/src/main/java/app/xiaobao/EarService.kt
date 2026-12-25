@@ -22,6 +22,7 @@ class EarService : Service() {
         const val TALK = "talk"; const val STOP = "stop"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"
         fun send(c: Context, cmd: String) { c.startService(Intent(c, EarService::class.java).setAction(cmd)) }
         const val QUIET_END = 9_000L       // nobody speaks for this long: the conversation ends
+        const val QUIET_TV = 4_500L
         const val MAX_WAIT_REPLY = 20_000L
         @Volatile var testWav: String? = null   // emulator test only
     }
@@ -54,6 +55,7 @@ class EarService : Service() {
         startForeground(1, Notification.Builder(this).setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("小寶").setContentText("喊「小寶小寶」，我就來").setContentIntent(open).build())
         run = true
+        Voice.prepare(this)
         loop = Thread({ main() }, "ear").also { it.start() }
         if (BuildConfig.HOOKS) Thread {           // shows in the test log whether the device really stays awake
             while (run) { Core.log("beat up=${SystemClock.uptimeMillis() / 1000} real=${SystemClock.elapsedRealtime() / 1000} cpu=${cpu?.isHeld}"); Thread.sleep(3000) }
@@ -141,6 +143,7 @@ class EarService : Service() {
         var busyMs = 0L; var span = SystemClock.elapsedRealtime()
         var woke = 0L; var heardAt = 0L; var decide = 0; var loud = 0; var fromTouch = false
         val held = ArrayDeque<ShortArray>()
+        var greet = false                         // saying "I'm here": the screen stays green
         var level = 0.0
 
         fun loadModel() {
@@ -153,7 +156,7 @@ class EarService : Service() {
         }
 
         fun finish(msg: String) {
-            live?.close(); live = null; player.stop(); Thread.sleep(120); held.clear(); pre.clear(); open = 0; ww?.restart()
+            live?.close(); live = null; player.stop(); Core.doing = ""; Thread.sleep(120); held.clear(); pre.clear(); open = 0; ww?.restart()
             Core.st = if (prefs.mic) St.IDLE else St.OFF
             Core.log(msg)
             try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {}
@@ -216,7 +219,7 @@ class EarService : Service() {
                 val bad = failText
                 if (bad != null) {
                     failText = null; Core.note = bad; finish("對話中止：$bad")
-                    player.prompt(this, R.raw.neterr)
+                    Voice.play(this, player, "sorry")
                     continue
                 }
                 val now = System.currentTimeMillis()
@@ -227,22 +230,25 @@ class EarService : Service() {
                     if (speaking) loud++
                     if (--decide == 0) {
                         if (loud >= 3 && !fromTouch) { while (held.isNotEmpty()) l.audio(bytes(held.removeFirst())); heardAt = now }
-                        else { held.clear(); player.prompt(this, R.raw.here) }
+                        else { held.clear(); Voice.play(this, player, "here"); greet = true }
                     }
                     continue
                 }
-                val busy = player.busy
+                val talking = player.busy; if (!talking) greet = false
+                val busy = talking || l.working
                 // while the speaker is playing, silence is sent so that it does not hear itself
                 l.audio(if (busy) ByteArray(frame * 2) else bytes(buf))
-                val s = if (busy) St.SPEAK else St.LISTEN
+                val s = if (busy && !greet) St.SPEAK else St.LISTEN
                 if (Core.st != s) { Core.st = s; Core.changed() }
                 if (busy) heardAt = now
-                val waiting = l.lastUser > l.lastModel && now - l.lastUser < MAX_WAIT_REPLY
-                val lastTalk = maxOf(heardAt, l.lastUser)
+                // after a TV command only a short pause: the TV itself is talking now
+                val asked = maxOf(l.lastUser, l.lastTool)
+                val waiting = asked > l.lastModel && now - asked < (if (l.tvMode && l.lastTool < l.lastUser) QUIET_TV else MAX_WAIT_REPLY)
+                val lastTalk = if (l.tvMode) heardAt else maxOf(heardAt, l.lastUser)
                 // still talking, but the words have not come back yet: hold on (a noisy TV can only do this for a while)
-                if (speaking && !busy && now - maxOf(l.lastUser, l.lastModel, woke) < 20_000) heardAt = now
+                if (speaking && !busy && !l.tvMode && now - maxOf(l.lastUser, l.lastModel, woke) < 20_000) heardAt = now
                 if (!busy && l.wantsEnd) finish("聊完了")
-                else if (!busy && !waiting && now - lastTalk > QUIET_END) finish("沒人說話，回去等名字")
+                else if (!busy && !waiting && now - lastTalk > (if (l.tvMode) QUIET_TV else QUIET_END)) finish("沒人說話，回去等名字")
                 else if (now - woke > 10 * 60_000) finish("聊了十分鐘，先休息")
             } catch (e: Throwable) {
                 Core.log("聽的程式出錯：$e")

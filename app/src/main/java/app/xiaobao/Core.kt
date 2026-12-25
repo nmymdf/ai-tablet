@@ -23,6 +23,7 @@ object Core {
     val msgs = ArrayList<Msg>()          // main thread only; memory only, never saved
     val logs = ArrayDeque<String>()
     @Volatile var note = ""              // short error shown in big letters
+    @Volatile var doing = ""             // shown while something is being looked up or done
     @Volatile var load = 0               // % of one CPU core used by name listening
     @Volatile var kwsReady = false
     var onChange: (() -> Unit)? = null
@@ -57,7 +58,7 @@ object Core {
     fun http(c: Context): OkHttpClient = client ?: synchronized(this) {
         client ?: run {
             val certs = HandshakeCertificates.Builder().addPlatformTrustedCertificates()
-            c.resources.openRawResource(R.raw.google_roots).use { s ->
+            c.resources.openRawResource(R.raw.roots).use { s ->
                 CertificateFactory.getInstance("X.509").generateCertificates(s)
                     .forEach { certs.addTrustedCertificate(it as X509Certificate) }
             }
@@ -75,12 +76,18 @@ object Core {
 class Prefs(c: Context) {
     private val p = c.applicationContext.getSharedPreferences("x", Context.MODE_PRIVATE)
     var key: String get() = p.getString("key", "")!!; set(v) { p.edit().putString("key", v.trim()).commit() }
-    var female: Boolean get() = p.getBoolean("female", true); set(v) { p.edit().putBoolean("female", v).apply() }
+    private fun s(k: String, v: String) { p.edit().putString(k, v).apply() }
+    private fun g(k: String) = p.getString(k, "")!!
+    var voice: String get() = p.getString("voice", if (p.getBoolean("female", true)) "Aoede" else "Charon")!!; set(v) = s("voice", v)
+    var ttsModel: String get() = g("tts"); set(v) = s("tts", v)
+    var tvIp: String get() = g("tvIp"); set(v) = s("tvIp", v)
+    var tvName: String get() = g("tvName"); set(v) = s("tvName", v)
+    var tvPin: String get() = g("tvPin"); set(v) = s("tvPin", v)
+    var tvMac: String get() = g("tvMac"); set(v) = s("tvMac", v)
     var sens: String get() = p.getString("sens", "mid")!!; set(v) { p.edit().putString("sens", v).apply() }
     var place: String get() = p.getString("place", "台灣")!!; set(v) { p.edit().putString("place", v.trim()).apply() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
-    var search: Boolean get() = p.getBoolean("search", true); set(v) { p.edit().putBoolean("search", v).apply() }
     /** Used by the emulator test only. */
     var ws: String get() = p.getString("ws", "")!!; set(v) { p.edit().putString("ws", v).commit() }
 }

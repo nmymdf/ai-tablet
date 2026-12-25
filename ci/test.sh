@@ -4,6 +4,7 @@ set +x; mkdir -p shots; A="adb shell am start -n app.xiaobao/.MainActivity"
 shot() { adb shell screencap -p /data/local/tmp/s.png; adb pull /data/local/tmp/s.png shots/$1.png >/dev/null; }
 waitlog() { for i in $(seq $2); do timeout 8 adb logcat -d -s xiaobao:I | grep -v beat | grep -q "$1" && return 0; sleep 1; done; echo "MISSING: $1"; FAIL=1; }
 python3 ci/mock.py > shots/mock.txt 2>&1 &
+python3 ci/faketv.py > shots/tv.txt 2>&1 &
 adb shell wm size 1280x800; adb shell wm density 213
 adb root; sleep 3; adb wait-for-device
 adb shell "mount -o bind /dev/null /sys/power/state; ls -la /sys/power/; stop; start"; sleep 8
@@ -16,7 +17,7 @@ adb logcat -c; $A --es ws ws://10.0.2.2:8765; waitlog "認名字的程式準備�
 if [ -n "$FAIL" ]; then adb logcat -d | grep -E "AndroidRuntime|xiaobao|DEBUG|linker|dex2oat|art " | tail -80 | tee shots/crash.txt; echo "RESULT 1" > shots/result.txt; kill %1; exit 0; fi
 $A --ez tls true; waitlog "TLS answer" 30
 $A --es cmd test; waitlog "自我檢查" 60
-$A --es page set; sleep 2; shot 2-settings; $A --es page tv; sleep 2; shot 3-tv; $A --es page home; sleep 1
+$A --es page set; sleep 2; shot 2-settings; $A --es page home; sleep 1
 $A --es wav /data/local/tmp/name.wav; waitlog "沒有金鑰" 30; sleep 2; shot 4-nokey
 $A --es key TESTKEY12345678901234567890 --es page home; sleep 2
 echo "--- screen off, then call the name"
@@ -24,10 +25,31 @@ $A --es wav /data/local/tmp/name4.wav; adb shell input keyevent 26; sleep 1
 adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/before.txt
 for i in $(seq 25); do [ $(adb logcat -d -s xiaobao:I | grep -c "聽到「小寶小寶」") -ge 2 ] && break; sleep 1; done; sleep 0.4; adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/after.txt; shot 5-wake
 waitlog "連線成功" 25; sleep 4; shot 6-chat; sleep 3; shot 7-listen; waitlog "回去等名字" 40; sleep 2; shot 8-idle
-$A --es page chat; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10
+waitlog "新聲音準備好了" 30
+echo "--- the TV: find, pair, buttons, tools"
+tool() { $A --es tool "$1" --es args "'$2'"; waitlog "TOOL $1 → .*$3" ${4:-40}; }
+$A --es page tv; sleep 2; shot 10-find; sleep 10; shot 11-found; $A --ez pick true; sleep 4; shot 12-code
+$A --es code 000000; sleep 2; shot 13-wrong
+$A --es code $(cat tvcode.txt); waitlog "電視配對成功" 15; sleep 3; shot 14-remote
+adb shell input tap 1120 424; adb shell input tap 632 228; sleep 1; adb shell input swipe 1120 424 1120 424 1800; sleep 1
+adb shell input tap 876 620; sleep 2; shot 15-arrows; adb shell input tap 876 424; sleep 1; $A --es page home; sleep 1
+tool tv_volume '{"action":"set","value":50}' '音量現在是 50'
+tool tv_volume '{"action":"set","value":10}' '音量現在是 10'
+tool tv_power '{"state":"off"}' '電視關了'; tool tv_power '{"state":"on"}' '電視開了'
+tool tv_key '{"key":"right","times":3}' '好了'; tool tv_open_app '{"app":"netflix"}' '已經叫'
+tool tv_youtube_search '{"query":"鄧麗君 月亮代表我的心"}' 'YouTube 搜尋'
+tool tv_youtube_play '{"video_id":"dQw4w9WgXcQ"}' '播放'
+echo "--- live information from the real sites"
+tool get_weather '{"place":"新店","latitude":24.97,"longitude":121.54}' '濕度'
+for t in top us world sports; do tool get_news "{\"topic\":\"$t\"}" '標題'; adb logcat -d -s xiaobao:I | grep "TOOL get_news" | tail -1 >> shots/news.txt; done
+tool get_news '{"topic":"top","query":"Japan earthquake"}' '標題'; tool search_web '{"query":"今天 汽油 價格"}' '標題'
+tool get_price '{"symbol":"GOLD_TW"}' '銀樓'; tool get_price '{"symbol":"TWD=X"}' '價格'; tool get_price '{"symbol":"BTC-USD"}' '價格'
+F0=$FAIL; tool get_price '{"symbol":"2330.TW"}' '' ; tool read_page '{"url":"https://zh.wikipedia.org/wiki/%E9%84%A7%E9%BA%97%E5%90%9B"}' '內容'; FAIL=$F0
+tool read_page '{"url":"http://192.168.1.1/"}' '不能開'
+$A --es page tv; sleep 1; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10
 $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd mic
 adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/log.txt; adb shell dumpsys meminfo app.xiaobao | grep -E 'TOTAL|Native Heap' > shots/mem.txt
-cat shots/*.txt; grep -q "FATAL" shots/log.txt && FAIL=1
+cat shots/*.txt; grep -q "SECRET True" shots/tv.txt || FAIL=1; grep -q "ERROR" shots/tv.txt && FAIL=1; grep -q "FATAL" shots/log.txt && FAIL=1
 grep -q "state=ON" shots/after.txt || FAIL=1
 echo "RESULT ${FAIL:-0}" | tee shots/result.txt
-kill %1; exit 0
+kill %1 %2; exit 0
