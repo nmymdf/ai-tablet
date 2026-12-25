@@ -36,6 +36,8 @@ object Tools {
         .put(f("tv_youtube_search", "在電視的 YouTube 搜尋，同時拿到有編號的影片清單。使用者說要看第幾個時，再用 tv_youtube_play", s("query", "要找的影片或歌")))
         .put(f("tv_youtube_play", "在電視上直接播放一部 YouTube 影片", s("video_id", "tv_youtube_search 結果裡的影片代號")))
         .put(f("change_voice", "換你自己說話的聲音。使用者說換一個聲音、換男生或女生的聲音、換溫暖一點的聲音時用", s("voice", "next 下一種；male 男生；female 女生；或直接填 輕柔、溫婉、溫暖、清亮、年輕、柔順、男生 穩重、男生 柔和、男生 活潑")))
+        .put(f("get_battery", "查這台平板自己還有多少電、有沒有在充電"))
+        .put(f("battery_reminder_ok", "使用者對充電或拔線的提醒說知道了、等一下再說、不要再提醒時用，會安靜 30 分鐘"))
         .put(f("screen", "開或關這台平板自己的螢幕（不是電視）", s("state", "on 或 off")))
         .put(f("end_conversation", "使用者表示聊完了，結束這次對話"))
 
@@ -73,6 +75,8 @@ object Tools {
                     JSONObject().put("result", "電視已打開 YouTube 搜尋").put("影片", v)
                         .put("說明", if (v.length() > 0) "簡短唸出前四個影片的編號和名稱，問要看第幾個；電視畫面上的順序可能和這份清單不同，播放時以這份清單為準" else "沒有清單，請使用者看電視，用 tv_key 幫忙選")
                 }
+                "get_battery" -> done("平板電量 " + Power.text())
+                "battery_reminder_ok" -> done(if (Power.snooze()) "三十分鐘內不再提醒" else "現在沒有充電提醒")
                 "screen" -> { val off = a.optString("state") == "off"; Core.onDark?.invoke(off); done(if (off) "螢幕關了" else "螢幕開了") }
                 "tv_youtube_play" -> { tv.video(a.getString("video_id")); done("已經叫電視播放") }
                 else -> done("ok")

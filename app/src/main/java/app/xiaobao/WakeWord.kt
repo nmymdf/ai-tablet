@@ -26,7 +26,7 @@ class WakeWord(c: Context, sens: String) {
         while (kws.isReady(stream)) {
             kws.decode(stream)
             val k = kws.getResult(stream).keyword
-            if (k.isNotBlank()) { hit = true; word = k; kws.reset(stream) }
+            if (k.isNotBlank()) { if (!hit || word == "ok") word = k; hit = true; kws.reset(stream) }
         }
         return hit
     }

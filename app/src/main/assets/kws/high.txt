@@ -561,3 +561,21 @@ HH AY1 B OW1 B AH0 :2.5 #0.078 @BoBo
 AY1 B OW1 B :2.5 #0.078 @BoBo
 AY1 B OW1 G :2.5 #0.078 @BoBo
 AY1 B OW1 B AH0 :2.5 #0.078 @BoBo
+zh ī d ào l e :2 #0.12 @ok
+zh ī d ào l ē :2 #0.12 @ok
+zh ī d ào l iǎo :2 #0.12 @ok
+zh ī d āo l e :2 #0.12 @ok
+zh ī d āo l ē :2 #0.12 @ok
+zh ī d āo l iǎo :2 #0.12 @ok
+zh í d ào l e :2 #0.12 @ok
+zh í d ào l ē :2 #0.12 @ok
+zh í d ào l iǎo :2 #0.12 @ok
+zh í d āo l e :2 #0.12 @ok
+zh í d āo l ē :2 #0.12 @ok
+zh í d āo l iǎo :2 #0.12 @ok
+zh i d ào l e :2 #0.12 @ok
+zh i d ào l ē :2 #0.12 @ok
+zh i d ào l iǎo :2 #0.12 @ok
+zh i d āo l e :2 #0.12 @ok
+zh i d āo l ē :2 #0.12 @ok
+zh i d āo l iǎo :2 #0.12 @ok

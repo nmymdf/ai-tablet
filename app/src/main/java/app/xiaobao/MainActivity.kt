@@ -75,6 +75,7 @@ class MainActivity : Activity() {
                 Thread { Core.log("TOOL $n → " + Tools.run(this, n, org.json.JSONObject(a)).toString().take(700)) }.start() }
             if (i.getBooleanExtra("pick", false)) found.values.firstOrNull()?.let { pick(it) }
             i.getStringExtra("code")?.let { it.forEach { k -> type(k) } }
+            if (i.hasExtra("hour")) Power.testHour = i.getIntExtra("hour", -1)
             if (i.getBooleanExtra("quit", false)) { quit(); return }
             i.getStringExtra("cmd")?.let { EarService.send(this, it) }
             if (i.getBooleanExtra("tls", false)) Thread {
@@ -164,6 +165,10 @@ class MainActivity : Activity() {
         return v.hasOnClickListeners() || (v is ViewGroup && (0 until v.childCount).any { button(v.getChildAt(it), x, y) })
     }
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        if (Power.alert.isNotEmpty() && !live()) {              // a touch is an answer to the reminder, nothing else
+            if (e.action == MotionEvent.ACTION_UP) { Power.snooze(); draw(true) }
+            return true
+        }
         val was = Core.dark
         taps.onTouchEvent(e)
         return if (was || Core.dark) true else super.dispatchTouchEvent(e)
@@ -181,7 +186,7 @@ class MainActivity : Activity() {
         if (Core.dark) { if (shown != "dark") { shown = "dark"; root.removeAllViews(); root.setBackgroundColor(Color.BLACK) }; return }
         if (live() && page != "chat") { ret = if (page == "tv" || page == "pad") page else ""; page = "chat" }
         else if (!live() && page == "chat" && ret.isNotEmpty() && Core.note.isBlank()) { page = ret; ret = "" }
-        val sig = when (page) {
+        val sig = if (alerting()) "a${Power.alert}${Power.pct}" else when (page) {
             "chat" -> "c${Core.st}${Core.doing}${Core.note}${Core.msgs.size}${Core.msgs.lastOrNull()?.text}"
             "set" -> "s"
             "voice" -> "v$pickEn$voiceNote${prefs.voice}${prefs.voiceEn}"
@@ -192,8 +197,8 @@ class MainActivity : Activity() {
         shown = sig
         if (root.width == 0) return
         root.removeAllViews()
-        val v = when (page) { "chat" -> if (Core.st == St.LISTEN && Core.msgs.isEmpty()) here() else chat(); "tv" -> if (tv.paired) remote() else if (pairing != null) codePad() else pickTv(); "pad" -> remote(true); "set" -> settings(); "voice" -> voices(); else -> home() }
-        root.setBackgroundColor(if (Core.st == St.LISTEN) green else navy)
+        val v = if (alerting()) battery() else when (page) { "chat" -> if (Core.st == St.LISTEN && Core.msgs.isEmpty()) here() else chat(); "tv" -> if (tv.paired) remote() else if (pairing != null) codePad() else pickTv(); "pad" -> remote(true); "set" -> settings(); "voice" -> voices(); else -> home() }
+        root.setBackgroundColor(if (alerting()) (if (Power.alert == "low") rust else green) else if (Core.st == St.LISTEN) green else navy)
         root.addView(v, FrameLayout.LayoutParams((1280 * u).toInt(), (800 * u).toInt(), Gravity.CENTER))
     }
 
@@ -210,6 +215,18 @@ class MainActivity : Activity() {
             addView(card("聊天", "跟 AI 說話", blue, "chat") { go("chat") }, LinearLayout.LayoutParams(0, -1, 1f))
             addView(card("電視", if (prefs.tvPin.isBlank()) "點這裡連接電視" else "用說的，或按遙控器", rust, "tv") { go("tv") }, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = px(32) })
         }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(28); bottomMargin = px(28) })
+    }
+
+    private fun alerting() = Power.alert.isNotEmpty() && !live()
+    private fun battery(): View = frame {
+        val low = Power.alert == "low"
+        addView(col {
+            gravity = Gravity.CENTER
+            addView(Icon(this@MainActivity, if (low) "low" else "full"), lp(180, 180))
+            addView(text(if (low) "請幫我插電" else "可以拔線了", 130, true).apply { gravity = Gravity.CENTER }, lp(-1, -2))
+            addView(text("現在 ${Power.pct}%", 60, true).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 10))
+            addView(text("點一下螢幕，或說「知道了」，先安靜三十分鐘", 40, false).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 28))
+        }, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
     private fun here(): View = frame {
@@ -391,6 +408,8 @@ class MainActivity : Activity() {
                 addView(text(prefs.place, 36, false).apply { setTextColor(soft) }, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(outline("修改") { ask("住的地方（問天氣用）", prefs.place, false) { prefs.place = it.ifBlank { "台灣" } } }, lp(-2, 72))
             }
+            item("充電提醒") { choice(listOf("關" to 0, "5 分鐘" to 5, "10 分鐘" to 10, "30 分鐘" to 30), prefs.battEvery) { prefs.battEvery = it } }
+            item("提醒什麼") { choice(listOf("插電和拔線" to true, "只提醒插電" to false), prefs.battFull) { prefs.battFull = it } }
             item("自我檢查") {
                 val r = text("測這台平板聽不聽得懂名字", 32, false).apply { setTextColor(soft) }
                 addView(r, LinearLayout.LayoutParams(0, -2, 1f))
@@ -483,6 +502,8 @@ class Icon(c: Context, private val kind: String) : View(c) {
         fun l(a: Float, b: Float, c: Float, d: Float) = k.drawLine(a, b, c, d, p)
         when (kind) {
             "mic" -> { k.drawRoundRect(RectF(9f, 2.5f, 15f, 13.5f), 3f, 3f, p); k.drawArc(RectF(5.5f, 4.5f, 18.5f, 17.5f), 0f, 180f, false, p); l(12f, 17.5f, 12f, 21f); l(8.5f, 21f, 15.5f, 21f) }
+            "low", "full" -> { k.drawRoundRect(RectF(1.5f, 7f, 20f, 17f), 1.5f, 1.5f, p); l(22.5f, 10.5f, 22.5f, 13.5f)
+                p.style = Paint.Style.FILL; k.drawRect(4f, 9.5f, if (kind == "low") 6.5f else 16.5f, 14.5f, p); p.style = Paint.Style.STROKE }
             "tv" -> { k.drawRoundRect(RectF(2f, 4f, 22f, 17f), 1.5f, 1.5f, p); l(12f, 17f, 12f, 21f); l(8f, 21f, 16f, 21f) }
             else -> { val q = android.graphics.Path().apply { moveTo(4f, 4f); lineTo(20f, 4f); quadTo(21.5f, 4f, 21.5f, 5.5f); lineTo(21.5f, 15.5f); quadTo(21.5f, 17f, 20f, 17f); lineTo(13f, 17f); lineTo(8f, 21f); lineTo(8f, 17f); lineTo(4f, 17f); quadTo(2.5f, 17f, 2.5f, 15.5f); lineTo(2.5f, 5.5f); quadTo(2.5f, 4f, 4f, 4f); close() }
                 k.drawPath(q, p); l(8f, 9f, 8f, 12f); l(12f, 8f, 12f, 13f); l(16f, 9f, 16f, 12f) }

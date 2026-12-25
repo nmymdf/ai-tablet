@@ -51,6 +51,14 @@ echo "--- louder and softer, understood by the tablet itself"
 for w in loud soft; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmod 644 /data/local/tmp/$w.wav; done
 touch hold; $A --es wav /data/local/tmp/loud.wav --es cmd talk; waitlog "平板自己聽懂：大聲" 15; sleep 1
 $A --es wav /data/local/tmp/soft.wav; waitlog "平板自己聽懂：小聲" 12; shot 17-soft; waitlog "回去等名字" 30; rm hold
+echo "--- charging reminders (one minute lasts two seconds here)"
+adb push ci/ok.wav /data/local/tmp/ok.wav; adb shell chmod 644 /data/local/tmp/ok.wav; $A --es page home --ei hour 14; B="adb shell dumpsys battery"
+count() { adb logcat -d -s xiaobao:I | LC_ALL=C grep -ac "$1"; }
+$B set ac 0; $B set usb 0; $B set level 19; waitlog "充電提醒：19%，請插電" 20; sleep 2; shot 26-low; sleep 25; [ $(count "19%，請插電") -ge 2 ] || { echo "MISSING repeat"; FAIL=1; }
+$A --es wav /data/local/tmp/ok.wav; waitlog "知道了，先安靜" 30; N=$(count "19%，請插電"); sleep 15; [ $(count "19%，請插電") = $N ] || { echo "MISSING snooze"; FAIL=1; }; shot 27-quiet
+$B set ac 1; waitlog "充電提醒：已經插上" 15; $A --ei hour 23; $B set level 86; sleep 8; [ $(count "86%，請拔線") = 0 ] || { echo "MISSING night"; FAIL=1; }; shot 28-full
+$A --ei hour 9; waitlog "充電提醒：86%，請拔線" 20; adb shell input tap 640 300; sleep 2; [ $(count "知道了，先安靜") -ge 2 ] || { echo "MISSING tap"; FAIL=1; }; shot 29-tapped
+tool get_battery '{}' '86%'; $B set level 50; sleep 3
 echo "--- the app is closed and opened again: still paired"
 adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/first.txt; adb logcat -d -v time | grep -iE "audio|mediaserver" | tail -60 > shots/audio.txt; adb shell am force-stop app.xiaobao; sleep 1; adb logcat -c; $A --es page tv; waitlog "認名字的程式準備好了" 60; sleep 3; shot 18-again
 tool tv_volume '{"action":"set","value":70}' '音量現在是 70'; tool tv_power '{"state":"off"}' '電視關了'; sleep 14; tool tv_power '{"state":"on"}' '電視開了'

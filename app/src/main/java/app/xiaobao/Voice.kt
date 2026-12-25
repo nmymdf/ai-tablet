@@ -41,7 +41,8 @@ object Voice {
         return voices[n].first
     }
     fun name(v: String) = voices.firstOrNull { it.second == v }?.first ?: v
-    private val lines = mapOf("here1" to "我在。", "here2" to "在。", "here3" to "我在呢。", "here4" to "嗯？", "sorry" to "連不上網路了，看一下螢幕。")
+    private val lines = mapOf("here1" to "我在。", "here2" to "在。", "here3" to "我在呢。", "here4" to "嗯？", "sorry" to "連不上網路了，看一下螢幕。",
+        "low" to "我快沒電了，幫我插個電吧。", "low10" to "電只剩一點點了，快幫我插電。", "full" to "電充得差不多了，可以拔線囉。")
     private val linesEn = mapOf("here1" to "I'm here.", "here2" to "Yes?", "here3" to "I'm listening.", "here4" to "Hi there.", "sorry" to "I can't reach the internet right now.")
     private var turn = 0
     @Volatile private var busy = false
@@ -57,7 +58,7 @@ object Voice {
         val f = order.indices.map { file(c, en, order[(turn + it) % order.size]) }.firstOrNull { it.exists() }
         if (id == "here") turn++
         if (f != null) { player.clip(f.readBytes()); if (id == "here" && missing(c, en).isNotEmpty()) prepare(c); return }
-        val wav = c.resources.openRawResource(if (id == "here") R.raw.chime else R.raw.sorry).use { it.readBytes() }
+        val wav = c.resources.openRawResource(if (id == "sorry") R.raw.sorry else R.raw.chime).use { it.readBytes() }
         player.clip(wav.copyOfRange(44, wav.size))          // a soft bell until the voice is ready
         prepare(c)
     }
@@ -78,7 +79,7 @@ object Voice {
                         try { live(c, p, chat, voice, en, missing(c, en).toList()) { id, b -> file(c, en, id).writeBytes(trim(b)) } } catch (e: Throwable) { Core.log("語音（對話）：${e.message?.take(90)}") }
                     val left = missing(c, en)
                     if (left.isEmpty()) continue
-                    if (left.size < 3 && !left.containsKey("here1")) continue         // enough to alternate with
+                    if (left.size < 3 && left.keys.all { it.startsWith("here") } && !left.containsKey("here1")) continue         // enough to alternate with
                     val found = try { ttsModels(c, p.key) } catch (e: Throwable) { emptyList() }
                     val models = (listOf(p.ttsModel) + found + "gemini-2.5-flash-preview-tts").filter { it.isNotBlank() }.distinct().take(5)
                     for ((id, text) in left) {

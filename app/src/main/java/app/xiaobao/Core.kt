@@ -98,6 +98,9 @@ class Prefs(c: Context) {
     /** English keeps the voice that Archie liked from the start. */
     var voiceEn: String get() = p.getString("voiceEn", if (p.getString("voice", "") == "Charon") "Charon" else "Aoede")!!; set(v) = s("voiceEn", v)
     var quit: Boolean get() = p.getBoolean("quit", false); set(v) { p.edit().putBoolean("quit", v).commit() }
+    /** Minutes between charging reminders; 0 is off. */
+    var battEvery: Int get() = p.getInt("battEvery", 5); set(v) { p.edit().putInt("battEvery", v).apply() }
+    var battFull: Boolean get() = p.getBoolean("battFull", true); set(v) { p.edit().putBoolean("battFull", v).apply() }
     var tvOff: String get() = g("tvOff").ifBlank { "power" }; set(v) = s("tvOff", v)
     var tvMac: String get() = g("tvMac"); set(v) = s("tvMac", v)
     var sens: String get() = p.getString("sens", "mid")!!; set(v) { p.edit().putString("sens", v).apply() }

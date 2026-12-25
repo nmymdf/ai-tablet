@@ -37,6 +37,7 @@ class EarService : Service() {
     @Volatile private var live: Live? = null
     @Volatile private var failText: String? = null
     private var loop: Thread? = null
+    private var power: Power? = null
 
     override fun onBind(i: Intent?): IBinder? = null
 
@@ -54,6 +55,7 @@ class EarService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT)
         startForeground(1, Notification.Builder(this).setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("小寶").setContentText("喊「小寶小寶」，我就來").setContentIntent(open).build())
+        power = Power(this, player) { bright?.acquire(20_000L); startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
         Core.onDark = { off ->
             Core.dark = off; Core.log(if (off) "螢幕關閉，只用聲音" else "螢幕打開"); Core.changed()
             if (off) { try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {} }
@@ -78,7 +80,7 @@ class EarService : Service() {
     }
 
     override fun onDestroy() {
-        run = false; live?.close(); player.close()
+        run = false; power?.close(); live?.close(); player.close()
         try { cpu?.release() } catch (e: Throwable) {}
         try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {}
         try { wifi?.release() } catch (e: Throwable) {}
@@ -226,6 +228,7 @@ class EarService : Service() {
                         TALK -> if (live == null) { if (!prefs.mic) { prefs.mic = true }; wake(true) }
                     }
                 }
+                if (live == null) power?.check()
                 if (!prefs.mic) { closeMic(); Core.st = St.OFF; Thread.sleep(150); continue }
                 if (!openMic()) { Core.note = "麥克風打不開"; Core.log("麥克風打不開，3 秒後再試"); closeMic(); Thread.sleep(3000); continue }
                 if (!read(buf)) { Core.log("麥克風中斷，重新打開"); closeMic(); Thread.sleep(300); continue }
@@ -249,7 +252,8 @@ class EarService : Service() {
                     val now = SystemClock.elapsedRealtime()
                     busyMs += now - t
                     if (now - span > 10_000) { Core.load = (busyMs * 100 / (now - span)).toInt(); busyMs = 0; span = now; Core.changed() }
-                    if (hit) wake(false)
+                    if (hit && ww?.word == "ok") { if (Power.alert.isNotEmpty() && System.currentTimeMillis() - Power.spokeAt < 60_000) Power.snooze() }
+                    else if (hit) wake(false)
                     continue
                 }
 
