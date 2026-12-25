@@ -1,0 +1,9 @@
+Package com.android.email new state: disabled-user
+Package com.android.calculator2 new hidden state: true
+0
+package:com.android.calculator2
+Package com.android.calculator2 new hidden state: false
+package:com.android.calculator2
+Starting: Intent { act=android.settings.APPLICATION_DETAILS_SETTINGS dat=package:com.android.calculator2 }
+package:com.android.email
+Package com.android.email new state: enabled
