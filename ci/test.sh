@@ -5,6 +5,7 @@ shot() { adb shell screencap -p /data/local/tmp/s.png; adb pull /data/local/tmp/
 waitlog() { for i in $(seq $2); do timeout 8 adb logcat -d -s xiaobao:I | grep -v beat | LC_ALL=C grep -aq "$1" && return 0; sleep 1; done; echo "MISSING: $1"; FAIL=1; }
 python3 ci/mock.py > shots/mock.txt 2>&1 &
 python3 ci/faketv.py > shots/tv.txt 2>&1 &
+python3 ci/fakeyt.py > shots/yt.txt 2>&1 &
 adb shell wm size 1280x800; adb shell wm density 213
 adb root; sleep 3; adb wait-for-device
 adb shell "mount -o bind /dev/null /sys/power/state; ls -la /sys/power/; stop; start"; sleep 8
@@ -32,8 +33,8 @@ tool() { $A --es tool "$1" --es args "'$2'"; waitlog "TOOL $1 → .*$3" ${4:-40}
 $A --es page tv; sleep 2; shot 10-find; sleep 10; shot 11-found; $A --ez pick true; sleep 4; shot 12-code
 $A --es code 000000; sleep 2; shot 13-wrong
 $A --es code $(cat tvcode.txt); waitlog "電視配對成功" 15; sleep 3; shot 14-remote
-adb shell input tap 1120 424; adb shell input tap 632 228; sleep 1; adb shell input swipe 1120 424 1120 424 1800; sleep 1
-adb shell input tap 876 620; sleep 2; shot 15-arrows; adb shell input tap 876 424; sleep 1; $A --es page home; sleep 1
+adb shell input tap 1120 350; adb shell input tap 632 203; sleep 1; adb shell input swipe 1120 350 1120 350 1800; sleep 1; adb shell input tap 876 497; sleep 1
+adb shell input tap 1120 497; sleep 2; shot 15-arrows; adb shell input tap 876 424; sleep 1; $A --es page home; sleep 1
 tool tv_volume '{"action":"set","value":50}' '音量現在是 50'
 tool tv_volume '{"action":"set","value":10}' '音量現在是 10'
 tool tv_power '{"state":"off"}' '電視關了'; tool tv_power '{"state":"on"}' '電視開了'
@@ -49,8 +50,14 @@ F0=$FAIL; tool get_price '{"symbol":"2330.TW"}' '' ; tool read_page '{"url":"htt
 tool read_page '{"url":"http://192.168.1.1/"}' '不能開'
 echo "--- louder and softer, understood by the tablet itself"
 for w in loud soft; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmod 644 /data/local/tmp/$w.wav; done
-touch hold; $A --es wav /data/local/tmp/loud.wav --es cmd talk; waitlog "平板自己聽懂：大聲" 15; sleep 1
+rm -f long twice spanish voice; touch hold; $A --es wav /data/local/tmp/loud.wav --es cmd talk; waitlog "平板自己聽懂：大聲" 15; sleep 1
 $A --es wav /data/local/tmp/soft.wav; waitlog "平板自己聽懂：小聲" 12; shot 17-soft; waitlog "回去等名字" 30; rm hold
+echo "--- YouTube: link with the TV code, skip the advertisement when it may be skipped"
+$A --es page yt --es yt http://10.0.2.2:8770; sleep 1; $A --es digits 111111; sleep 1; shot 30-digits; $A --es digits 111111; waitlog "代碼不對" 15; shot 31-wrong
+$A --es digits 123456789012; waitlog "YouTube 連接成功" 15; waitlog "略過廣告" 30; sleep 1; shot 32-linked; grep -q "COMMAND \['skipAd'\]" shots/yt.txt || { echo "MISSING skip"; FAIL=1; }
+echo "--- the same answer twice, the wrong language"
+$A --es page home; touch twice; $A --es cmd talk; waitlog "同一個答案又來一次" 30; sleep 3; shot 33-once; rm twice; $A --es cmd stop; sleep 2
+touch spanish; $A --es cmd talk; waitlog "說錯語言了" 30; sleep 3; rm spanish; grep -q "SAY （剛才說錯語言了" shots/mock.txt || { echo "MISSING again"; FAIL=1; }; $A --es cmd stop; sleep 2
 echo "--- charging reminders (one minute lasts two seconds here)"
 adb push ci/ok.wav /data/local/tmp/ok.wav; adb shell chmod 644 /data/local/tmp/ok.wav; $A --es page home --ei hour 14; B="adb shell dumpsys battery"
 count() { adb logcat -d -s xiaobao:I | LC_ALL=C grep -ac "$1"; }
@@ -65,7 +72,7 @@ tool tv_volume '{"action":"set","value":70}' '音量現在是 70'; tool tv_power
 echo "--- two taps close the screen, a call is answered in the dark, two taps open it"
 $A --es page home; sleep 1; shot 19-home; adb shell input tap 300 76 & sleep .15; adb shell input tap 300 76; waitlog "螢幕關閉" 5; sleep 1; shot 20-dark
 adb shell input tap 640 400 & sleep .15; adb shell input tap 640 400; waitlog "螢幕打開" 5; sleep 1; shot 21-open
-sleep 1; touch hold; $A --es wav /data/local/tmp/name4.wav; adb shell input tap 300 76 & sleep .15; adb shell input tap 300 76; sleep .5; adb shell input keyevent 26
+sleep 1; rm -f long twice spanish voice; touch hold; $A --es wav /data/local/tmp/name4.wav; adb shell input tap 300 76 & sleep .15; adb shell input tap 300 76; sleep .5; adb shell input keyevent 26
 waitlog "聽到「小寶小寶」" 20; sleep 2; adb shell dumpsys power | grep "Display Power" > shots/dark.txt; grep -q "state=OFF" shots/dark.txt || { echo "MISSING dark answer"; FAIL=1; }
 adb shell input keyevent 26; sleep 2; shot 22-woken; waitlog "回去等名字" 25; rm hold
 echo "--- Hi BoBo answers in English, a long answer is stopped by voice, the voice is changed"
@@ -82,4 +89,4 @@ adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/second.txt; cat shot
 cat shots/*.txt; grep -q "SECRET True" shots/tv.txt || FAIL=1; grep -q "ERROR" shots/tv.txt && FAIL=1; grep -q "FATAL" shots/log.txt && FAIL=1
 grep -q "state=ON" shots/after.txt || FAIL=1
 echo "RESULT ${FAIL:-0}" | tee shots/result.txt
-kill %1 %2; exit 0
+kill %1 %2 %3; exit 0

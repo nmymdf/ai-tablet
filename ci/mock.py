@@ -7,7 +7,7 @@ async def sound(ws, n):
         await ws.send(J({"serverContent": {"modelTurn": {"parts": [{"inlineData": {"mimeType": "audio/pcm;rate=24000", "data": base64.b64encode(pcm[i:i+9600]).decode()}}]}}}))
 async def h(ws):
     s = json.loads(await ws.recv())["setup"]; fs = [f["name"] for t in s.get("tools", []) for f in t.get("functionDeclarations", [])]
-    print("ENGLISH" if "ONLY natural" in json.dumps(s, ensure_ascii=False) else "", "SETUP", s["model"], s["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"], fs, flush=True)
+    print("ENGLISH" if "ONLY natural" in json.dumps(s, ensure_ascii=False) else "", "SETUP", s["model"], s["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"], fs, s.get("realtimeInputConfig"), flush=True)
     await ws.send(J({"setupComplete": {}})); n = loud = 0; done = 0
     async for m in ws:
         o = json.loads(m)
@@ -26,6 +26,16 @@ async def h(ws):
             if os.path.exists("voice"):
                 os.remove("voice"); print("ASK new voice", flush=True)
                 await ws.send(J({"toolCall": {"functionCalls": [{"id": "v1", "name": "change_voice", "args": {"voice": "next"}}]}})); continue
+            if os.path.exists("twice"):
+                t = "新店現在十四度，下毛毛雨。"
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": "現在外面幾度"}}}))
+                for x in (t, "現在新店十四度，下著毛毛雨。"):
+                    await ws.send(J({"serverContent": {"outputTranscription": {"text": x}}})); await sound(ws, 48000); await ws.send(J({"serverContent": {"turnComplete": True}}))
+                print("SAID TWICE", flush=True); continue
+            if os.path.exists("spanish"):
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": "現在外面幾度"}}}))
+                await ws.send(J({"serverContent": {"outputTranscription": {"text": "Hola, ahora en la ciudad hay catorce grados y está lloviendo."}}})); await sound(ws, 48000)
+                await ws.send(J({"serverContent": {"turnComplete": True}})); print("SPANISH", flush=True); continue
             if os.path.exists("long"):
                 print("LONG answer", flush=True)
                 for _ in range(5): await sound(ws, len(pcm))

@@ -54,7 +54,7 @@ class EarService : Service() {
             .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "xiaobao").also { it.acquire() }
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT)
         startForeground(1, Notification.Builder(this).setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("小寶").setContentText("喊「小寶小寶」，我就來").setContentIntent(open).build())
+            .setContentTitle("小寶").setContentText("喊「Hi 小寶」，我就來").setContentIntent(open).build())
         power = Power(this, player) { bright?.acquire(20_000L); startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
         Core.onDark = { off ->
             Core.dark = off; Core.log(if (off) "螢幕關閉，只用聲音" else "螢幕打開"); Core.changed()
@@ -63,6 +63,7 @@ class EarService : Service() {
                 startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
         }
         run = true
+        if (!prefs.quit) Yt.get(this).start()
         if (!prefs.quit) Voice.prepare(this)
         loop = Thread({ main() }, "ear").also { it.start() }
         if (BuildConfig.HOOKS) Thread {           // shows in the test log whether the device really stays awake
@@ -80,7 +81,7 @@ class EarService : Service() {
     }
 
     override fun onDestroy() {
-        run = false; power?.close(); live?.close(); player.close()
+        run = false; Yt.get(this).stop(); power?.close(); live?.close(); player.close()
         try { cpu?.release() } catch (e: Throwable) {}
         try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {}
         try { wifi?.release() } catch (e: Throwable) {}
@@ -204,6 +205,7 @@ class EarService : Service() {
             fromTouch = touch; woke = System.currentTimeMillis(); heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
             turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
             Thread { tv.look() }.also { it.isDaemon = true }.start()      // ready before the command comes
+            player.warmUp(); Yt.get(this).start()
             Core.note = ""; Core.clearMsgs(); Core.st = St.LISTEN
             Core.log(if (touch) "用手點開始說話" else if (Core.en) "聽到「Hi BoBo」，用英文" else "聽到「小寶小寶」")
             if (!Core.dark) { bright?.acquire(10 * 60_000L)

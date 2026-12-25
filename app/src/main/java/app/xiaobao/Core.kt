@@ -98,6 +98,12 @@ class Prefs(c: Context) {
     /** English keeps the voice that Archie liked from the start. */
     var voiceEn: String get() = p.getString("voiceEn", if (p.getString("voice", "") == "Charon") "Charon" else "Aoede")!!; set(v) = s("voiceEn", v)
     var quit: Boolean get() = p.getBoolean("quit", false); set(v) { p.edit().putBoolean("quit", v).commit() }
+    var yt: String get() = g("yt"); set(v) = s("yt", v)                    // emulator test only
+    var ytScreen: String get() = g("ytScreen"); set(v) = s("ytScreen", v)
+    var ytId: String get() = g("ytId"); set(v) = s("ytId", v)
+    var ytSkip: Boolean get() = p.getBoolean("ytSkip", true); set(v) { p.edit().putBoolean("ytSkip", v).apply() }
+    /** The model that refused the finer settings. */
+    var plain: String get() = g("plain"); set(v) = s("plain", v)
     /** Minutes between charging reminders; 0 is off. */
     var battEvery: Int get() = p.getInt("battEvery", 5); set(v) { p.edit().putInt("battEvery", v).apply() }
     var battFull: Boolean get() = p.getBoolean("battFull", true); set(v) { p.edit().putBoolean("battFull", v).apply() }

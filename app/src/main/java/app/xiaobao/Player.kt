@@ -17,6 +17,9 @@ class Player {
         AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT))
     private var why = ""
     private var deaf = false
+    private var rested = true
+    @Volatile private var warm = false
+    private var carry: Byte? = null
     private var track: AudioTrack? = null     // only open while there is something to say
 
     private fun open(): AudioTrack? {
@@ -25,6 +28,7 @@ class Player {
             AudioFormat.ENCODING_PCM_16BIT, size, AudioTrack.MODE_STREAM) } catch (e: Throwable) { why = "${e.message}"; return null }
         if (t.state != AudioTrack.STATE_INITIALIZED) { why = "state ${t.state} size $size"; t.release(); return null }
         t.play(); track = t
+        t.write(ByteArray(rate / 10), 0, rate / 10)             // lets the loudspeaker wake up quietly
         return t
     }
     private fun shut() { try { track?.release() } catch (e: Throwable) {}; track = null }
@@ -32,9 +36,15 @@ class Player {
     private val t = Thread {
         while (!closed) {
             try {
-                if (flush) { flush = false; endAt = 0L; try { track?.pause(); track?.flush() } catch (e: Throwable) {}; shut() }
-                val b = q.poll(100, TimeUnit.MILLISECONDS)
-                if (b == null) { if (track != null && System.currentTimeMillis() > endAt + 4000) shut(); continue }
+                if (flush) { flush = false; endAt = 0L; carry = null; try { track?.setStereoVolume(0f, 0f); if (track != null) Thread.sleep(25); track?.pause(); track?.flush() } catch (e: Throwable) {}; shut() }
+                if (warm) { warm = false; if (!deaf) open() }
+                var x = q.poll(100, TimeUnit.MILLISECONDS)
+                if (x == null) {
+                    if (!rested && !deaf) { rested = true; track?.write(ByteArray(rate / 5), 0, rate / 5) }      // ends in silence, not in a crackle
+                    if (track != null && System.currentTimeMillis() > endAt + 4000) shut(); continue }
+                carry?.let { h -> x = byteArrayOf(h) + x!!; carry = null }        // half a sample left over would turn everything after it into noise
+                if (x!!.size % 2 == 1) { carry = x!!.last(); x = x!!.copyOf(x!!.size - 1) }
+                val b: ByteArray = x!!; rested = false
                 if (deaf) {                       // the emulator's loudspeaker got stuck: only keep the time
                     endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2)
                     while (System.currentTimeMillis() < endAt - 300 && !flush && !closed) Thread.sleep(20)
@@ -58,6 +68,8 @@ class Player {
     }.also { it.isDaemon = true; it.start() }
 
     fun play(b: ByteArray) { if (b.isNotEmpty()) q.offer(b) }
+    /** Opens the loudspeaker beforehand. */
+    fun warmUp() { warm = true }
     /** A short sentence; padded so that it always fills the speaker buffer and starts. */
     fun clip(b: ByteArray) { play(b); play(ByteArray((size - b.size).coerceAtLeast(0) / 2 * 2)) }
     val busy: Boolean get() = q.isNotEmpty() || System.currentTimeMillis() < endAt + 600

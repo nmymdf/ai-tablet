@@ -41,22 +41,23 @@ object Voice {
         return voices[n].first
     }
     fun name(v: String) = voices.firstOrNull { it.second == v }?.first ?: v
-    private val lines = mapOf("here1" to "我在。", "here2" to "在。", "here3" to "我在呢。", "here4" to "嗯？", "sorry" to "連不上網路了，看一下螢幕。",
+    private val lines = mapOf("here1" to "我在。", "here2" to "在。", "here3" to "我在呢。", "here4" to "在呢。", "ack1" to "嗯，好了。", "ack2" to "完成。", "ack3" to "收到。", "sorry" to "連不上網路了，看一下螢幕。",
         "low" to "我快沒電了，幫我插個電吧。", "low10" to "電只剩一點點了，快幫我插電。", "full" to "電充得差不多了，可以拔線囉。")
-    private val linesEn = mapOf("here1" to "I'm here.", "here2" to "Yes?", "here3" to "I'm listening.", "here4" to "Hi there.", "sorry" to "I can't reach the internet right now.")
+    private val linesEn = mapOf("here1" to "I'm here.", "here2" to "Yes?", "here3" to "I'm listening.", "here4" to "Hi there.", "ack1" to "Done.", "ack2" to "Got it.", "ack3" to "All set.", "sorry" to "I can't reach the internet right now.")
     private var turn = 0
     @Volatile private var busy = false
     @Volatile private var pause = 0L          // after a failure, do not ask again at once
 
-    private fun file(c: Context, en: Boolean, id: String) = Prefs(c).let { File(c.filesDir, if (en) "say3_en_${it.voiceEn}_$id.pcm" else "say3_${it.voice}_$id.pcm") }
+    private fun file(c: Context, en: Boolean, id: String) = Prefs(c).let { File(c.filesDir, if (en) "say4_en_${it.voiceEn}_$id.pcm" else "say4_${it.voice}_$id.pcm") }
     private fun lines(en: Boolean) = if (en) linesEn else lines
     private fun missing(c: Context, en: Boolean) = lines(en).filter { !file(c, en, it.key).exists() }
 
     fun play(c: Context, player: Player, id: String, en: Boolean = Core.en) {
         // 我在 most often, the others in between, never the same twice in a row
-        val order = if (id == "here") listOf("here1", "here2", "here1", "here3", "here1", "here4") else listOf(id)
+        val order = if (id == "here") listOf("here1", "here2", "here1", "here3", "here1", "here4") else if (id == "ack") listOf("ack1", "ack2", "ack3") else listOf(id)
         val f = order.indices.map { file(c, en, order[(turn + it) % order.size]) }.firstOrNull { it.exists() }
-        if (id == "here") turn++
+        if (id == "here" || id == "ack") turn++
+        if (f == null && id == "ack") return
         if (f != null) { player.clip(f.readBytes()); if (id == "here" && missing(c, en).isNotEmpty()) prepare(c); return }
         val wav = c.resources.openRawResource(if (id == "sorry") R.raw.sorry else R.raw.chime).use { it.readBytes() }
         player.clip(wav.copyOfRange(44, wav.size))          // a soft bell until the voice is ready
@@ -68,7 +69,7 @@ object Voice {
         if (p.key.isBlank() || busy || (done == null && System.currentTimeMillis() < pause)) { done?.invoke(false); return }
         if (missing(c, false).isEmpty() && missing(c, true).isEmpty()) { done?.invoke(true); return }
         busy = true
-        c.filesDir.listFiles()?.filter { it.name.startsWith("say_") }?.forEach { it.delete() }     // the old greeting
+        c.filesDir.listFiles()?.filter { it.name.startsWith("say_") || it.name.startsWith("say3_") }?.forEach { it.delete() }     // the old greeting
         Thread {
             var ok = true
             try {
@@ -79,7 +80,7 @@ object Voice {
                         try { live(c, p, chat, voice, en, missing(c, en).toList()) { id, b -> file(c, en, id).writeBytes(trim(b)) } } catch (e: Throwable) { Core.log("語音（對話）：${e.message?.take(90)}") }
                     val left = missing(c, en)
                     if (left.isEmpty()) continue
-                    if (left.size < 3 && left.keys.all { it.startsWith("here") } && !left.containsKey("here1")) continue         // enough to alternate with
+                    if (left.size < 3 && left.keys.all { it.startsWith("here") || it.startsWith("ack") } && !left.containsKey("here1")) continue         // enough to alternate with
                     val found = try { ttsModels(c, p.key) } catch (e: Throwable) { emptyList() }
                     val models = (listOf(p.ttsModel) + found + "gemini-2.5-flash-preview-tts").filter { it.isNotBlank() }.distinct().take(5)
                     for ((id, text) in left) {
@@ -173,13 +174,27 @@ object Voice {
             .filter { it.contains("tts") && !it.contains("live") }.sortedDescending()
     }
 
-    /** Cuts the silence before and after, so the answer comes at once. */
-    private fun trim(b: ByteArray): ByteArray {
-        val n = b.size / 2
-        fun v(i: Int) = abs(((b[i * 2].toInt() and 255) or (b[i * 2 + 1].toInt() shl 8)).toShort().toInt())
-        var a = 0; while (a < n && v(a) < 260) a++
-        var z = n - 1; while (z > a && v(z) < 160) z--
-        a = maxOf(0, a - 720); z = minOf(n, z + 2400)
-        return if (z > a) b.copyOfRange(a * 2, z * 2) else b
+    /** Keeps only the spoken part: no silence, no stray sound before or after it, and soft edges so that nothing crackles. */
+    private fun trim(raw: ByteArray): ByteArray {
+        val b = if (raw.size > 44 && raw[0] == 'R'.code.toByte() && raw[1] == 'I'.code.toByte()) raw.copyOfRange(44, raw.size) else raw
+        val x = ShortArray(b.size / 2) { ((b[it * 2].toInt() and 255) or (b[it * 2 + 1].toInt() shl 8)).toShort() }
+        val f = 240                                                   // 10 ms
+        val e = DoubleArray(x.size / f) { i -> var s = 0.0; for (j in i * f until i * f + f) s += x[j].toDouble() * x[j]; kotlin.math.sqrt(s / f) }
+        if (e.isEmpty()) return b
+        val on = maxOf(60.0, e.maxOrNull()!! * 0.05)
+        // stretches of sound; pauses under 0.3 s belong to the sentence
+        val parts = ArrayList<IntArray>()
+        for (i in e.indices) if (e[i] > on) { if (parts.isEmpty() || i - parts.last()[1] > 30) parts.add(intArrayOf(i, i)) else parts.last()[1] = i }
+        // a click is short or weak beside the speech
+        fun power(q: IntArray): Double { var s = 0.0; for (i in q[0]..q[1]) s += e[i]; return s }
+        val best = parts.maxOfOrNull { power(it) } ?: return b
+        val good = parts.filter { it[1] - it[0] >= 6 && power(it) > best * 0.15 }
+        if (good.isEmpty()) return b
+        val a = maxOf(0, (good.first()[0] - 4) * f); val z = minOf(x.size, (good.last()[1] + 9) * f)
+        val y = x.copyOfRange(a, z)
+        val up = minOf(480, y.size / 4); val down = minOf(1440, y.size / 4)
+        for (i in 0 until up) y[i] = (y[i] * i / up).toShort()
+        for (i in 0 until down) y[y.size - 1 - i] = (y[y.size - 1 - i] * i / down).toShort()
+        return ByteArray(y.size * 2) { (y[it / 2].toInt() shr (8 * (it and 1))).toByte() }
     }
 }
