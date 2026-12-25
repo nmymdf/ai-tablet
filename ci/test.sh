@@ -14,9 +14,11 @@ $A --es page set; sleep 2; shot 2-settings; $A --es page tv; sleep 2; shot 3-tv;
 $A --es wav /data/local/tmp/name.wav; waitlog "沒有金鑰" 30; sleep 2; shot 4-nokey
 $A --es key TESTKEY12345678901234567890 --es page home; sleep 2
 echo "--- screen off, then call the name"
-$A --es wav /data/local/tmp/name.wav; adb shell input keyevent 26; sleep 1; adb shell dumpsys power | grep -E 'mWakefulness=|Display Power'
-adb logcat -c; adb shell dumpsys power | grep mWakefulness= > shots/before.txt
-waitlog "聽到「小寶小寶」" 20; sleep 1; adb shell dumpsys power | grep mWakefulness= > shots/after.txt; shot 5-wake
+(adb logcat -v time -s xiaobao:I PowerManagerService:V PowerManagerDisplayController:V AndroidRuntime:E > shots/log.txt 2>&1 &)
+adb shell dumpsys power | grep -A12 -E "Wake Locks|Suspend" > shots/locks.txt; adb shell cat /sys/power/wake_lock >> shots/locks.txt; adb shell cat /sys/power/state >> shots/locks.txt
+adb shell "input keyevent 26; sleep 8; dumpsys power | grep mWakefulness=; am start -n app.xiaobao/.MainActivity --es quiet 1 > /dev/null" > /dev/null 2>&1 &
+sleep 5; timeout 20 adb shell "date; dumpsys power | grep -E 'mWakefulness=|Display Power|PARTIAL'; cat /sys/power/wake_lock" > shots/before.txt 2>&1
+kill %2 2>/dev/null; sleep 25; timeout 20 adb shell "dumpsys power | grep mWakefulness=" > shots/after.txt; cat shots/locks.txt shots/before.txt shots/after.txt; cat shots/log.txt | tail -50; echo "RESULT probe" > shots/result.txt; exit 0
 waitlog "連線成功" 25; sleep 4; shot 6-chat; sleep 3; shot 7-listen; waitlog "回去等名字" 40; sleep 2; shot 8-idle
 $A --es page chat; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10
 $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd mic

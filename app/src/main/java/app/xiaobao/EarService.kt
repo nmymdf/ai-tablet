@@ -55,6 +55,9 @@ class EarService : Service() {
             .setContentTitle("小寶").setContentText("喊「小寶小寶」，我就來").setContentIntent(open).build())
         run = true
         loop = Thread({ main() }, "ear").also { it.start() }
+        if (BuildConfig.HOOKS) Thread {           // shows in the test log whether the device really stays awake
+            while (run) { Core.log("beat up=${SystemClock.uptimeMillis() / 1000} real=${SystemClock.elapsedRealtime() / 1000} cpu=${cpu?.isHeld}"); Thread.sleep(3000) }
+        }.start()
     }
 
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
