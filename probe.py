@@ -1,15 +1,13 @@
-import requests, urllib.parse as U, time, re, html
+import requests, urllib.parse as U, re, html
 H={"User-Agent":"XiaoBao/1.2 (personal home assistant; Android tablet)","Accept-Language":"zh-TW,zh;q=0.9,en;q=0.7"}
 print("=====")
-def c(tag,u,pat,**h):
-    try: r=requests.get(u,headers={**H,**h},timeout=15)
-    except Exception as e: print(tag,repr(e)[:200]); return
-    m=re.findall(pat,r.text,re.S); print(tag,r.status_code,len(r.text),len(m),[html.unescape(re.sub("<.*?>","",str(x)))[:60] for x in m[:4]],flush=True)
-for q in ["今天 汽油 價格","台積電 法說會","新店 美食"]:
-    e=U.quote_plus(q); c("yahoo",f"https://tw.search.yahoo.com/search?p={e}",r'<h3 class="title.*?aria-label="([^"]*)"'); c("yvideo",f"https://tw.video.search.yahoo.com/search/video?p={e}",r'data-referenceurl="(https://www.youtube.com/watch[^"]*)"')
-    c("bnews",f"https://www.bing.com/news/search?q={e}&format=rss&setlang=zh-tw&cc=tw","<title>(.*?)</title>"); c("gnews",f"https://news.google.com/rss/search?q={e}+when:7d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant","<title>(.*?)</title>")
-    c("wiki",f"https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch={e}&format=json&srlimit=4",'"title":"(.*?)"')
-for s in ["TWD=X","NVDA","GC=F"]: c("yfin",f"https://query1.finance.yahoo.com/v8/finance/chart/{s}?range=1d&interval=1d",'"regularMarketPrice":([\d.]+)')
-c("twse","https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw&json=1&delay=0",'"z":"(.*?)"')
-c("wx","https://api.open-meteo.com/v1/forecast?latitude=25&longitude=121.5&current=temperature_2m",'"temperature_2m":([\d.]+)')
-c("cpc robots","https://tw.search.yahoo.com/robots.txt","(?m)^(.*)$"); print(requests.get("https://tw.search.yahoo.com/robots.txt",headers=H).text[:600])
+t=requests.get("https://tw.search.yahoo.com/search?p="+U.quote_plus("今天 汽油 價格"),headers=H).text
+i=[m.start() for m in re.finditer("/RU=https",t)]; print(len(i)); j=i[min(3,len(i)-1)]
+b=re.sub(r'<svg.*?</svg>','',t[j-500:j+3600],flags=re.S)
+for k in range(0,len(b),880): print("|"+b[k:k+880].replace("\n"," "))
+s=re.split(r'class="compTitle',t); print(len(s))
+for x in s[1:9]:
+    u=re.search(r'href="([^"]*)"',x); d=re.search(r'class="compText[^>]*>(.*?)</div>',x,re.S); h3=re.search(r'<h3[^>]*>(.*?)</h3>',x,re.S)
+    print("T",u and u.group(1)[:140],"|",h3 and html.unescape(re.sub("<.*?>","~",h3.group(1)))[:160],"|",d and html.unescape(re.sub("<.*?>","",d.group(1)))[:120])
+t=requests.get("https://tw.video.search.yahoo.com/search/video?p="+U.quote_plus("鄧麗君 月亮代表我的心"),headers=H).text
+j=t.find('data-referenceurl="https://www.youtube'); print("V|"+t[j:j+880].replace("\n"," "))
