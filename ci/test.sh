@@ -1,12 +1,13 @@
 #!/bin/bash
 # Runs the real app on an Android 5 x86 emulator, as close to the tablet as we can get.
-set -x; mkdir -p shots; A="adb shell am start -n app.xiaobao/.MainActivity"
-shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png shots/$1.png >/dev/null; }
-waitlog() { for i in $(seq $2); do adb logcat -d -s xiaobao:I | grep -q "$1" && return 0; sleep 1; done; echo "MISSING: $1"; FAIL=1; }
+set +x; mkdir -p shots; A="adb shell am start -n app.xiaobao/.MainActivity"
+shot() { adb shell screencap -p /data/local/tmp/s.png; adb pull /data/local/tmp/s.png shots/$1.png >/dev/null; }
+waitlog() { for i in $(seq $2); do timeout 8 adb logcat -d -s xiaobao:I | grep -q "$1" && return 0; sleep 1; done; echo "MISSING: $1"; FAIL=1; }
 python3 ci/mock.py > shots/mock.txt 2>&1 &
 adb shell wm size 1280x800; adb shell wm density 213
 adb install -r out-test.apk; adb push app/src/main/res/raw/selftest.wav /data/local/tmp/name.wav; adb shell chmod 644 /data/local/tmp/name.wav
 adb logcat -c; $A --es ws ws://10.0.2.2:8765; waitlog "認名字的程式準備好了" 60; sleep 3; shot 1-home
+if [ -n "$FAIL" ]; then adb logcat -d | grep -E "AndroidRuntime|xiaobao|DEBUG|linker|dex2oat|art " | tail -80 | tee shots/crash.txt; echo "RESULT 1" > shots/result.txt; kill %1; exit 0; fi
 $A --ez tls true; waitlog "TLS answer" 30
 $A --es cmd test; waitlog "自我檢查" 60
 $A --es page set; sleep 2; shot 2-settings; $A --es page tv; sleep 2; shot 3-tv; $A --es page home; sleep 1
@@ -22,4 +23,4 @@ $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd
 adb logcat -d -s xiaobao:I AndroidRuntime:E > shots/log.txt; adb shell dumpsys meminfo app.xiaobao | grep -E 'TOTAL|Native Heap' > shots/mem.txt
 cat shots/*.txt; grep -q "FATAL" shots/log.txt && FAIL=1
 echo "RESULT ${FAIL:-0}" | tee shots/result.txt
-exit 0
+kill %1; exit 0
