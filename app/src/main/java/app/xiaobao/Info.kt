@@ -1,6 +1,9 @@
 package app.xiaobao
 
 import android.content.Context
+import okhttp3.Cookie
+import okhttp3.CookieJar
+import okhttp3.HttpUrl
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,8 +18,17 @@ import java.util.concurrent.TimeUnit
 
 /** Live information from free public sources (Google Search inside Gemini is not part of the free plan). */
 class Info(c: Context) {
-    private val http = Core.http(c).newBuilder().readTimeout(9, TimeUnit.SECONDS).callTimeout(14, TimeUnit.SECONDS).build()
-    private val ua = "Mozilla/5.0 (Linux; Android 10; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+    private companion object {
+        /** Ordinary cookies, forgotten when the app closes. */
+        val jar = object : CookieJar {
+            private val all = HashMap<String, Cookie>()
+            @Synchronized override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) { cookies.forEach { all[it.domain + "|" + it.name] = it }; if (all.size > 200) all.clear() }
+            @Synchronized override fun loadForRequest(url: HttpUrl) = all.values.filter { it.expiresAt > System.currentTimeMillis() && it.matches(url) }
+        }
+    }
+    private val http = Core.http(c).newBuilder().readTimeout(9, TimeUnit.SECONDS).callTimeout(14, TimeUnit.SECONDS)
+        .cookieJar(jar).build()
+    private val ua = "XiaoBao/${BuildConfig.VERSION_NAME} (personal home assistant; Android tablet)"
 
     private fun get(url: String, ref: String? = null): String {
         val b = Request.Builder().url(url).header("User-Agent", ua).header("Accept-Language", "zh-TW,zh;q=0.9,en;q=0.7")
@@ -90,11 +102,12 @@ class Info(c: Context) {
     fun search(q: String): JSONObject {
         val out = JSONArray()
         try {
-            get("https://tw.search.yahoo.com/search?p=${enc(q)}").split("<h3 class=\"title").drop(1).forEach { x ->
-                val u = Regex("/RU=([^/]+)/RK").find(x)?.groupValues?.get(1)?.let { URLDecoder.decode(it, "UTF-8") } ?: return@forEach
-                val t = Regex("aria-label=\"([^\"]*)\"").find(x)?.groupValues?.get(1) ?: return@forEach
-                val d = Regex("(?s)class=\"s-desc[^>]*>(.*?)</p>").find(x)?.groupValues?.get(1) ?: ""
-                if (out.length() < 8 && t.isNotBlank()) out.put(JSONObject().put("標題", plain(t)).put("摘要", plain(d).take(400)).put("網址", u))
+            get("https://tw.search.yahoo.com/search?p=${enc(q)}").split("class=\"compTitle").drop(1).forEach { x ->
+                val u = Regex("/RU=([^/\"]+)/RK").find(x)?.groupValues?.get(1)?.let { URLDecoder.decode(it, "UTF-8") } ?: return@forEach
+                val h = Regex("(?s)<h3[^>]*>(.*?)</h3>").find(x)?.groupValues?.get(1) ?: return@forEach
+                val t = h.replace(Regex("(?s)<span class=\"d-ib p-abs.*?</span></span>"), "")
+                val d = Regex("(?s)class=\"compText[^>]*>(.*?)</div>").find(x)?.groupValues?.get(1) ?: ""
+                if (out.length() < 8 && t.isNotBlank() && !u.contains("yahoo.com/search")) out.put(JSONObject().put("標題", plain(t)).put("摘要", plain(d).take(400)).put("網址", u))
             }
         } catch (e: Throwable) { Core.log("搜尋：${e.message}") }
         val n = try { news("", q).getJSONArray("新聞") } catch (e: Throwable) { JSONArray() }
@@ -109,7 +122,7 @@ class Info(c: Context) {
         get("https://tw.video.search.yahoo.com/search/video?p=${enc(q)}").split("data-referenceurl=\"").drop(1).forEach { x ->
             val id = Regex("^https?://(?:www\\.)?youtube\\.com/watch\\?v=([\\w-]{11})").find(x)?.groupValues?.get(1) ?: return@forEach
             val t = Regex("alt=\"([^\"]+)\"").find(x)?.groupValues?.get(1) ?: return@forEach
-            if (out.length() < 12 && seen.add(id)) out.put(JSONObject().put("編號", out.length() + 1).put("名稱", plain(t).take(80)).put("影片代號", id))
+            if (out.length() < 12 && seen.add(id)) out.put(JSONObject().put("編號", out.length() + 1).put("名稱", plain(t).filter { !it.isSurrogate() }.take(80)).put("影片代號", id))
         }
         return out
     }

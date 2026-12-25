@@ -2,7 +2,7 @@
 # Runs the real app on an Android 5 x86 emulator, as close to the tablet as we can get.
 set +x; mkdir -p shots; A="adb shell am start -n app.xiaobao/.MainActivity"
 shot() { adb shell screencap -p /data/local/tmp/s.png; adb pull /data/local/tmp/s.png shots/$1.png >/dev/null; }
-waitlog() { for i in $(seq $2); do timeout 8 adb logcat -d -s xiaobao:I | grep -v beat | grep -q "$1" && return 0; sleep 1; done; echo "MISSING: $1"; FAIL=1; }
+waitlog() { for i in $(seq $2); do timeout 8 adb logcat -d -s xiaobao:I | grep -v beat | LC_ALL=C grep -aq "$1" && return 0; sleep 1; done; echo "MISSING: $1"; FAIL=1; }
 python3 ci/mock.py > shots/mock.txt 2>&1 &
 python3 ci/faketv.py > shots/tv.txt 2>&1 &
 adb shell wm size 1280x800; adb shell wm density 213
