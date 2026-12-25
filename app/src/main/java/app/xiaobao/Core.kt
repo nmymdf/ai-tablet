@@ -1,0 +1,86 @@
+package app.xiaobao
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import okhttp3.OkHttpClient
+import okhttp3.tls.HandshakeCertificates
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+
+enum class St { OFF, IDLE, LISTEN, SPEAK }
+
+class Msg(val mine: Boolean, var text: String)
+
+/** Shared state between the listening service and the screen. */
+object Core {
+    @Volatile var st = St.IDLE
+    val msgs = ArrayList<Msg>()          // main thread only; memory only, never saved
+    val logs = ArrayDeque<String>()
+    @Volatile var note = ""              // short error shown in big letters
+    @Volatile var load = 0               // % of one CPU core used by name listening
+    @Volatile var kwsReady = false
+    var onChange: (() -> Unit)? = null
+    val main = Handler(Looper.getMainLooper())
+
+    fun changed() = main.post { onChange?.invoke() }
+
+    fun log(s: String) {
+        Log.i("xiaobao", s)
+        synchronized(logs) {
+            logs.addLast(SimpleDateFormat("HH:mm:ss", Locale.US).format(Date()) + "  " + s)
+            while (logs.size > 200) logs.removeFirst()
+        }
+        changed()
+    }
+
+    private var newTurn = true
+    fun endTurn() = main.post { newTurn = true }
+    fun say(mine: Boolean, t: String) = main.post {
+        val last = msgs.lastOrNull()
+        if (last != null && last.mine == mine && !newTurn) last.text += t
+        else msgs.add(Msg(mine, t.trimStart()))
+        newTurn = false
+        while (msgs.size > 30) msgs.removeAt(0)
+        onChange?.invoke()
+    }
+    fun clearMsgs() = main.post { msgs.clear(); newTurn = true; onChange?.invoke() }
+
+    @Volatile private var client: OkHttpClient? = null
+
+    /** Old Android lacks Google's newer root certificates, so they are bundled. */
+    fun http(c: Context): OkHttpClient = client ?: synchronized(this) {
+        client ?: run {
+            val certs = HandshakeCertificates.Builder().addPlatformTrustedCertificates()
+            c.resources.openRawResource(R.raw.google_roots).use { s ->
+                CertificateFactory.getInstance("X.509").generateCertificates(s)
+                    .forEach { certs.addTrustedCertificate(it as X509Certificate) }
+            }
+            val h = certs.build()
+            OkHttpClient.Builder()
+                .sslSocketFactory(h.sslSocketFactory(), h.trustManager)
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(0, TimeUnit.MILLISECONDS)
+                .pingInterval(20, TimeUnit.SECONDS)
+                .build().also { client = it }
+        }
+    }
+}
+
+class Prefs(c: Context) {
+    private val p = c.applicationContext.getSharedPreferences("x", Context.MODE_PRIVATE)
+    var key: String get() = p.getString("key", "")!!; set(v) { p.edit().putString("key", v.trim()).commit() }
+    var female: Boolean get() = p.getBoolean("female", true); set(v) { p.edit().putBoolean("female", v).apply() }
+    var sens: String get() = p.getString("sens", "mid")!!; set(v) { p.edit().putString("sens", v).apply() }
+    var place: String get() = p.getString("place", "台灣")!!; set(v) { p.edit().putString("place", v.trim()).apply() }
+    var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
+    var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
+    var search: Boolean get() = p.getBoolean("search", true); set(v) { p.edit().putBoolean("search", v).apply() }
+    /** Used by the emulator test only. */
+    var ws: String get() = p.getString("ws", "")!!; set(v) { p.edit().putString("ws", v).commit() }
+}

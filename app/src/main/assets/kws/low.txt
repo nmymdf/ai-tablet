@@ -1,0 +1,34 @@
+x iǎo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
+x iǎo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
+x iǎo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
+x iǎo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
+x iǎo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
+x iáo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
+x iáo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
+x iáo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
+x iáo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
+x iáo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
+iǎo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
+iǎo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
+iǎo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
+iǎo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
+iǎo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
+iáo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
+iáo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
+iáo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
+iáo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
+iáo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
+ǎo b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
+ǎo b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
+ǎo b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
+ǎo b ǎo x iào b ǎo :1.5 #0.25 @小寶小寶
+ǎo b ǎo iǎo b ǎo :1.5 #0.25 @小寶小寶
+b ǎo x iǎo b ǎo :1.5 #0.25 @小寶小寶
+b ǎo x iáo b ǎo :1.5 #0.25 @小寶小寶
+b ǎo j iǎo b ǎo :1.5 #0.25 @小寶小寶
+b áo x iǎo b ǎo :1.5 #0.25 @小寶小寶
+b áo x iáo b ǎo :1.5 #0.25 @小寶小寶
+b áo j iǎo b ǎo :1.5 #0.25 @小寶小寶
+b ào x iǎo b ǎo :1.5 #0.25 @小寶小寶
+b ào x iáo b ǎo :1.5 #0.25 @小寶小寶
+b ào j iǎo b ǎo :1.5 #0.25 @小寶小寶

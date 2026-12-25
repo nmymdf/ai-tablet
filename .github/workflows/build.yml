@@ -1,0 +1,81 @@
+name: Build APK
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  AAR: https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar
+  AAR_SHA: 633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.7 }
+      - name: Offline wake-word engine
+        run: |
+          mkdir -p app/libs && curl -sSfL --retry 5 -o app/libs/sherpa-onnx.aar "$AAR"
+          echo "$AAR_SHA  app/libs/sherpa-onnx.aar" | sha256sum -c
+      - name: Build
+        run: |
+          mkdir out
+          gradle assembleDebug --no-daemon -Phooks=true && cp app/build/outputs/apk/debug/app-debug.apk out-test.apk
+          gradle assembleDebug --no-daemon && cp app/build/outputs/apk/debug/app-debug.apk out/xiaobao.apk
+      - name: Pack for Windows
+        run: |
+          VER=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts); D="小寶v$VER"; mkdir -p "p/$D/files"
+          cp out/xiaobao.apk "p/$D/files/xiaobao-v$VER.apk"
+          (printf '\xEF\xBB\xBF'; sed 's/$/\r/' installer/install.ps1) > "p/$D/files/install.ps1"
+          (printf '\xEF\xBB\xBF'; sed 's/$/\r/' installer/readme.txt) > "p/$D/先看這裡.txt"
+          cp installer/install.bat "p/$D/1 安裝小寶.bat"; cp installer/remove.bat "p/$D/2 移除小寶.bat"
+          (cd p && python3 -c "import shutil,sys; shutil.make_archive('../out/xiaobao-v'+sys.argv[1],'zip','.',sys.argv[2])" "$VER" "$D")
+          rm out/xiaobao.apk; ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: |
+            out
+            out-test.apk
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: build }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; pip install websockets
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 21, arch: x86, target: default, disable-animations: true, emulator-options: "-no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 1024", script: bash ci/test.sh }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots }
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: build }
+      - shell: powershell
+        run: |
+          Expand-Archive (Get-Item out\*.zip) x; $p = (Get-ChildItem x -Recurse -Filter install.ps1).FullName
+          powershell -NoProfile -ExecutionPolicy Bypass -File $p -Shot "$pwd\win.png"; if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem x -Recurse | Select-Object FullName
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: win, path: win.png }
+  publish:
+    needs: [build, emulator, windows]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: a }
+      - run: |
+          mkdir o; cp a/build/out/*.zip o/; mkdir o/test; cp a/shots/* a/win/* o/test/ || true
+          cd o; git init -qb apk; git add .; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Built APK"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk

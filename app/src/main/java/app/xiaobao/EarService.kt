@@ -1,0 +1,267 @@
+package app.xiaobao
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.net.wifi.WifiManager
+import android.os.IBinder
+import android.os.PowerManager
+import android.os.Process
+import android.os.SystemClock
+import java.io.File
+import kotlin.math.sqrt
+
+/** Keeps running with the screen off, waits for the name, then carries the conversation. */
+class EarService : Service() {
+    companion object {
+        const val TALK = "talk"; const val STOP = "stop"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"
+        fun send(c: Context, cmd: String) { c.startService(Intent(c, EarService::class.java).setAction(cmd)) }
+        const val QUIET_END = 9_000L       // nobody speaks for this long: the conversation ends
+        const val MAX_WAIT_REPLY = 20_000L
+        @Volatile var testWav: String? = null   // emulator test only
+    }
+
+    private lateinit var prefs: Prefs
+    private lateinit var player: Player
+    private var cpu: PowerManager.WakeLock? = null
+    private var bright: PowerManager.WakeLock? = null
+    private var wifi: WifiManager.WifiLock? = null
+    @Volatile private var run = false
+    @Volatile private var want: String? = null
+    @Volatile private var live: Live? = null
+    @Volatile private var failText: String? = null
+    private var loop: Thread? = null
+
+    override fun onBind(i: Intent?): IBinder? = null
+
+    @Suppress("DEPRECATION")
+    override fun onCreate() {
+        super.onCreate()
+        prefs = Prefs(this)
+        player = Player()
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        cpu = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "xiaobao:ear").also { it.acquire() }
+        bright = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or
+            PowerManager.ON_AFTER_RELEASE, "xiaobao:screen").also { it.setReferenceCounted(false) }
+        wifi = (applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager)
+            .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "xiaobao").also { it.acquire() }
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT)
+        startForeground(1, Notification.Builder(this).setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("小寶").setContentText("喊「小寶小寶」，我就來").setContentIntent(open).build())
+        run = true
+        loop = Thread({ main() }, "ear").also { it.start() }
+    }
+
+    override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
+        when (i?.action) {
+            TALK, STOP, RELOAD, TEST -> want = i.action
+            MIC -> { prefs.mic = !prefs.mic; want = MIC }
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        run = false; live?.close(); player.close()
+        try { cpu?.release() } catch (e: Throwable) {}
+        try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {}
+        try { wifi?.release() } catch (e: Throwable) {}
+        super.onDestroy()
+    }
+
+    // ---------------------------------------------------------------- microphone
+
+    private val frame = 1600                      // 100 ms at 16 kHz
+    private var rec: AudioRecord? = null
+    private var file: ShortArray? = null
+    private var filePos = 0
+    private var fileNext = 0L
+
+    private fun openMic(): Boolean {
+        if (BuildConfig.HOOKS) return true
+        if (rec != null) return true
+        val min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val r = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, AudioFormat.CHANNEL_IN_MONO,
+            AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 16000 * 2 * 4))
+        if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); return false }
+        r.startRecording()
+        rec = r
+        return true
+    }
+
+    private fun closeMic() {
+        try { rec?.stop() } catch (e: Throwable) {}
+        try { rec?.release() } catch (e: Throwable) {}
+        rec = null
+    }
+
+    private fun read(b: ShortArray): Boolean {
+        if (BuildConfig.HOOKS) {                  // the emulator has no microphone: play a file into the app instead
+            testWav?.let { f -> testWav = null; file = wav(File(f).readBytes()); filePos = 0 }
+            val now = SystemClock.elapsedRealtime()
+            if (fileNext < now - 2000) fileNext = now
+            if (fileNext > now) Thread.sleep(fileNext - now)
+            fileNext += 100
+            for (i in b.indices) b[i] = file?.getOrNull(filePos++) ?: 0
+            return true
+        }
+        var n = 0
+        while (n < b.size) {
+            val g = rec?.read(b, n, b.size - n) ?: return false
+            if (g <= 0) return false
+            n += g
+        }
+        return true
+    }
+
+    private fun wav(b: ByteArray) = ShortArray((b.size - 44) / 2) {
+        ((b[44 + it * 2].toInt() and 255) or (b[45 + it * 2].toInt() shl 8)).toShort()
+    }
+
+    private fun rms(b: ShortArray): Double { var s = 0.0; for (x in b) s += x.toDouble() * x; return sqrt(s / b.size) }
+    private fun floats(b: ShortArray) = FloatArray(b.size) { b[it] / 32768f }
+    private fun bytes(b: ShortArray) = ByteArray(b.size * 2) { (b[it / 2].toInt() shr (8 * (it and 1))).toByte() }
+
+    // ---------------------------------------------------------------- main loop
+
+    private fun main() {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
+        var ww: WakeWord? = null
+        val buf = ShortArray(frame)
+        val pre = ArrayDeque<ShortArray>()        // last second, in memory only, so the start of the name is not cut off
+        var floor = 100.0
+        var open = 0                              // frames left with the detector switched on
+        var busyMs = 0L; var span = SystemClock.elapsedRealtime()
+        var woke = 0L; var heardAt = 0L; var decide = 0; var loud = 0; var fromTouch = false
+        val held = ArrayDeque<ShortArray>()
+        var level = 0.0
+
+        fun loadModel() {
+            ww?.release(); ww = null; Core.kwsReady = false; Core.changed()
+            try {
+                val t = SystemClock.elapsedRealtime()
+                ww = WakeWord(this, prefs.sens); Core.kwsReady = true
+                Core.log("認名字的程式準備好了（${SystemClock.elapsedRealtime() - t} 毫秒）")
+            } catch (e: Throwable) { Core.log("認名字的程式無法啟動：$e") }
+        }
+
+        fun finish(msg: String) {
+            live?.close(); live = null; player.stop(); Thread.sleep(120); held.clear(); pre.clear(); open = 0; ww?.restart()
+            Core.st = if (prefs.mic) St.IDLE else St.OFF
+            Core.log(msg)
+            try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {}
+            Core.changed()
+        }
+
+        fun wake(touch: Boolean) {
+            fromTouch = touch; woke = System.currentTimeMillis(); heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
+            Core.note = ""; Core.clearMsgs(); Core.st = St.LISTEN
+            Core.log(if (touch) "用手點開始說話" else "聽到「小寶小寶」")
+            bright?.acquire(10 * 60_000L)
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+            if (prefs.key.isBlank()) { Core.note = "還沒有輸入 Gemini 金鑰，請到設定輸入"; finish("沒有金鑰"); return }
+            live = Live(this, player) { m -> failText = m }.also { it.start() }
+            Core.changed()
+        }
+
+        loadModel()
+        while (run) {
+            try {
+                want?.let { w ->
+                    want = null
+                    when (w) {
+                        RELOAD -> loadModel()
+                        TEST -> { ww?.let { selfTest(it) }; closeMic() }
+                        MIC -> { if (live != null) finish("結束對話"); Core.st = if (prefs.mic) St.IDLE else St.OFF
+                                 Core.log(if (prefs.mic) "麥克風打開" else "麥克風關閉"); Core.changed() }
+                        STOP -> if (live != null) finish("按了停止")
+                        TALK -> if (live == null) { if (!prefs.mic) { prefs.mic = true }; wake(true) }
+                    }
+                }
+                if (!prefs.mic) { closeMic(); Core.st = St.OFF; Thread.sleep(150); continue }
+                if (!openMic()) { Core.note = "麥克風打不開"; Core.log("麥克風打不開，3 秒後再試"); closeMic(); Thread.sleep(3000); continue }
+                if (!read(buf)) { Core.log("麥克風中斷，重新打開"); closeMic(); Thread.sleep(300); continue }
+                level = rms(buf)
+
+                val l = live
+                if (l == null) {
+                    if (Core.st != St.IDLE) { Core.st = St.IDLE; Core.changed() }
+                    // the room's quiet level: falls fast, rises slowly
+                    floor = if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.995 + level * 0.005
+                    floor = floor.coerceIn(5.0, 1500.0)
+                    val was = open
+                    if (level > floor * 1.6 + 15) open = 15 else if (open > 0) open--
+                    val d = ww
+                    var hit = false
+                    val t = SystemClock.elapsedRealtime()
+                    if (open > 0 && d != null) {
+                        if (was == 0) { while (pre.isNotEmpty()) hit = d.feed(floats(pre.removeFirst())) || hit }
+                        hit = d.feed(floats(buf)) || hit
+                    } else { pre.addLast(buf.copyOf()); while (pre.size > 10) pre.removeFirst() }
+                    val now = SystemClock.elapsedRealtime()
+                    busyMs += now - t
+                    if (now - span > 10_000) { Core.load = (busyMs * 100 / (now - span)).toInt(); busyMs = 0; span = now; Core.changed() }
+                    if (hit) wake(false)
+                    continue
+                }
+
+                // ---- in a conversation
+                val bad = failText
+                if (bad != null) {
+                    failText = null; Core.note = bad; finish("對話中止：$bad")
+                    player.prompt(this, R.raw.neterr)
+                    continue
+                }
+                val now = System.currentTimeMillis()
+                val speaking = level > maxOf(floor * 3, 250.0)
+
+                if (decide > 0) {                 // did the user go straight on ("小寶小寶，明天會下雨嗎")?
+                    held.addLast(buf.copyOf())
+                    if (speaking) loud++
+                    if (--decide == 0) {
+                        if (loud >= 3 && !fromTouch) { while (held.isNotEmpty()) l.audio(bytes(held.removeFirst())); heardAt = now }
+                        else { held.clear(); player.prompt(this, R.raw.here) }
+                    }
+                    continue
+                }
+                val busy = player.busy
+                // while the speaker is playing, silence is sent so that it does not hear itself
+                l.audio(if (busy) ByteArray(frame * 2) else bytes(buf))
+                val s = if (busy) St.SPEAK else St.LISTEN
+                if (Core.st != s) { Core.st = s; Core.changed() }
+                if (busy) heardAt = now
+                val waiting = l.lastUser > l.lastModel && now - l.lastUser < MAX_WAIT_REPLY
+                val lastTalk = maxOf(heardAt, l.lastUser)
+                // still talking, but the words have not come back yet: hold on (a noisy TV can only do this for a while)
+                if (speaking && !busy && now - maxOf(l.lastUser, l.lastModel, woke) < 20_000) heardAt = now
+                if (!busy && l.wantsEnd) finish("聊完了")
+                else if (!busy && !waiting && now - lastTalk > QUIET_END) finish("沒人說話，回去等名字")
+                else if (now - woke > 10 * 60_000) finish("聊了十分鐘，先休息")
+            } catch (e: Throwable) {
+                Core.log("聽的程式出錯：$e")
+                try { finish("重新開始") } catch (x: Throwable) {}
+                closeMic(); Thread.sleep(1000)
+            }
+        }
+        closeMic(); ww?.release()
+    }
+
+    /** Plays a bundled recording of the name through the detector: proves it works and measures this tablet's speed. */
+    private fun selfTest(w: WakeWord) {
+        val x = resources.openRawResource(R.raw.selftest).use { wav(it.readBytes()) }
+        w.restart()
+        val t = SystemClock.elapsedRealtime()
+        var hit = false; var i = 0
+        while (i + frame <= x.size) { hit = w.feed(floats(x.copyOfRange(i, i + frame))) || hit; i += frame }
+        val ms = SystemClock.elapsedRealtime() - t
+        w.restart()
+        val pct = ms * 100 / (x.size / 16)
+        Core.note = (if (hit) "檢查通過：聽得懂小寶小寶" else "檢查沒過：聽不出小寶小寶") +
+            "\n這台平板用了 $pct% 的力氣，" + (if (pct < 50) "很夠用" else if (pct < 90) "勉強夠用" else "跟不上")
+        Core.log("自我檢查 hit=$hit load=$pct%")
+    }
+}
