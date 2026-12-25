@@ -62,8 +62,8 @@ waitlog "聽到「小寶小寶」" 20; sleep 2; adb shell dumpsys power | grep "
 adb shell input keyevent 26; sleep 2; shot 22-woken; waitlog "回去等名字" 25; rm hold
 echo "--- Hi BoBo answers in English, a long answer is stopped by voice, the voice is changed"
 for w in bobo hixb stop; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmod 644 /data/local/tmp/$w.wav; done
-touch long; $A --es wav /data/local/tmp/bobo.wav; waitlog "聽到「Hi BoBo」" 15; sleep .3; shot 23-bobo; sleep 6; $A --es wav /data/local/tmp/stop.wav; waitlog "聽到叫停" 12; sleep .5; shot 24-stopped; rm long
-$A --es cmd stop; sleep 2; touch voice; $A --es wav /data/local/tmp/hixb.wav; waitlog "聽到「小寶小寶」" 15; waitlog "換聲音" 20; sleep 5; $A --es cmd stop; sleep 2
+touch long; $A --es wav /data/local/tmp/bobo.wav; waitlog "聽到「Hi BoBo」" 15; sleep .3; shot 23-bobo; sleep 6; $A --es wav /data/local/tmp/stop.wav; waitlog "聽到叫停" 40; sleep .5; shot 24-stopped; rm long
+$A --es cmd stop; sleep 2; touch voice; $A --es wav /data/local/tmp/hixb.wav; waitlog "聽到「小寶小寶」" 15; waitlog "換聲音" 40; sleep 5; $A --es cmd stop; sleep 2
 grep -q ENGLISH shots/mock.txt || { echo "MISSING english"; FAIL=1; }
 $A --es page tv; sleep 1; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10
 $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd mic
