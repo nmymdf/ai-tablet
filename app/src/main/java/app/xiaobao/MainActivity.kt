@@ -454,8 +454,8 @@ class MainActivity : Activity() {
         addView(text(sub, 34, false).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 20))
     }
 
-    private fun <T> LinearLayout.choice(o: List<Pair<String, T>>, now: T, f: (T) -> Unit) = o.forEach { (t, v) ->
-        addView(outline(t, if (v == now) blue else navy, if (v == now) Color.WHITE else line, 36, 38) { f(v); draw(true) }, lp(-2, 76, l = if (childCount > 1) 16 else 0))
+    private fun <T> LinearLayout.choice(o: List<Pair<String, T>>, now: T, f: (T) -> Unit) = o.forEachIndexed { n, (t, v) ->
+        addView(outline(t, if (v == now) blue else navy, if (v == now) Color.WHITE else line, 36, 38) { f(v); draw(true) }, lp(-2, 76, l = if (n > 0) 16 else 0))
     }
 
     private fun ask(title: String, now: String, secret: Boolean, ok: (String) -> Unit) {
