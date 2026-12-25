@@ -1,9 +1,14 @@
-import subprocess, time, urllib.parse as U
-UA="Mozilla/5.0 (Linux; Android 10; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+import requests, urllib.parse as U, time
+H={"User-Agent":"Mozilla/5.0 (Linux; Android 10; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36","Accept-Language":"zh-TW,zh;q=0.9,en;q=0.7"}
 print("=====")
-def c(tag,q,*h):
-    r=subprocess.run(["curl","-sS","-m","15","-A",UA,"-H","Accept-Language: zh-TW,zh;q=0.9,en;q=0.7",*h,"-w","\n%{http_code} %{http_version} %{size_download}","https://tw.search.yahoo.com/search?p="+q],capture_output=True,text=True).stdout
-    print(tag, r.split("\n")[-1], r.count('<h3 class="title'), flush=True)
-a="今天 汽油 價格"
+def c(tag,u,acc=True):
+    h=dict(H); 
+    if not acc: h["Accept"]=None
+    try: r=requests.get(u,headers=h,timeout=15)
+    except Exception as e: print(tag,repr(e)[:200]); return
+    print(tag,r.status_code,len(r.text),r.text.count('<h3 class="title'),[(x.status_code,x.headers.get("location","")[:160]) for x in r.history],flush=True)
+    if r.status_code!=200: print("  ",r.text[:300].replace("\n"," "))
 for i in range(3):
-    c("pct20",U.quote(a)); c("plus",U.quote_plus(a)); c("h1 plus",U.quote_plus(a),"--http1.1"); c("h2 accept html",U.quote(a),"-H","Accept: text/html,application/xhtml+xml,*/*;q=0.8"); c("gzip+plus h2",U.quote_plus(a),"--compressed"); c("other q",U.quote("台積電 法說會")); time.sleep(4)
+    for q in ["今天 汽油 價格","台積電 法說會","新店 美食"]:
+        c("tw  ",f"https://tw.search.yahoo.com/search?p={U.quote(q)}"); c("tw noaccept",f"https://tw.search.yahoo.com/search?p={U.quote(q)}",False); c("plus",f"https://tw.search.yahoo.com/search?p={U.quote_plus(q)}")
+    time.sleep(3)
