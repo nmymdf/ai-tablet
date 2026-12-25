@@ -260,6 +260,7 @@ class MainActivity : Activity() {
 
 /** The three line icons of the design, drawn on a 24-unit grid. */
 class Icon(c: Context, private val kind: String) : View(c) {
+    init { setLayerType(LAYER_TYPE_SOFTWARE, null) }      // Android 5 draws scaled shapes blurred on the GPU
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     override fun onDraw(k: Canvas) {
         val s = minOf(width, height) / 24f

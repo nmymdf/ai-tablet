@@ -14,37 +14,40 @@ class Player {
     @Volatile private var closed = false
     @Volatile private var endAt = 0L      // when everything written so far will have been heard
     @Volatile private var flush = false
-    private val min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
-    private val size = maxOf(min, rate * 2 / 5)
-    private var track = make()
+    private val size: Int get() = maxOf(rate * 2 / 5,
+        AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT))
+    private var track: AudioTrack? = null     // only open while there is something to say
 
-    private fun make() = AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
-        AudioFormat.ENCODING_PCM_16BIT, size, AudioTrack.MODE_STREAM).also { it.play() }
+    private fun open(): AudioTrack? {
+        track?.let { return it }
+        val t = try { AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
+            AudioFormat.ENCODING_PCM_16BIT, size, AudioTrack.MODE_STREAM) } catch (e: Throwable) { return null }
+        if (t.state != AudioTrack.STATE_INITIALIZED) { t.release(); return null }
+        t.play(); track = t
+        return t
+    }
+    private fun shut() { try { track?.release() } catch (e: Throwable) {}; track = null }
 
     private val t = Thread {
         while (!closed) {
-            if (flush) {
-                flush = false; q.clear(); endAt = 0L
-                try { track.pause(); track.flush(); track.play() } catch (e: Throwable) {}
-            }
-            val b = q.poll(100, TimeUnit.MILLISECONDS) ?: continue
             try {
-                val now = System.currentTimeMillis()
-                endAt = maxOf(endAt, now) + b.size * 1000L / (rate * 2)
+                if (flush) { flush = false; endAt = 0L; try { track?.pause(); track?.flush() } catch (e: Throwable) {}; shut() }
+                val b = q.poll(100, TimeUnit.MILLISECONDS)
+                if (b == null) { if (track != null && System.currentTimeMillis() > endAt + 4000) shut(); continue }
+                var tries = 0
+                var k = open()
+                while (k == null && tries++ < 20 && !flush && !closed) { Thread.sleep(250); k = open() }
+                if (k == null) { Core.log("喇叭打不開"); continue }
+                endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2)
                 var off = 0
                 while (off < b.size && !flush && !closed) {
-                    val n = track.write(b, off, minOf(4800, b.size - off))
+                    val n = k.write(b, off, minOf(4800, b.size - off))
                     if (n < 0) throw IllegalStateException("write $n")
                     off += n
                 }
-            } catch (e: Throwable) {
-                if (closed) break
-                Core.log("播放出錯，重新開啟喇叭：${e.message}")
-                try { track.release() } catch (x: Throwable) {}
-                try { track = make() } catch (x: Throwable) { Thread.sleep(500) }
-            }
+            } catch (e: Throwable) { Core.log("播放出錯，重新開啟喇叭：${e.message}"); shut() }
         }
-        try { track.release() } catch (e: Throwable) {}
+        shut()
     }.also { it.isDaemon = true; it.start() }
 
     fun play(b: ByteArray) { if (b.isNotEmpty()) q.offer(b) }
