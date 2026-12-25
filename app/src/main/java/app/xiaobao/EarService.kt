@@ -21,7 +21,7 @@ class EarService : Service() {
     companion object {
         const val TALK = "talk"; const val STOP = "stop"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"
         fun send(c: Context, cmd: String) { c.startService(Intent(c, EarService::class.java).setAction(cmd)) }
-        const val QUIET_END = 9_000L       // nobody speaks for this long: the conversation ends
+        const val QUIET_END = 12_000L       // nobody speaks for this long: the conversation ends
         const val QUIET_TV = 6_000L
         const val MAX_WAIT_REPLY = 20_000L
         @Volatile var testWav: String? = null   // emulator test only
@@ -306,10 +306,12 @@ class EarService : Service() {
                 val waiting = asked > l.lastModel && now - asked < (if (l.tvMode && l.lastTool < l.lastUser) QUIET_TV else MAX_WAIT_REPLY)
                 val lastTalk = if (l.tvMode) heardAt else maxOf(heardAt, l.lastUser)
                 // still talking, but the words have not come back yet: hold on (a noisy TV can only do this for a while)
-                if (speaking && !busy && !l.tvMode && now - maxOf(l.lastUser, l.lastModel, woke) < 20_000) heardAt = now
+                // however long he talks, he is listened to until he stops; only endless sound without a single word (a TV) is given up
+                val someone = level > floor * 1.8 + 30
+                if (someone && !busy && now - maxOf(l.lastUser, l.lastModel, l.lastTool, woke) < (if (l.tvMode) 25_000 else 180_000)) heardAt = maxOf(heardAt, now)
                 if (!busy && l.wantsEnd) finish("聊完了")
                 else if (!busy && !waiting && now - lastTalk > (if (l.tvMode) QUIET_TV else QUIET_END)) finish("沒人說話，回去等名字")
-                else if (now - woke > 10 * 60_000) finish("聊了十分鐘，先休息")
+                else if (now - woke > 10 * 60_000 && now - heardAt > 3_000) finish("聊了十分鐘，先休息")
             } catch (e: Throwable) {
                 Core.log("聽的程式出錯：$e")
                 try { finish("重新開始") } catch (x: Throwable) {}

@@ -149,7 +149,9 @@ class Live(private val c: Context, private val player: Player, private val hello
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sys))))
             .put("tools", tools)
             // a noise in the room must not cut an answer off and start it all over; "等一下" is handled by the tablet
-            .also { if (quick) it.put("realtimeInputConfig", JSONObject().put("activityHandling", "NO_INTERRUPTION")) }
+            .also { if (quick) it.put("realtimeInputConfig", JSONObject().put("activityHandling", "NO_INTERRUPTION")
+                // he may stop to think in the middle of a sentence
+                .put("automaticActivityDetection", JSONObject().put("endOfSpeechSensitivity", "END_SENSITIVITY_LOW").put("silenceDurationMs", 1100))) }
             .put("inputAudioTranscription", JSONObject())
             .put("outputAudioTranscription", JSONObject()))
     }

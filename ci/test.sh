@@ -53,11 +53,16 @@ for w in loud soft; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmo
 rm -f long twice spanish voice; touch hold; $A --es wav /data/local/tmp/loud.wav --es cmd talk; waitlog "平板自己聽懂：大聲" 15; sleep 1
 $A --es wav /data/local/tmp/soft.wav; waitlog "平板自己聽懂：小聲" 12; shot 17-soft; waitlog "回去等名字" 30; rm hold
 echo "--- YouTube: link with the TV code, skip the advertisement when it may be skipped"
-$A --es page yt --es yt http://10.0.2.2:8770; sleep 1; $A --es digits 111111; sleep 1; shot 30-digits; $A --es digits 111111; waitlog "代碼不對" 15; shot 31-wrong
+$A --es cmd stop; sleep 2; $A --es page yt --es yt http://10.0.2.2:8770; sleep 1; $A --es digits 111111; sleep 1; shot 30-digits; $A --es digits 111111; waitlog "代碼不對" 15; shot 31-wrong
 $A --es digits 123456789012; waitlog "YouTube 連接成功" 15; waitlog "略過廣告" 30; sleep 1; shot 32-linked; grep -q "COMMAND \['skipAd'\]" shots/yt.txt || { echo "MISSING skip"; FAIL=1; }
 echo "--- the same answer twice, the wrong language"
 $A --es page home; touch twice; $A --es cmd talk; waitlog "同一個答案又來一次" 30; sleep 3; shot 33-once; rm twice; $A --es cmd stop; sleep 2
 touch spanish; $A --es cmd talk; waitlog "說錯語言了" 30; sleep 3; rm spanish; grep -q "SAY （剛才說錯語言了" shots/mock.txt || { echo "MISSING again"; FAIL=1; }; $A --es cmd stop; sleep 2
+echo "--- a person who talks for 35 seconds is listened to until the end"
+python3 -c "
+import wave;w=wave.open('app/src/main/res/raw/selftest.wav');P=w.getparams();d=w.readframes(w.getnframes())[32000:80000];o=wave.open('talk.wav','wb');o.setparams(P);o.writeframes(bytes(96000)+(d+bytes(16000))*18);o.close()"
+adb push talk.wav /data/local/tmp/talk.wav; adb shell chmod 644 /data/local/tmp/talk.wav; touch hold; N=$(adb logcat -d -s xiaobao:I | grep -ac "回去等名字"); $A --es cmd talk --es wav /data/local/tmp/talk.wav; sleep 33
+[ $(adb logcat -d -s xiaobao:I | grep -ac "回去等名字") = $N ] || { echo "MISSING patience"; FAIL=1; }; $A --es cmd stop; sleep 2; rm hold
 echo "--- charging reminders (one minute lasts two seconds here)"
 adb push ci/ok.wav /data/local/tmp/ok.wav; adb shell chmod 644 /data/local/tmp/ok.wav; $A --es page home --ei hour 14; B="adb shell dumpsys battery"
 count() { adb logcat -d -s xiaobao:I | LC_ALL=C grep -ac "$1"; }
