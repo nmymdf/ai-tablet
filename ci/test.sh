@@ -22,11 +22,12 @@ $A --es key TESTKEY12345678901234567890 --es page home; sleep 2
 echo "--- screen off, then call the name"
 $A --es wav /data/local/tmp/name4.wav; adb shell input keyevent 26; sleep 1
 adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/before.txt
-adb logcat -c; waitlog "聽到「小寶小寶」" 25; sleep 1; adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/after.txt; shot 5-wake
+for i in $(seq 25); do [ $(adb logcat -d -s xiaobao:I | grep -c "聽到「小寶小寶」") -ge 2 ] && break; sleep 1; done; sleep 0.4; adb shell dumpsys power | grep -E 'mWakefulness=|Display Power' > shots/after.txt; shot 5-wake
 waitlog "連線成功" 25; sleep 4; shot 6-chat; sleep 3; shot 7-listen; waitlog "回去等名字" 40; sleep 2; shot 8-idle
 $A --es page chat; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10
 $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd mic
 adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/log.txt; adb shell dumpsys meminfo app.xiaobao | grep -E 'TOTAL|Native Heap' > shots/mem.txt
 cat shots/*.txt; grep -q "FATAL" shots/log.txt && FAIL=1
+grep -q "state=ON" shots/after.txt || FAIL=1
 echo "RESULT ${FAIL:-0}" | tee shots/result.txt
 kill %1; exit 0
