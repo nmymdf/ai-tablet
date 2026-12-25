@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
 permissions: { contents: write }
 env:
-  AAR: https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar
-  AAR_SHA: 633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+  AAR: https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.0/sherpa-onnx-1.12.0.aar
+  AAR_SHA: e25961f914c8955c66dc9d47bc518d0a6a11763214d72e6e97762be51640da70
 jobs:
   build:
     runs-on: ubuntu-latest
