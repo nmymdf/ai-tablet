@@ -17,9 +17,11 @@ $form = New-Object Windows.Forms.Form
 $form.Text = "小寶安裝程式 $ver"; $form.ClientSize = '900,620'; $form.BackColor = $navy; $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedSingle'; $form.MaximizeBox = $false; $form.AutoScaleMode = 'None'
 $title = Lbl $(if ($Remove) { '移除小寶' } else { '把小寶裝到平板' }) 24 60 40 ([Drawing.Color]::White)
-$msg = Lbl $(if ($Remove) { "請用 USB 線接上平板，再按下面的按鈕。`n小寶和它的設定會從平板移除。" } else { "1. 用 USB 線把平板接上電腦`n2. 把 Gemini 金鑰貼在下面（更新的話空著就好）`n3. 按「開始安裝」" }) 96 210 27 ([Drawing.Color]::White)
+$msg = Lbl $(if ($Remove) { "請用 USB 線接上平板，再按下面的按鈕。`n小寶和它的設定會從平板移除。" } else { "1. 用 USB 線把平板接上電腦`n2. 按「開始安裝」`n更新不用金鑰，原來的會留著" }) 96 210 27 ([Drawing.Color]::White)
 $key = New-Object Windows.Forms.TextBox; $key.SetBounds(150, 330, 600, 44); $key.Font = F 26 'Regular'; $key.TextAlign = 'Center'; $key.UseSystemPasswordChar = $true
-$key.Visible = -not $Remove; $form.Controls.Add($key)
+$key.Visible = $false; $form.Controls.Add($key)
+$first = New-Object Windows.Forms.Button; $first.Text = '第一次裝才按這裡，輸入金鑰'; $first.SetBounds(225, 326, 450, 56); $first.Font = F 24; $first.ForeColor = [Drawing.Color]::White; $first.BackColor = $navy; $first.FlatStyle = 'Flat'; $first.Visible = -not $Remove
+$first.Add_Click({ $first.Visible = $false; $key.Visible = $true; $key.Focus() }); $form.Controls.Add($first)
 $go = New-Object Windows.Forms.Button; $go.Text = $(if ($Remove) { '開始移除' } else { '開始安裝' }); $go.SetBounds(270, 410, 360, 96)
 $go.Font = F 36; $go.BackColor = $blue; $go.ForeColor = [Drawing.Color]::White; $go.FlatStyle = 'Flat'; $go.FlatAppearance.BorderSize = 0; $form.Controls.Add($go)
 $by = Lbl "作者：ArchieKUO　　$ver" 555 40 22 $gold; $by.Font = F 22 'Bold, Italic'
@@ -71,7 +73,7 @@ $go.Add_Click({
     if ($go.Tag -eq $true) { $form.Close(); return }
     $k = $key.Text.Trim()
     if ($k -and $k -notmatch '^[A-Za-z0-9_.\-]{20,200}$') { Say "這個金鑰看起來不完整。`n請重新複製貼上，或先清空，之後在平板輸入。"; return }
-    $go.Enabled = $false; $go.Text = '進行中…'
+    $go.Enabled = $false; $go.Text = '進行中…'; $first.Visible = $false
     if (-not (GetAdb)) { Done "下載連線工具失敗。`n請檢查電腦的網路，再試一次。" $false; return }
     $s = FindTablet
     if (-not $s) { Done "找不到平板。`n請看說明檔的「方法二」，不用這個程式也能裝。" $false; return }
