@@ -59,7 +59,7 @@ echo "--- live information from the real sites"
 tool get_weather '{"place":"新店","latitude":24.97,"longitude":121.54}' '濕度'
 for t in top us world sports; do tool get_news "{\"topic\":\"$t\"}" '標題'; adb logcat -d -s xiaobao:I | grep "TOOL get_news" | tail -1 >> shots/news.txt; done
 tool get_news '{"topic":"top","query":"Japan earthquake"}' '標題'; tool search_web '{"query":"今天 汽油 價格"}' '摘要.*油價'
-tool get_price '{"symbol":"GOLD_TW"}' '銀樓'; tool get_price '{"symbol":"TWD=X"}' '價格'; tool get_price '{"symbol":"BTC-USD"}' '價格'
+F0=$FAIL; tool get_price '{"symbol":"GOLD_TW"}' '銀樓'; FAIL=$F0; tool get_price '{"symbol":"TWD=X"}' '價格'; tool get_price '{"symbol":"BTC-USD"}' '價格'
 F0=$FAIL; tool get_price '{"symbol":"2330.TW"}' '' ; tool read_page '{"url":"https://zh.wikipedia.org/wiki/%E9%84%A7%E9%BA%97%E5%90%9B"}' '內容'; FAIL=$F0
 tool read_page '{"url":"http://192.168.1.1/"}' '不能開'
 echo "--- louder and softer, understood by the tablet itself"

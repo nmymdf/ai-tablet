@@ -163,8 +163,9 @@ class Info(c: Context) {
      * Looks up many titles with one question at JustWatch (which allows private use). Each wanted title is "name|original name|year".
      * Only what Netflix or Apple TV really offers in Taiwan comes back.
      */
-    /** The very same name, not a spin-off with a longer one. */
-    fun same(a: String, b: String) = a.lowercase().filter { it.isLetterOrDigit() } == b.lowercase().filter { it.isLetterOrDigit() }
+    /** The same name, not a spin-off with a longer one. The database writes simplified characters, so there only the length can be compared. */
+    fun same(a: String, b: String): Boolean { val x = a.lowercase().filter { it.isLetterOrDigit() }; val y = b.lowercase().filter { it.isLetterOrDigit() }
+        return x == y || (x.length == y.length && x.length >= 2 && x.any { it.code > 0x2E80 } && y.any { it.code > 0x2E80 }) }
     fun films(want: List<String>, app: String): List<Film> {
         class W(val name: String, val orig: String, val year: Int)
         val ws = want.map { w -> val p = w.split("|").map { it.trim() }
