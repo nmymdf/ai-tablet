@@ -455,6 +455,10 @@ class MainActivity : Activity() {
                 addView(text(prefs.place, 36, false).apply { setTextColor(soft) }, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(outline("修改") { ask("住的地方（問天氣用）", prefs.place, false) { prefs.place = it.ifBlank { "台灣" } } }, lp(-2, 72))
             }
+            item("看片喜好") {
+                addView(text(prefs.taste.ifBlank { "可以跟小寶說「我不看恐怖片」" }, 34, false).apply { setTextColor(soft) }, LinearLayout.LayoutParams(0, -2, 1f))
+                if (prefs.taste.isNotBlank()) addView(outline("清除") { prefs.taste = ""; draw(true) }, lp(-2, 72, l = 20))
+            }
             item("充電提醒") { choice(listOf("關" to 0, "5 分鐘" to 5, "10 分鐘" to 10, "30 分鐘" to 30), prefs.battEvery) { prefs.battEvery = it } }
             item("提醒什麼") { choice(listOf("插電和拔線" to true, "只提醒插電" to false), prefs.battFull) { prefs.battFull = it } }
             item("自我檢查") {

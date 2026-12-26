@@ -103,6 +103,8 @@ class Prefs(c: Context) {
     var ytId: String get() = g("ytId"); set(v) = s("ytId", v)
     /** 0 leave the advertisements alone, 1 skip them */
     var ytAds: Int get() = p.getInt("ytAds", 1); set(v) { p.edit().putInt("ytAds", v).apply() }
+    /** What he likes and does not like to watch, in his own words. */
+    var taste: String get() = g("taste"); set(v) = s("taste", v)
     /** "time in ms:on" or "time in ms:off" */
     var tvTimer: String get() = g("tvTimer"); set(v) = s("tvTimer", v)
     /** The model that refused the finer settings. */

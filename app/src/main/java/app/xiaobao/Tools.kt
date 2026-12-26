@@ -8,6 +8,14 @@ import org.json.JSONObject
 object Tools {
     @Volatile var videos = ""; private set         // the last list, for "play number three"
     @Volatile var videosAt = 0L; private set
+    /** The numbered list that was read out last: name and what to open. */
+    private class Pick(val name: String, val link: String, val video: Boolean)
+    @Volatile private var picks: List<Pick> = emptyList()
+    private fun keep(list: List<Pick>, shown: List<String>) {
+        picks = list; videos = list.mapIndexed { i, p -> "${i + 1} ${p.name}" }.joinToString("；"); videosAt = System.currentTimeMillis()
+        // large on the screen as well, so that nobody has to remember the numbers
+        Core.endTurn(); Core.say(false, shown.take(6).joinToString("\n")); Core.endTurn()
+    }
     private fun f(name: String, about: String, vararg a: Triple<String, String, String>, need: Int = a.size) =
         JSONObject().put("name", name).put("description", about).also { o ->
             if (a.isNotEmpty()) o.put("parameters", JSONObject().put("type", "OBJECT")
@@ -33,8 +41,13 @@ object Tools {
             "up、down、left、right、ok、back 返回上一頁、home 電視主畫面、pause 暫停或繼續播放、next 下一部、previous 上一部、rewind 倒轉、forward 快轉"),
             n("times", "按幾下，沒說就 1；要捲到下一頁可以按 down 三下"), need = 1))
         .put(f("tv_open_app", "在電視上打開 App", s("app", "netflix、youtube、appletv")))
-        .put(f("tv_youtube_search", "在電視的 YouTube 搜尋，同時拿到有編號的影片清單。使用者說要看第幾個時，再用 tv_youtube_play", s("query", "要找的影片或歌")))
-        .put(f("tv_youtube_play", "在電視上直接播放一部 YouTube 影片", s("video_id", "tv_youtube_search 結果裡的影片代號")))
+        .put(f("tv_find_films", "照條件找電影或影集：誰演的、誰導的、某人最好的片、老片、年代、題材、國家、得獎片、類似某部片的。你先想出最符合的 10 到 14 部，再用這個工具查台灣的 Netflix 和 Apple TV 哪些真的看得到，會回傳有編號的清單。他說換一批，就換另外 10 部再查",
+            s("titles", "用分號隔開，每部寫成 台灣片名|英文或原文片名|年份，例如 阿甘正傳|Forrest Gump|1994；羅馬假期|Roman Holiday|1953"), s("app", "netflix、appletv；沒說就 any")))
+        .put(f("tv_youtube_search", "在 YouTube 找影片、歌、老電影，拿到有編號的清單和長度，電視也會打開搜尋畫面", s("query", "要找的內容；找老片時寫片名加演員"),
+            s("length", "long 只要 45 分鐘以上的完整影片，找電影時用；any 不限"), need = 1))
+        .put(f("tv_play_number", "播放剛才清單裡的第幾個，電影和 YouTube 都用這個", n("number", "編號")))
+        .put(f("tv_youtube_play", "在電視上直接播放一部 YouTube 影片", s("video_id", "影片代號")))
+        .put(f("remember_taste", "記住他看片的喜好，例如不看恐怖片、不要某個國家的片、喜歡某位演員。以後找片都會照著", s("text", "一句簡短的喜好；clear 時留空白"), s("action", "add 記住、clear 全部忘掉")))
         .put(f("tv_play_show", "在電視的 Netflix 或 Apple TV 直接打開一部電影、影集。使用者說看某部片、放某部劇時用；要的是 YouTube 影片或歌才用 tv_youtube_search", s("title", "片名，用他說的語言"), s("app", "netflix、appletv；沒說就填 any")))
         .put(f("tv_skip_ad", "略過廣告、略過片頭、略過前情提要，或按下畫面上出現的「下一集」「繼續看」"))
         .put(f("tv_seek", "把正在播的影片往前或往後跳，或跳到某個時間", n("seconds", "秒數；往回跳用負數"), s("from", "now 從現在算；start 從開頭算，例如從頭播就是 0")))
@@ -70,7 +83,34 @@ object Tools {
                         ?: throw IllegalStateException("沒有這個鍵")
                     tv.key(k, a.optDouble("times", 1.0).toInt()); done("好了")
                 }
-                "tv_play_show" -> { val x = Info(c).show(a.getString("title"), a.optString("app")); tv.open(x.link); Core.log("打開 ${x.app}：${x.name} ${x.link}"); done("已經在電視的 ${x.app} 打開《${x.name}》。只說片名就好") }
+                "tv_play_show" -> {
+                    val t = a.getString("title"); val app = a.optString("app")
+                    val f = try { Info(c).films(listOf(t), app).firstOrNull() } catch (e: Throwable) { Core.log("片單資料庫：${e.message}"); null }
+                    val x = try { Info(c).show(t, app) } catch (e: Throwable) { if (f == null) throw e; null }
+                    // the search knows the page by its Taiwanese name, the database knows whether it costs anything
+                    val link = x?.link ?: f!!.link; val name = x?.name ?: f!!.name; val where = x?.app ?: f!!.app
+                    tv.open(link); Core.log("打開 $where：$name $link")
+                    done("已經在電視的 $where 打開《$name》${if (f != null && f.app == where && f.cost.startsWith("要付錢")) "，這部${f.cost}，請提醒他" else ""}。只說片名就好")
+                }
+                "tv_find_films" -> {
+                    val want = a.getString("titles").split("；", ";", "\n").map { it.trim() }.filter { it.isNotEmpty() }
+                    val got = Info(c).films(want, a.optString("app")).sortedBy { it.cost.startsWith("要付錢") }
+                    if (got.isEmpty()) return done("這些在台灣的 Netflix 和 Apple TV 都看不到。可以換別的片名再查一次；老片可以問他要不要改用 YouTube 找完整版")
+                    keep(got.map { Pick(it.name, it.link, false) }, got.mapIndexed { i, x -> "${i + 1}　${x.name}（${x.year}）${x.app}${if (x.cost.startsWith("要付錢")) "，" + x.cost.removePrefix("要付錢，") else ""}" })
+                    JSONObject().put("清單", JSONArray().also { l -> got.forEachIndexed { i, x -> l.put(JSONObject().put("編號", i + 1).put("片名", x.name).put("年份", x.year).put("在哪", x.app).put("費用", x.cost).put("評分", x.score)) } })
+                        .put("說明", "只唸前四部的編號和片名，要付錢的說一聲多少錢，然後問要看第幾部。清單已經顯示在平板上")
+                }
+                "tv_play_number" -> {
+                    val i = a.optDouble("number", 0.0).toInt()
+                    val x = picks.getOrNull(i - 1) ?: throw IllegalStateException(if (picks.isEmpty()) "現在沒有清單，要先找片" else "清單只有 ${picks.size} 個")
+                    if (x.video) tv.video(x.link) else tv.open(x.link)
+                    Core.log("播放第 $i 個：${x.name}"); done("好了")
+                }
+                "remember_taste" -> {
+                    val p = Prefs(c); val t = a.optString("text").trim().take(60)
+                    if (a.optString("action") == "clear") { p.taste = ""; done("都忘掉了") }
+                    else { if (t.isNotEmpty() && !p.taste.contains(t)) p.taste = (p.taste.split("；").filter { it.isNotBlank() } + t).takeLast(12).joinToString("；"); Core.log("看片喜好：${p.taste}"); done("記住了") }
+                }
                 "tv_seek" -> {
                     val sec = a.optDouble("seconds", 0.0); val start = a.optString("from") == "start"
                     if (Yt.get(c).seek(sec, start)) done("好了") else if (start) throw IllegalStateException("只有連接過的 YouTube 才能跳到指定時間")
@@ -81,17 +121,15 @@ object Tools {
                 "tv_skip_ad" -> { if (!Yt.get(c).skip()) tv.key(Tv.OK); done("好了") }
                 "tv_open_app" -> { tv.app(a.optString("app")); done("已經叫電視打開") }
                 "tv_youtube_search" -> {
-                    val q = a.getString("query")
-                    tv.youtube(q)
-                    fun list() = try { Info(c).videos(q) } catch (e: Throwable) { JSONArray() }
-                    val v = list().let { if (it.length() > 0) it else list() }
-                    if (v.length() > 0) { videos = v.toString(); videosAt = System.currentTimeMillis() }
-                    JSONObject().put("result", "電視已打開 YouTube 搜尋").put("影片", v)
-                        .put("說明", if (v.length() > 0) "簡短唸出前四個影片的編號和名稱，問要看第幾個；電視畫面上的順序可能和這份清單不同，播放時以這份清單為準" else "沒有清單，請使用者看電視，用 tv_key 幫忙選")
+                    val q = a.getString("query"); val long = a.optString("length") == "long"
+                    val shown = try { tv.youtube(if (long) "$q 完整版" else q); true } catch (e: Throwable) { Core.log("電視：${e.message}"); false }
+                    val v = Info(c).videos(q, long).let { if (it.length() > 0) it else Info(c).videos(q, long) }
+                    val l = (0 until v.length()).map { v.getJSONObject(it) }
+                    if (l.isNotEmpty()) keep(l.map { Pick(it.getString("名稱"), it.getString("影片代號"), true) }, l.mapIndexed { i, x -> "${i + 1}　${x.getString("名稱").take(28)}（${x.getString("長度")}）" })
+                    JSONObject().put("result", if (shown) "電視已打開 YouTube 搜尋" else "電視現在連不到，只有清單").put("影片", v)
+                        .put("說明", if (l.isNotEmpty()) "簡短唸出前四個的編號、名稱和長度，問要看第幾個。順序以這份清單為準，不是電視畫面"
+                            else if (long) "沒有找到夠長的完整影片，照實說" else "沒有清單，請使用者看電視，用 tv_key 幫忙選")
                 }
-                "get_battery" -> done("平板電量 " + Power.text())
-                "battery_reminder_ok" -> done(if (Power.snooze()) "三十分鐘內不再提醒" else "現在沒有充電提醒")
-                "screen" -> { val off = a.optString("state") == "off"; Core.onDark?.invoke(off); done(if (off) "螢幕關了" else "螢幕開了") }
                 "tv_youtube_play" -> { tv.video(a.getString("video_id")); done("已經叫電視播放") }
                 else -> done("ok")
             }

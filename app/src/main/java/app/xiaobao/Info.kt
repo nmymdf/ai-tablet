@@ -4,7 +4,9 @@ import android.content.Context
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.InetAddress
@@ -125,12 +127,71 @@ class Info(c: Context) {
     }
 
     /** YouTube videos about something, numbered so that one can be picked by voice. */
-    fun videos(q: String): JSONArray {
+    fun videos(q: String, long: Boolean = false): JSONArray {
         val out = JSONArray(); val seen = HashSet<String>()
-        get("https://tw.video.search.yahoo.com/search/video?p=${enc(q)}").split("data-referenceurl=\"").drop(1).forEach { x ->
-            val id = Regex("^https?://(?:www\\.)?youtube\\.com/watch\\?v=([\\w-]{11})").find(x)?.groupValues?.get(1) ?: return@forEach
-            val t = Regex("alt=\"([^\"]+)\"").find(x)?.groupValues?.get(1) ?: return@forEach
-            if (out.length() < 12 && seen.add(id)) out.put(JSONObject().put("編號", out.length() + 1).put("名稱", plain(t).filter { !it.isSurrogate() }.take(80)).put("影片代號", id))
+        for (w in if (long) listOf("$q 完整版 電影 youtube", "$q full movie youtube") else listOf(q)) {
+            if (out.length() >= 4) break
+            try {
+                get("https://tw.video.search.yahoo.com/search/video?p=${enc(w)}").split("data-referenceurl=\"").drop(1).forEach { x ->
+                    val id = Regex("^https?://(?:www\\.)?youtube\\.com/watch\\?v=([\\w-]{11})").find(x)?.groupValues?.get(1) ?: return@forEach
+                    val t = Regex("alt=\"([^\"]+)\"").find(x)?.groupValues?.get(1) ?: return@forEach
+                    val d = Regex(">\\s*(\\d{1,2}(?::\\d{2}){1,2})\\s*<").find(x)?.groupValues?.get(1) ?: ""
+                    val min = d.split(":").fold(0) { n, k -> n * 60 + (k.toIntOrNull() ?: 0) } / 60
+                    // "full movie" in a title is often untrue; the length is not
+                    if (long && min < 45) return@forEach
+                    if (out.length() < 12 && seen.add(id)) out.put(JSONObject().put("編號", out.length() + 1).put("名稱", plain(t).filter { !it.isSurrogate() }.take(80))
+                        .put("長度", if (d.isEmpty()) "不明" else if (min < 1) "不到一分鐘" else "$min 分鐘").put("影片代號", id))
+                }
+            } catch (e: Throwable) { Core.log("影片清單：${e.message}") }
+        }
+        return out
+    }
+
+    /** What a film or series costs, and where it can be seen in Taiwan. */
+    class Film(val name: String, val year: Int, val app: String, val cost: String, val score: String, val link: String)
+
+    /**
+     * Looks up many titles with one question at JustWatch (which allows private use). Each wanted title is "name|original name|year".
+     * Only what Netflix or Apple TV really offers in Taiwan comes back.
+     */
+    fun films(want: List<String>, app: String): List<Film> {
+        class W(val name: String, val orig: String, val year: Int)
+        val ws = want.map { w -> val p = w.split("|").map { it.trim() }
+            W(p[0], p.drop(1).firstOrNull { it.isNotEmpty() && it.toIntOrNull() == null } ?: p[0], p.mapNotNull { it.toIntOrNull() }.lastOrNull { it in 1880..2100 } ?: 0) }.filter { it.name.isNotEmpty() }.take(14)
+        if (ws.isEmpty()) return emptyList()
+        val vars = JSONObject().put("c", "TW").put("l", "zh-TW"); ws.forEachIndexed { i, w -> vars.put("q$i", w.orig) }
+        val query = "query S(\$c: Country!, \$l: Language!, ${ws.indices.joinToString(", ") { "\$q$it: String!" }}) { " +
+            ws.indices.joinToString(" ") { "t$it: popularTitles(country: \$c, first: 4, filter: {searchQuery: \$q$it, includeTitlesWithoutUrl: true}) { ...T }" } + " } " +
+            "fragment T on PopularTitlesConnection { edges { node { objectType content(country: \$c, language: \$l) { title originalReleaseYear scoring { imdbScore } } " +
+            "offers(country: \$c, platform: WEB) { monetizationType retailPrice(language: \$l) standardWebURL package { technicalName } } } } }"
+        val body = JSONObject().put("query", query).put("variables", vars).toString()
+        val data = http.newCall(Request.Builder().url("https://apis.justwatch.com/graphql").header("User-Agent", ua)
+            .post(body.toRequestBody("application/json".toMediaType())).build()).execute().use { r ->
+            if (!r.isSuccessful) throw IllegalStateException("片單資料庫 ${r.code}")
+            JSONObject(r.body?.string() ?: "").getJSONObject("data")
+        }
+        val out = ArrayList<Film>()
+        ws.forEachIndexed { i, w ->
+            val e = data.optJSONObject("t$i")?.optJSONArray("edges") ?: return@forEachIndexed
+            val nodes = (0 until e.length()).map { e.getJSONObject(it).getJSONObject("node") }
+            fun year(n: JSONObject) = n.getJSONObject("content").optInt("originalReleaseYear")
+            // the year tells the original from its remakes
+            val n = (if (w.year > 0) nodes.firstOrNull { Math.abs(year(it) - w.year) <= 1 } else nodes.firstOrNull()) ?: return@forEachIndexed
+            val o = n.optJSONArray("offers") ?: return@forEachIndexed
+            val offers = (0 until o.length()).map { o.getJSONObject(it) }
+            fun of(p: String) = offers.filter { it.getJSONObject("package").optString("technicalName") == p }
+            fun price(x: JSONObject) = Regex("[\\d,.]+").find(x.optString("retailPrice"))?.value?.replace(",", "")?.toDoubleOrNull()?.toInt()
+            val score = n.getJSONObject("content").optJSONObject("scoring")?.optDouble("imdbScore", 0.0)?.takeIf { it > 0 }?.toString() ?: ""
+            fun add(a: String, cost: String, x: JSONObject) { out.add(Film(w.name, year(n), a, cost, score, x.optString("standardWebURL").substringBefore("?"))) }
+            val net = of("netflix").firstOrNull { it.optString("monetizationType") != "ADS" } ?: of("netflix").firstOrNull()
+            val plus = of("appletvplus").firstOrNull()
+            val shop = of("itunes")
+            val rent = shop.filter { it.optString("monetizationType") == "RENT" }.minByOrNull { price(it) ?: 9999 }
+            val buy = shop.filter { it.optString("monetizationType") == "BUY" }.minByOrNull { price(it) ?: 9999 }
+            if (app != "appletv" && net != null) add("Netflix", "訂閱就能看", net)
+            else if (app != "netflix" && plus != null) add("Apple TV", "Apple TV+ 訂閱就能看", plus)
+            else if (app != "netflix" && rent != null) add("Apple TV", "要付錢，租 ${price(rent) ?: "?"} 元", rent)
+            else if (app != "netflix" && buy != null) add("Apple TV", "要付錢，只能買，${price(buy) ?: "?"} 元", buy)
         }
         return out
     }

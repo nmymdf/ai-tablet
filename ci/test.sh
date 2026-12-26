@@ -43,6 +43,12 @@ tool tv_play_show '{"title":"魷魚遊戲","app":"any"}' '《魷魚遊戲》'; g
 tool tv_play_show '{"title":"Severance","app":"appletv"}' 'Apple TV 打開'
 tool tv_status '{}' '音量'; tool tv_timer '{"action":"off","minutes":0.1,"at":""}' '會關電視'; waitlog "電視定時到了：電視關了" 30; tool tv_power '{"state":"on"}' '電視開了'; tool tv_timer '{"action":"off","at":"23:30"}' '23:30 會關電視'
 $A --es page set; sleep 1; adb shell input swipe 640 600 640 400 800; sleep 1; shot 34-timer; tool tv_timer '{"action":"cancel"}' '取消了'
+echo "--- films by actor, old films, taste"
+tool tv_find_films '{"titles":"阿甘正傳|Forrest Gump|1994；搶救雷恩大兵|Saving Private Ryan|1998；浩劫重生|Cast Away|2000；綠色奇蹟|The Green Mile|1999；航站情緣|The Terminal|2004；達文西密碼|The Da Vinci Code|2006；怒海劫|Captain Phillips|2013；間諜橋|Bridge of Spies|2015；手足情深|A Man Called Otto|2022","app":"any"}' '阿甘正傳.*元'
+adb logcat -d -s xiaobao:I | grep -a "TOOL tv_find" > shots/films.txt; tool tv_play_number '{"number":1}' '好了'; $A --es page chat; sleep 1; shot 35-films
+tool tv_find_films '{"titles":"羅馬假期|Roman Holiday|1953；北非諜影|Casablanca|1943；摩登時代|Modern Times|1936","app":"appletv"}' '羅馬假期'; tool tv_play_number '{"number":9}' '清單只有'
+tool tv_youtube_search '{"query":"卓別林","length":"long"}' '分鐘'; adb logcat -d -s xiaobao:I | grep -a "TOOL tv_youtube_search" >> shots/films.txt; $A --es page chat; sleep 1; shot 36-old
+tool remember_taste '{"text":"不看恐怖片","action":"add"}' '記住了'; $A --es page set; sleep 1; adb shell input swipe 640 600 640 200 800; sleep 1; shot 37-taste; $A --es page home
 tool tv_youtube_search '{"query":"鄧麗君 月亮代表我的心"}' '影片代號'
 tool tv_youtube_play '{"video_id":"dQw4w9WgXcQ"}' '播放'
 echo "--- live information from the real sites"
