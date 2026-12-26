@@ -42,6 +42,8 @@ async def h(ws):
                 await sound(ws, 48000 * 14); await ws.send(J({"serverContent": {"turnComplete": True}})); print("ENGLISH ANSWER", flush=True); continue
             if os.path.exists("screenoff"):
                 await ws.send(J({"toolCall": {"functionCalls": [{"id": "s1", "name": "screen", "args": {"state": "off"}}, {"id": "s2", "name": "end_conversation", "args": {}}]}})); print("SCREEN OFF", flush=True); continue
+            if os.path.exists("dismiss"):
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": "退下吧。"}}})); print("DISMISS", flush=True); continue
             if os.path.exists("wordy"):
                 await ws.send(J({"serverContent": {"inputTranscription": {"text": "鄧麗君是誰"}}}))
                 for x in ("好的，我幫您查一下。鄧麗君是台灣著名的歌手，", "一九五三年出生在雲林。她的歌聲甜美，在整個華人世界都很受歡迎。", "代表作有月亮代表我的心和甜蜜蜜。她在一九九五年過世。還需要我幫您查什麼嗎？"):

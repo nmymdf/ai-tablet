@@ -89,7 +89,7 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); if (Core.dark) { Core.dark = false; Core.log("螢幕打開") }; Core.onChange = { draw(false) }; hideBars(); openTv(); draw(true) }
     override fun onPause() { super.onPause(); tv.stopFind() }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) hideBars() }
-    override fun onBackPressed() { if (page == "voice" || page == "yt" || page == "teach") go("set") else if (page != "home" || live()) go("home") }
+    override fun onBackPressed() { if (page == "voice" || page == "yt" || page == "teach" || page == "probe") go("set") else if (page != "home" || live()) go("home") }
 
     @Suppress("DEPRECATION")
     private fun hideBars() {
@@ -149,7 +149,7 @@ class MainActivity : Activity() {
     }
 
     private fun live() = Core.st == St.LISTEN || Core.st == St.SPEAK
-    private fun go(p: String) { if (live() && p != "chat") EarService.send(this, EarService.STOP); if (Names.word.isNotEmpty()) Names.stop(); page = p; ret = ""; Core.note = ""; tvNote = ""; if (p != "tv" && p != "pad") leaveTv() else openTv(); draw(true) }
+    private fun go(p: String) { if (live() && p != "chat") EarService.send(this, EarService.STOP); if (Names.word.isNotEmpty()) Names.stop(); if (page == "probe") Probe.leave(); page = p; ret = ""; Core.note = ""; tvNote = ""; if (p != "tv" && p != "pad") leaveTv() else openTv(); draw(true) }
     private fun leaveTv() { tv.stopFind(); if (pairing != null) { pairing = null; code = ""; work.execute { tv.pairStop() } } }
 
     // ---------------------------------------------------------------- pages
@@ -192,6 +192,7 @@ class MainActivity : Activity() {
         val sig = if (alerting()) "a${Power.alert}${Power.pct}" else when (page) {
             "chat" -> "c${Core.st}${Core.doing}${Core.note}${Core.msgs.size}${Core.msgs.lastOrNull()?.text}"
             "set" -> "s"
+            "probe" -> "q${Probe.step}"
             "teach" -> "t${Names.word}${Names.count}${Names.note}${Names.list.size}"
             "yt" -> "y$digits$tvNote"
             "voice" -> "v$pickEn$voiceNote${prefs.voice}${prefs.voiceEn}"
@@ -203,7 +204,7 @@ class MainActivity : Activity() {
         shown = sig
         if (root.width == 0) return
         root.removeAllViews()
-        val v = if (alerting()) battery() else when (page) { "chat" -> if (Core.st == St.LISTEN && Core.msgs.isEmpty()) here() else chat(); "tv" -> if (tv.paired) remote() else if (pairing != null) codePad() else pickTv(); "pad" -> remote(true); "set" -> settings(); "voice" -> voices(); "teach" -> teach(); "yt" -> youtubeCode(); else -> home() }
+        val v = if (alerting()) battery() else when (page) { "chat" -> if (Core.st == St.LISTEN && Core.msgs.isEmpty()) here() else chat(); "tv" -> if (tv.paired) remote() else if (pairing != null) codePad() else pickTv(); "pad" -> remote(true); "set" -> settings(); "voice" -> voices(); "teach" -> teach(); "probe" -> probe(); "yt" -> youtubeCode(); else -> home() }
         root.setBackgroundColor(if (alerting()) (if (Power.alert == "low") rust else green) else if (Core.st == St.LISTEN) green else navy)
         root.addView(v, FrameLayout.LayoutParams((1280 * u).toInt(), (800 * u).toInt(), Gravity.CENTER))
     }
@@ -376,6 +377,25 @@ class MainActivity : Activity() {
     }
     private var shownWord = ""
 
+    /** Half a minute of the real sound of this tablet, for finding out why it cannot be interrupted. */
+    private fun probe(): View = frame {
+        val s = Probe.step
+        addView(header("聲音測試", "回設定") { go("set") }, lp(-1, 72))
+        addView(col {
+            gravity = Gravity.CENTER
+            fun big(a: String, b: String) { addView(text(a, 84, true).apply { gravity = Gravity.CENTER }, lp(-1, -2)); addView(text(b, 42, false).apply { gravity = Gravity.CENTER; setTextColor(soft) }, lp(-1, -2, t = 40)) }
+            when (s) {
+                1 -> big("第一步：不要出聲", "小寶會自己講一段話，請安靜聽")
+                2 -> big("第二步：一直喊「停」", "它講話的時候，請喊「停」「等一下」，喊五次")
+                3 -> big("第三步：喊「小寶小寶」", "它不會回答，請喊五次")
+                4 -> big("好了，謝謝", "檔案在平板的 Download 資料夾：\n${Probe.FILE}")
+                5 -> big("沒有錄成功", Probe.why)
+                else -> big("錄大約 30 秒", "照畫面上的大字做就好。會錄到你的聲音，\n只存在平板裡，要不要傳給別人由你決定")
+            }
+            if (s == 0 || s > 3) addView(outline(if (s == 0) "開始錄" else "再錄一次", blue, Color.WHITE, 48, 72) { EarService.send(this@MainActivity, EarService.PROBE) }, lp(-2, 110, t = 56))
+        }, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
     private var digits = ""
     private fun youtubeCode(): View = frame {
         addView(header("連接 YouTube", "回設定") { go("set") }, lp(-1, 72))
@@ -491,7 +511,10 @@ class MainActivity : Activity() {
                 addView(text(if (Names.list.isEmpty()) "還沒教，教過會靈很多" else "已經記住 ${Names.list.size} 組", 36, false).apply { setTextColor(if (Names.list.isEmpty()) gold else soft) }, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(outline("教它認") { go("teach") }, lp(-2, 72))
             }
-            item("說話時電視") { choice(listOf("先靜音" to true, "不變" to false), prefs.tvQuiet) { prefs.tvQuiet = it } }
+            item("聲音測試") {
+                addView(text("錄 30 秒，只存在平板裡", 34, false).apply { setTextColor(soft) }, LinearLayout.LayoutParams(0, -2, 1f))
+                addView(outline("開始") { go("probe") }, lp(-2, 72))
+            }
             item("聽名字靈敏度") { choice(listOf("低" to "low", "中" to "mid", "高" to "high"), prefs.sens) { prefs.sens = it; EarService.send(this@MainActivity, EarService.RELOAD) } }
             item("住的地方") {
                 addView(text(prefs.place, 36, false).apply { setTextColor(soft) }, LinearLayout.LayoutParams(0, -2, 1f))
