@@ -218,6 +218,7 @@ class Tv private constructor(private val c: Context) {
     @Volatile private var started = false
     @Volatile var on = false; private set
     @Volatile private var level = -1
+    @Volatile private var muted: Boolean? = null     // null: this TV does not say
     @Volatile private var max = 0
     @Volatile private var lastUse = 0L
     private val out = Any()          // one writer at a time; separate from the lock that waits for the connection
@@ -250,7 +251,7 @@ class Tv private constructor(private val c: Context) {
                     if (m.containsKey(2)) { put(Pb().msg(2, Pb().int(1, FEATURES))); greeted = System.currentTimeMillis() }
                     (m[8] as? ByteArray)?.let { r -> put(Pb().msg(9, Pb().int(1, (Pb.read(r)[1] as? Long)?.toInt() ?: 0))) }
                     (m[40] as? ByteArray)?.let { r -> on = (Pb.read(r)[1] as? Long) == 1L; started = true; Core.changed() }
-                    (m[50] as? ByteArray)?.let { r -> val v = Pb.read(r); max = (v[6] as? Long)?.toInt() ?: 0; level = (v[7] as? Long)?.toInt() ?: 0; Core.changed() }
+                    (m[50] as? ByteArray)?.let { r -> val v = Pb.read(r); max = (v[6] as? Long)?.toInt() ?: 0; level = (v[7] as? Long)?.toInt() ?: 0; muted = (v[8] as? Long)?.let { it == 1L } ?: if (muted == null) null else false; Core.changed() }
                     if (System.currentTimeMillis() - lastUse > 30 * 60_000) break
                 }
             } catch (e: Throwable) {}
@@ -332,6 +333,21 @@ class Tv private constructor(private val c: Context) {
         while (!ok() && System.currentTimeMillis() < end) Thread.sleep(25)
         return ok()
     }
+
+    // ---- the TV keeps quiet while somebody talks with the tablet
+    @Volatile private var hushed = false
+    fun hush() {
+        if (!p.tvQuiet || !paired) return
+        try { look(); if (!linked || !on || hushed || muted == true || level == 0) return
+            hushed = true; send(MUTE); Core.log("電視先安靜") } catch (e: Throwable) { hushed = false }
+    }
+    fun unhush() {
+        if (!hushed) return
+        hushed = false
+        try { if (linked && on && muted != false) { send(MUTE); Core.log("電視恢復聲音") } } catch (e: Throwable) {}
+    }
+    /** He wants it silent himself. */
+    fun keepQuiet(): Boolean { val h = hushed; hushed = false; return h }
 
     @Volatile private var lastTry = 0L
 

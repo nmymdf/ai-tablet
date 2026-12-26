@@ -1,6 +1,7 @@
 """Stands in for Gemini in the emulator test: calls the tools once it has heard about 2 seconds of sound, then answers with a tone."""
 import os, asyncio, base64, json, math, struct, websockets
-PCM = pcm = b"".join(struct.pack("<h", int(8000*math.sin(i/24000*440*6.283))) for i in range(24000*3))
+import wave
+PCM = wave.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot.wav")).readframes(10**9); PCM = PCM[:len(PCM) // 9600 * 9600]; pcm = PCM[:144000]       # real speech, so that the echo can be followed
 def J(o): return json.dumps(o, ensure_ascii=False)
 async def sound(ws, n):
     pcm = PCM * (n // len(PCM) + 1)
@@ -35,12 +36,17 @@ async def h(ws):
                 print("SAID TWICE", flush=True); continue
             if os.path.exists("english"):
                 ans = "The Great Barrier Reef is the largest coral reef system in the world. It stretches for over two thousand kilometers along the coast of Australia, and it is home to thousands of kinds of fish. Many people visit it every year to go diving, but warmer water has been hurting the coral, so scientists are trying different ways to protect it."
-                await ws.send(J({"serverContent": {"inputTranscription": {"text": "Tell me about the reef"}}}))
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": "Tell me in detail about the reef"}}}))
                 await ws.send(J({"serverContent": {"outputTranscription": {"text": ans}}})); await sound(ws, 48000 * 6)
                 await ws.send(J({"serverContent": {"inputTranscription": {"text": " Tell me more about the coral in Australia"}}}))      # late words, while it is speaking
                 await sound(ws, 48000 * 14); await ws.send(J({"serverContent": {"turnComplete": True}})); print("ENGLISH ANSWER", flush=True); continue
             if os.path.exists("screenoff"):
                 await ws.send(J({"toolCall": {"functionCalls": [{"id": "s1", "name": "screen", "args": {"state": "off"}}, {"id": "s2", "name": "end_conversation", "args": {}}]}})); print("SCREEN OFF", flush=True); continue
+            if os.path.exists("wordy"):
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": "鄧麗君是誰"}}}))
+                for x in ("好的，我幫您查一下。鄧麗君是台灣著名的歌手，", "一九五三年出生在雲林。她的歌聲甜美，在整個華人世界都很受歡迎。", "代表作有月亮代表我的心和甜蜜蜜。她在一九九五年過世。還需要我幫您查什麼嗎？"):
+                    await ws.send(J({"serverContent": {"outputTranscription": {"text": x}}})); await sound(ws, 48000 * 5)
+                await ws.send(J({"serverContent": {"turnComplete": True}})); print("WORDY", flush=True); continue
             if os.path.exists("half"):
                 await ws.send(J({"serverContent": {"inputTranscription": {"text": "說一個故事"}}}))
                 await ws.send(J({"serverContent": {"outputTranscription": {"text": "從前有一個小村子，村子旁邊有一條很清的河。河裡住著一隻老烏龜，牠最喜歡在下午曬太陽，聽孩子們唱歌。後來下了一場大雨，河水漲得很高，老烏龜就背著孩子們過河，大家都平安回家。"}}})); await sound(ws, 48000 * 4)

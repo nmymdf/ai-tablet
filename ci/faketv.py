@@ -48,7 +48,7 @@ def remote(c):
     if fp(c) not in known: log("STRANGER refused"); c.close(); return
     log("REMOTE connected")
     def m(): return R.RemoteMessage()
-    def vol(): x = m(); x.remote_set_volume_level.volume_max = 30; x.remote_set_volume_level.volume_level = tv["vol"]; x.remote_set_volume_level.volume_muted = False; wr(c, x)
+    def vol(): x = m(); x.remote_set_volume_level.volume_max = 30; x.remote_set_volume_level.volume_level = tv["vol"]; x.remote_set_volume_level.volume_muted = tv.get("mute", False); wr(c, x)
     def st(): x = m(); x.remote_start.started = tv["on"]; wr(c, x)
     x = m(); x.remote_configure.code1 = 639; x.remote_configure.device_info.model = "QM"; x.remote_configure.device_info.vendor = "SAMPO"; wr(c, x)
     def pings():
@@ -65,6 +65,7 @@ def remote(c):
             k = i.remote_key_inject; name = R.RemoteKeyCode.Name(k.key_code); assert k.direction == R.RemoteDirection.SHORT
             if k.key_code in (24, 25): time.sleep(.04); tv["vol"] = max(0, min(30, tv["vol"] + (1 if k.key_code == 24 else -1))); vol()
             if k.key_code in (26, 177): tv["on"] = not tv["on"]; st()
+            if k.key_code == 164: tv["mute"] = not tv.get("mute", False); vol()
             if k.key_code == 223: tv["on"] = False; st()
             if k.key_code == 224 and not tv["on"]: tv["on"] = True; st()
             log("KEY", name, "vol", tv["vol"], "on", tv["on"])

@@ -78,7 +78,7 @@ object Tools {
                 "tv_power" -> done(tv.power(a.optString("state") != "off"))
                 "tv_volume" -> when (val k = a.optString("action")) {
                     "set" -> done(tv.volume(a.optDouble("value", 20.0).toInt()))
-                    "mute" -> { tv.key(Tv.MUTE); done("好了") }
+                    "mute" -> { if (!tv.keepQuiet()) tv.key(Tv.MUTE); done("好了") }
                     else -> { tv.key(if (k == "down") Tv.SOFT else Tv.LOUD, a.optDouble("value", 3.0).toInt()); done("好了") }
                 }
                 "tv_key" -> {
