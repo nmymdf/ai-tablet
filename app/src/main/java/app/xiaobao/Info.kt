@@ -127,22 +127,22 @@ class Info(c: Context) {
     }
 
     /** YouTube videos about something, numbered so that one can be picked by voice. */
+    private val whole = Regex("(?i)full (movie|film|length)|complete (movie|film)|完整|全片|全集|正片")
+    private val piece = Regex("(?i)trailer|teaser|clip|scene|part[ -]?\\d|soundtrack|review|explained|podcast|documentary|behind the|預告|片段|花絮|解說|解说|影評|影评|介紹|介绍|几分钟|分鐘看|分钟看|录音剪辑|錄音剪輯|原聲|原声")
     fun videos(q: String, long: Boolean = false): JSONArray {
         val out = JSONArray(); val seen = HashSet<String>()
-        for (w in if (long) listOf("$q 完整版 電影 youtube", "$q full movie youtube", "$q 全片") else listOf(q)) {
+        for (w in if (long) listOf("$q full movie youtube", "$q 完整版 電影 youtube", "$q 完整電影") else listOf(q)) {
             if (out.length() >= 4) break
             try {
                 get("https://tw.video.search.yahoo.com/search/video?p=${enc(w)}").split("data-referenceurl=\"").drop(1).forEach { x ->
                     val id = Regex("^https?://(?:www\\.)?youtube\\.com/watch\\?v=([\\w-]{11})").find(x)?.groupValues?.get(1) ?: return@forEach
                     val t = Regex("alt=\"([^\"]+)\"").find(x)?.groupValues?.get(1) ?: return@forEach
-                    val d = Regex(">\\s*(\\d{1,2}(?::\\d{2}){1,2})\\s*<").find(x)?.groupValues?.get(1) ?: ""
-                    val min = d.split(":").fold(0) { n, k -> n * 60 + (k.toIntOrNull() ?: 0) } / 60
-                    // "full movie" in a title is often untrue; the length is not
-                    if (long && min < 45) return@forEach
+                    // Yahoo shows 1:08:44 as 08:44, so the length says nothing; the title has to claim the whole film
+                    if (long && (!whole.containsMatchIn(plain(t)) || piece.containsMatchIn(plain(t)))) return@forEach
                     // and it has to be about what was asked: a name of two characters or a word of four letters in common
                     if (long && !related(q, plain(t))) return@forEach
                     if (out.length() < 12 && seen.add(id)) out.put(JSONObject().put("編號", out.length() + 1).put("名稱", plain(t).filter { !it.isSurrogate() }.take(80))
-                        .put("長度", if (d.isEmpty()) "不明" else if (min < 1) "不到一分鐘" else "$min 分鐘").put("影片代號", id))
+                        .put("影片代號", id))
                 }
             } catch (e: Throwable) { Core.log("影片清單：${e.message}") }
         }

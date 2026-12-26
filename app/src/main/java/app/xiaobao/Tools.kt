@@ -43,8 +43,8 @@ object Tools {
         .put(f("tv_open_app", "在電視上打開 App", s("app", "netflix、youtube、appletv")))
         .put(f("tv_find_films", "照條件找電影或影集：誰演的、誰導的、某人最好的片、老片、年代、題材、國家、得獎片、類似某部片的。你先想出最符合的 10 到 14 部，再用這個工具查台灣的 Netflix 和 Apple TV 哪些真的看得到，會回傳有編號的清單。他說換一批，就換另外 10 部再查",
             s("titles", "用分號隔開，每部寫成 台灣片名|英文或原文片名|年份，例如 阿甘正傳|Forrest Gump|1994；羅馬假期|Roman Holiday|1953"), s("app", "netflix、appletv；沒說就 any")))
-        .put(f("tv_youtube_search", "在 YouTube 找影片、歌、老電影，拿到有編號的清單和長度，電視也會打開搜尋畫面", s("query", "要找的內容；找老電影時寫中文片名、英文片名和演員，例如 摩登時代 Modern Times 卓別林"),
-            s("length", "long 只要 45 分鐘以上的完整影片，找電影時用；any 不限"), need = 1))
+        .put(f("tv_youtube_search", "在 YouTube 找影片、歌、老電影，拿到有編號的清單，電視也會打開搜尋畫面", s("query", "要找的內容；找老電影時寫中文片名、英文片名和演員，例如 摩登時代 Modern Times 卓別林"),
+            s("length", "long 只要標題寫明是完整版的，找電影時用；any 不限"), need = 1))
         .put(f("tv_play_number", "播放剛才清單裡的第幾個，電影和 YouTube 都用這個", n("number", "編號")))
         .put(f("tv_pick_on_screen", "選電視畫面上看到的第幾個影片或圖片並播放。他明確說「電視上」「螢幕裡」「第幾行」時才用；一般說放第幾個，用 tv_play_number", n("number", "第幾個，由左到右、由上到下數；說的是第幾行第幾個時填 0"), n("row", "第幾行，沒說填 0"), n("place", "那一行的第幾個，沒說填 0"), need = 1))
         .put(f("tv_columns", "記住電視畫面一行有幾個", n("count", "一行幾個")))
@@ -142,10 +142,10 @@ object Tools {
                     val shown = try { tv.youtube(if (long) "$q 完整版" else q); true } catch (e: Throwable) { Core.log("電視：${e.message}"); false }
                     val v = Info(c).videos(q, long).let { if (it.length() > 0) it else Info(c).videos(q, long) }
                     val l = (0 until v.length()).map { v.getJSONObject(it) }
-                    if (l.isNotEmpty()) keep(l.map { Pick(it.getString("名稱"), it.getString("影片代號"), true) }, l.mapIndexed { i, x -> "${i + 1}　${x.getString("名稱").take(28)}（${x.getString("長度")}）" })
+                    if (l.isNotEmpty()) keep(l.map { Pick(it.getString("名稱"), it.getString("影片代號"), true) }, l.mapIndexed { i, x -> "${i + 1}　${x.getString("名稱").take(30)}" })
                     JSONObject().put("result", if (shown) "電視已打開 YouTube 搜尋" else "電視現在連不到，只有清單").put("影片", v)
-                        .put("說明", if (l.isNotEmpty()) "簡短唸出前四個的編號、名稱和長度，問要看第幾個。順序以這份清單為準，不是電視畫面"
-                            else if (long) "沒有找到夠長的完整影片，照實說" else "沒有清單，請使用者看電視，用 tv_key 幫忙選")
+                        .put("說明", if (l.isNotEmpty()) "簡短唸出前四個的編號和名稱，問要看第幾個。順序以這份清單為準，不是電視畫面" + if (long) "。標題寫的是完整版，但長度沒辦法確認，提醒一句" else ""
+                            else if (long) "沒有找到完整版，照實說；電視上已經打開搜尋，可以請他自己看看" else "沒有清單，請使用者看電視，用 tv_key 幫忙選")
                 }
                 "get_battery" -> done("平板電量 " + Power.text())
                 "battery_reminder_ok" -> done(if (Power.snooze()) "三十分鐘內不再提醒" else "現在沒有充電提醒")
