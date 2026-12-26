@@ -116,7 +116,7 @@ $A --es page set; sleep 1; adb shell input swipe 640 600 640 100 300; sleep 2; s
 $A --ez quit true; sleep 4; adb shell ps | grep app.xiaobao && { echo "MISSING full quit"; FAIL=1; }; adb shell dumpsys activity services app.xiaobao | grep -c EarService
 $A --es page home; sleep 6; adb shell ps | grep -q app.xiaobao || { echo "MISSING back after quit"; FAIL=1; }
 adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/second.txt; cat shots/first.txt shots/second.txt > shots/log.txt; adb shell dumpsys meminfo app.xiaobao | grep -E 'TOTAL|Native Heap' > shots/mem.txt
-cat shots/*.txt; grep -q "SECRET True" shots/tv.txt || FAIL=1; grep -q "ERROR" shots/tv.txt && FAIL=1; grep -q "FATAL" shots/log.txt && FAIL=1
+cat shots/*.txt; grep -aq "反應：你停下來" shots/log.txt || { echo "MISSING reaction time"; FAIL=1; }; grep -q "SECRET True" shots/tv.txt || FAIL=1; grep -q "ERROR" shots/tv.txt && FAIL=1; grep -q "FATAL" shots/log.txt && FAIL=1
 grep -q "state=ON" shots/after.txt || FAIL=1
 echo "RESULT ${FAIL:-0}" | tee shots/result.txt
 kill %1 %2 %3; exit 0

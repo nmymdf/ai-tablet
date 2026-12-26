@@ -160,7 +160,7 @@ class Live(private val c: Context, private val player: Player, private val hello
             // a noise in the room must not cut an answer off and start it all over; "等一下" is handled by the tablet
             .also { if (quick) it.put("realtimeInputConfig", JSONObject().put("activityHandling", "NO_INTERRUPTION")
                 // he may stop to think in the middle of a sentence
-                .put("automaticActivityDetection", JSONObject().put("endOfSpeechSensitivity", "END_SENSITIVITY_LOW").put("silenceDurationMs", 1100))) }
+                .put("automaticActivityDetection", JSONObject().put("endOfSpeechSensitivity", "END_SENSITIVITY_LOW").put("silenceDurationMs", 800))) }
             .put("inputAudioTranscription", JSONObject())
             .put("outputAudioTranscription", JSONObject()))
     }
@@ -184,7 +184,7 @@ class Live(private val c: Context, private val player: Player, private val hello
                 return
             }
             jobs.incrementAndGet()
-            val on = ws
+            val on = ws; val began = System.currentTimeMillis()
             Thread {
                 var quiet = a.length() > 0; var ack = false
                 for (i in 0 until a.length()) {
@@ -215,6 +215,7 @@ class Live(private val c: Context, private val player: Player, private val hello
                         answers.clear()
                     }
                 }
+                Core.log("查資料或操作花了 ${(System.currentTimeMillis() - began) / 100 / 10.0} 秒")
                 lastTool = System.currentTimeMillis(); Core.doing = ""; Core.changed()
             }.also { it.isDaemon = true }.start()
         }
@@ -235,6 +236,7 @@ class Live(private val c: Context, private val player: Player, private val hello
                 val d = a.getJSONObject(i).optJSONObject("inlineData")?.optString("data") ?: continue
                 val t = System.currentTimeMillis()
                 if (talking && t - lastModel > 1500) Core.log("聲音隔了 ${(t - lastModel) / 100 / 10.0} 秒才來${if (Core.dark) "（螢幕關著）" else ""}")
+                if (!talking && Core.voiceAt > 0 && t - Core.voiceAt < 60_000) Core.log("反應：你停下來 ${(t - Core.voiceAt) / 100 / 10.0} 秒後，回答開始到")
                 lastModel = t; talking = true; open()
                 if (drop || mute > 0 || byeAt > 0) continue
                 val b = Base64.decode(d, Base64.DEFAULT)

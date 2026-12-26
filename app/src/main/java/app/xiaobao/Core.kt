@@ -24,6 +24,7 @@ object Core {
     val logs = ArrayDeque<String>()
     @Volatile var note = ""              // short error shown in big letters
     @Volatile var doing = ""             // shown while something is being looked up or done
+    @Volatile var voiceAt = 0L           // when somebody was last heard speaking
     @Volatile var load = 0               // % of one CPU core used by name listening
     @Volatile var kwsReady = false
     var onChange: (() -> Unit)? = null
@@ -89,14 +90,16 @@ class Prefs(c: Context) {
     private val p = c.applicationContext.getSharedPreferences("x", Context.MODE_PRIVATE)
     var key: String get() = p.getString("key", "")!!; set(v) { p.edit().putString("key", v.trim()).commit() }
     private fun s(k: String, v: String) { p.edit().putString(k, v).commit() }
+    /** Only the six women's voices are left; who had chosen a man's gets the usual one. */
+    private fun woman(v: String, usual: String) = if (Voice.voices.any { it.second == v }) v else usual
     private fun g(k: String) = p.getString(k, "")!!
-    var voice: String get() = p.getString("voice13", if (p.getString("voice", "") == "Charon") "Charon" else "Achernar")!!; set(v) = s("voice13", v)
+    var voice: String get() = woman(p.getString("voice13", "Achernar")!!, "Achernar"); set(v) = s("voice13", v)
     var ttsModel: String get() = g("tts"); set(v) = s("tts", v)
     var tvIp: String get() = g("tvIp"); set(v) = s("tvIp", v)
     var tvName: String get() = g("tvName"); set(v) = s("tvName", v)
     var tvPin: String get() = g("tvPin"); set(v) = s("tvPin", v)
     /** English keeps the voice that Archie liked from the start. */
-    var voiceEn: String get() = p.getString("voiceEn", if (p.getString("voice", "") == "Charon") "Charon" else "Aoede")!!; set(v) = s("voiceEn", v)
+    var voiceEn: String get() = woman(p.getString("voiceEn", "Aoede")!!, "Aoede"); set(v) = s("voiceEn", v)
     var quit: Boolean get() = p.getBoolean("quit", false); set(v) { p.edit().putBoolean("quit", v).commit() }
     var yt: String get() = g("yt"); set(v) = s("yt", v)                    // emulator test only
     var ytScreen: String get() = g("ytScreen"); set(v) = s("ytScreen", v)

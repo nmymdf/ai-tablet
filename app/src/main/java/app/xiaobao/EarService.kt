@@ -166,10 +166,12 @@ class EarService : Service() {
         val turn = ArrayDeque<ShortArray>(); var voiced = 0; var quiet = 0; var cmd = ""; var through = false
         val tv = Tv.get(this)
 
+        var frames = 0; var worst = 0L
         var ears = Names.ears(); var greetAt = 0L
 
         fun give(l: Live, b: ShortArray) {
             val d = vol
+            if (rms(b) > floor * 2 + 40) Core.voiceAt = System.currentTimeMillis()
             if (d == null || !tv.linked || !tv.on) { while (turn.isNotEmpty()) l.audio(bytes(turn.removeFirst())); l.audio(bytes(b)); return }
             val sound = rms(b) > floor * 2 + 40
             if (d.feed(floats(b)) && (d.word == "loud" || d.word == "soft")) cmd = d.word
@@ -207,7 +209,7 @@ class EarService : Service() {
 
         fun wake(touch: Boolean, heard: String = "") {
             Core.en = !touch && heard == "BoBo"
-            fromTouch = touch; woke = System.currentTimeMillis(); heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
+            fromTouch = touch; woke = System.currentTimeMillis(); frames = 0; worst = 0L; Core.voiceAt = 0L; heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
             turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
             Thread { tv.look() }.also { it.isDaemon = true }.start()      // ready before the command comes
             player.warmUp(); Yt.get(this).start()
@@ -293,6 +295,8 @@ class EarService : Service() {
                     continue
                 }
                 val now = System.currentTimeMillis()
+                frames++; val late = now - woke - frames * 100L       // is the tablet keeping up with what it hears?
+                if (late > worst + 1000) { worst = late; Core.log("平板跟不上，慢了 ${late / 1000} 秒") }
                 val speaking = level > maxOf(floor * 3, 250.0)
 
                 if (decide > 0) {                 // did the user go straight on ("小寶小寶，明天會下雨嗎")?
