@@ -331,7 +331,7 @@ class Live(private val c: Context, private val player: Player, private val hello
     }
     @Synchronized private fun short(whole: Boolean) {
         if (capped || again || !leadDone || seg.isEmpty()) return
-        val n = Brief.keep(seg, question, listing, whole); if (n >= seg.trimEnd().length) return
+        val h = Brief.lead(seg); val n = h + Brief.keep(seg.substring(h), question, listing, whole); if (n >= seg.trimEnd().length) return
         val all = Brief.secs(seg); if (all <= 0) return
         // the words and the sound come together, so the place in one tells the place in the other
         val at = loud.size * Brief.secs(seg.substring(0, n)) / all

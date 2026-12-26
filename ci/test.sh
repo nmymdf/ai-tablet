@@ -79,7 +79,7 @@ touch half; $A --es cmd talk; waitlog "中間斷了" 30; sleep 3; rm half; grep 
 echo "--- politeness and long answers are cut, dismissed by voice, the TV is quiet meanwhile, the name is taught"
 touch wordy; $A --es cmd talk; waitlog "省掉開場" 30; waitlog "話太長，說到這裡就好" 20; rm wordy; shot 37-speaking; adb shell input tap 640 200; waitlog "點螢幕" 5; $A --es cmd stop; sleep 2
 adb push ci/bye.wav /data/local/tmp/bye.wav; adb push ci/teach.wav /data/local/tmp/teach.wav; adb shell chmod 644 /data/local/tmp/bye.wav /data/local/tmp/teach.wav
-tool tv_volume '{"action":"set","value":50}' "音量現在是 50"; touch hold; $A --es wav /data/local/tmp/name.wav; waitlog "電視先安靜" 20; sleep 4; $A --es wav /data/local/tmp/bye.wav; waitlog "  退下" 15; waitlog "電視恢復聲音" 5; rm hold; sleep 2; shot 38-gone
+tool tv_volume '{"action":"set","value":50}' "音量現在是 50"; touch hold; $A --es wav /data/local/tmp/name.wav; waitlog "電視先安靜" 20; sleep 4; $A --es wav /data/local/tmp/bye.wav; waitlog "自己聽懂：退下" 15; waitlog "電視恢復聲音" 5; rm hold; sleep 2; shot 38-gone
 $A --es page set; sleep 1; $A --es page teach; sleep 1; shot 39-teach; adb shell input tap 240 440; sleep 1; $A --es wav /data/local/tmp/teach.wav; sleep 8; shot 40-teaching; waitlog "記住了：小寶小寶" 25; sleep 2; shot 41-taught
 $A --es page home; sleep 1; touch hold; $A --es wav /data/local/tmp/name.wav; waitlog "聽到「小寶小寶」" 15; sleep 3; $A --es cmd stop; rm hold; sleep 2
 echo "--- a person who talks for 35 seconds is listened to until the end"
