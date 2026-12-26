@@ -129,7 +129,7 @@ class Info(c: Context) {
     /** YouTube videos about something, numbered so that one can be picked by voice. */
     fun videos(q: String, long: Boolean = false): JSONArray {
         val out = JSONArray(); val seen = HashSet<String>()
-        for (w in if (long) listOf("$q 完整版 電影 youtube", "$q full movie youtube") else listOf(q)) {
+        for (w in if (long) listOf("$q 完整版 電影 youtube", "$q full movie youtube", "$q 全片") else listOf(q)) {
             if (out.length() >= 4) break
             try {
                 get("https://tw.video.search.yahoo.com/search/video?p=${enc(w)}").split("data-referenceurl=\"").drop(1).forEach { x ->
@@ -139,12 +139,21 @@ class Info(c: Context) {
                     val min = d.split(":").fold(0) { n, k -> n * 60 + (k.toIntOrNull() ?: 0) } / 60
                     // "full movie" in a title is often untrue; the length is not
                     if (long && min < 45) return@forEach
+                    // and it has to be about what was asked: a name of two characters or a word of four letters in common
+                    if (long && !related(q, plain(t))) return@forEach
                     if (out.length() < 12 && seen.add(id)) out.put(JSONObject().put("編號", out.length() + 1).put("名稱", plain(t).filter { !it.isSurrogate() }.take(80))
                         .put("長度", if (d.isEmpty()) "不明" else if (min < 1) "不到一分鐘" else "$min 分鐘").put("影片代號", id))
                 }
             } catch (e: Throwable) { Core.log("影片清單：${e.message}") }
         }
         return out
+    }
+
+    private fun related(q: String, t: String): Boolean {
+        val low = t.lowercase()
+        val plainWords = setOf("movie", "film", "full", "電影", "影片", "完整", "老片", "經典", "默片")
+        return Regex("[a-z]{4,}").findAll(q.lowercase()).any { it.value !in plainWords && low.contains(it.value) } ||
+            Regex("[\\u4e00-\\u9fff]{2,}").findAll(q).any { w -> w.value.zipWithNext { a, b -> "$a$b" }.any { it !in plainWords && low.contains(it) } }
     }
 
     /** What a film or series costs, and where it can be seen in Taiwan. */

@@ -137,6 +137,7 @@ class Live(private val c: Context, private val player: Player, private val hello
             你可以控制家裡的電視。他要你操作電視時，直接用工具做，做成功就不用說話，沒做成功才說原因。只說片名（例如「放魷魚遊戲」）就用 tv_play_show。
             他用條件找片（誰演的、誰導的、誰最好的片、很老的片、題材、年代）就用 tv_find_films，片名要你自己先想好，選真的符合、評價好的。很老的片如果查不到，問他要不要用 YouTube 找完整版（tv_youtube_search，length 用 long）。
             Apple TV 上租片或買片要花錢：先說多少錢，絕對不要幫他按下購買或租借的確認。
+            ${if (p.profiles.isNotBlank()) "Netflix 的使用者順序（說話的人就是「我」）：" + p.profiles else "還不知道 Netflix 使用者的順序；他要選帳號時，問他是第幾個。"}
             ${if (p.taste.isNotBlank()) "他看片的喜好，找片時一定照著：" + p.taste else ""}
             電視播放的聲音不是使用者在跟你說話，不要回應。
             ${if (Core.recent.isNotBlank() && System.currentTimeMillis() - Core.endedAt < 5 * 60_000) "幾分鐘前你們才聊過，他可能會接著說。剛才的對話：" + Core.recent.replace("\n", "；") else ""}

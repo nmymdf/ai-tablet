@@ -306,7 +306,26 @@ class Tv private constructor(private val c: Context) {
         throw IllegalStateException(if (no) "電視沒有接受小寶的連線，過一下再試" else if (wake) "叫不醒電視，可能待機時沒有連網" else "連不到電視，可能沒開，或不在同一個 WiFi")
     }
 
-    private fun send(k: Int) { lastUse = System.currentTimeMillis(); put(Pb().msg(10, Pb().int(1, k).int(2, 3))) }
+    // where the highlight probably is; the TV does not tell, so every arrow key is counted
+    private var row = 0; private var col = 0; private var backRow = 0; private var backCol = 0
+    private fun home0() { row = 0; col = 0 }
+    private fun follow(k: Int) { when (k) {
+        UP -> row = maxOf(0, row - 1); DOWN -> row++; LEFT -> col = maxOf(0, col - 1); RIGHT -> col++
+        OK -> { backRow = row; backCol = col; home0() }
+        BACK -> { row = backRow; col = backCol; backRow = 0; backCol = 0 }
+        HOME -> { home0(); backRow = 0; backCol = 0 }
+    } }
+    /** The picture in this row and place (from 0) on the screen. */
+    fun pick(r: Int, c: Int) {
+        ready()
+        fun go(k: Int, n: Int) { for (i in 0 until n) { send(k); Thread.sleep(260) } }
+        // rows first: a new row may start at its own place, the first one is the surest
+        if (r != row) { go(LEFT, col); if (r > row) go(DOWN, r - row) else go(UP, row - r) }
+        if (c > col) go(RIGHT, c - col) else go(LEFT, col - c)
+        Thread.sleep(350); send(OK)
+    }
+
+    private fun send(k: Int) { follow(k); lastUse = System.currentTimeMillis(); put(Pb().msg(10, Pb().int(1, k).int(2, 3))) }
     fun key(k: Int, times: Int = 1) { ready(); for (i in 0 until times.coerceIn(1, 20)) { if (i > 0) Thread.sleep(110); send(k) } }
     private fun until(ms: Long, ok: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + ms
@@ -357,7 +376,7 @@ class Tv private constructor(private val c: Context) {
 
     private fun link(u: String) {
         ready(true)
-        val cold = !on
+        val cold = !on; home0(); backRow = 0; backCol = 0
         if (cold) { power(true); Thread.sleep(2500) }
         lastUse = System.currentTimeMillis()
         put(Pb().msg(90, Pb().str(1, u)))
@@ -365,6 +384,15 @@ class Tv private constructor(private val c: Context) {
         if (cold) Thread { try { Thread.sleep(5000); lastUse = System.currentTimeMillis(); put(Pb().msg(90, Pb().str(1, u))); Core.log("電視剛醒，再送一次") } catch (e: Throwable) {} }.also { it.isDaemon = true }.start()
     }
     fun open(u: String) = link(u)
+    /** On the "who is watching" screen: to the first one, then to the wanted one, then OK. */
+    fun profile(n: Int) {
+        ready()
+        val down = p.profilesDown
+        for (i in 0 until 6) { send(if (down) UP else LEFT); Thread.sleep(130) }
+        Thread.sleep(250)
+        for (i in 1 until n) { send(if (down) DOWN else RIGHT); Thread.sleep(260) }
+        Thread.sleep(300); send(OK)
+    }
     val percent: Int get() = if (max > 0 && level >= 0) level * 100 / max else -1
     fun status(): String { look(); return if (!paired) "電視還沒連接" else if (!linked) "連不到電視，可能關著" else if (!on) "電視關著" else "電視開著" + if (percent >= 0) "，音量 $percent" else "" }
     fun app(n: String) = link(apps[n] ?: throw IllegalStateException("還不會開這個 App"))

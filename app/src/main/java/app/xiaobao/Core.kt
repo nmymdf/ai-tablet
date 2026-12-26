@@ -103,6 +103,11 @@ class Prefs(c: Context) {
     var ytId: String get() = g("ytId"); set(v) = s("ytId", v)
     /** 0 leave the advertisements alone, 1 skip them */
     var ytAds: Int get() = p.getInt("ytAds", 1); set(v) { p.edit().putInt("ytAds", v).apply() }
+    /** How many pictures stand side by side on the TV. */
+    var columns: Int get() = p.getInt("columns", 4); set(v) { p.edit().putInt("columns", v.coerceIn(1, 8)).apply() }
+    /** Netflix profiles: "1 我；2 媽媽" */
+    var profiles: String get() = g("profiles"); set(v) = s("profiles", v)
+    var profilesDown: Boolean get() = p.getBoolean("profilesDown", false); set(v) { p.edit().putBoolean("profilesDown", v).apply() }
     /** What he likes and does not like to watch, in his own words. */
     var taste: String get() = g("taste"); set(v) = s("taste", v)
     /** "time in ms:on" or "time in ms:off" */
