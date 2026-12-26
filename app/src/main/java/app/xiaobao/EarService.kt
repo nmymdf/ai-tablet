@@ -330,7 +330,7 @@ class EarService : Service() {
                     if (b == Barge.LOWER) player.duck(true) else if (b == Barge.BACK) player.duck(false)
                     if (talking && ++told % 30 == 0) Core.log("回音：麥克風 ${level.toInt()}，扣掉後 ${rms(clean).toInt()}${if (echo.ready()) "" else "（還在學）"}")
                     val d = vol; val k = if (d != null && d.feed(floats(clean))) d.word else ""
-                    if (k == "bye" && !l.saysBye() && (!talking || !echo.ready() || echo.other > 1.4f)) bye = true
+                    if (k == "bye" && !l.saysBye() && (!talking || (echo.ready() && echo.other > 1.4f))) bye = true
                     else if (b == Barge.STOP) { hush(l, "聽到你出聲"); continue }
                     else if ((k == "stop" || (k == "wait" && !Core.en)) && (echo.ready() || !l.saysStop())) { hush(l, k); continue }
                 } else {
