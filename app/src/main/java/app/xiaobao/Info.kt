@@ -157,12 +157,14 @@ class Info(c: Context) {
     }
 
     /** What a film or series costs, and where it can be seen in Taiwan. */
-    class Film(val name: String, val year: Int, val app: String, val cost: String, val score: String, val link: String)
+    class Film(val name: String, val year: Int, val app: String, val cost: String, val score: String, val link: String, val title: String = "")
 
     /**
      * Looks up many titles with one question at JustWatch (which allows private use). Each wanted title is "name|original name|year".
      * Only what Netflix or Apple TV really offers in Taiwan comes back.
      */
+    /** The very same name, not a spin-off with a longer one. */
+    fun same(a: String, b: String) = a.lowercase().filter { it.isLetterOrDigit() } == b.lowercase().filter { it.isLetterOrDigit() }
     fun films(want: List<String>, app: String): List<Film> {
         class W(val name: String, val orig: String, val year: Int)
         val ws = want.map { w -> val p = w.split("|").map { it.trim() }
@@ -185,13 +187,13 @@ class Info(c: Context) {
             val nodes = (0 until e.length()).map { e.getJSONObject(it).getJSONObject("node") }
             fun year(n: JSONObject) = n.getJSONObject("content").optInt("originalReleaseYear")
             // the year tells the original from its remakes
-            val n = (if (w.year > 0) nodes.firstOrNull { Math.abs(year(it) - w.year) <= 1 } else nodes.firstOrNull()) ?: return@forEachIndexed
+            val n = (if (w.year > 0) nodes.firstOrNull { Math.abs(year(it) - w.year) <= 1 } else nodes.firstOrNull { same(it.getJSONObject("content").optString("title"), w.name) } ?: nodes.firstOrNull()) ?: return@forEachIndexed
             val o = n.optJSONArray("offers") ?: return@forEachIndexed
             val offers = (0 until o.length()).map { o.getJSONObject(it) }
             fun of(p: String) = offers.filter { it.getJSONObject("package").optString("technicalName") == p }
             fun price(x: JSONObject) = Regex("[\\d,.]+").find(x.optString("retailPrice"))?.value?.replace(",", "")?.toDoubleOrNull()?.toInt()
             val score = n.getJSONObject("content").optJSONObject("scoring")?.optDouble("imdbScore", 0.0)?.takeIf { it > 0 }?.toString() ?: ""
-            fun add(a: String, cost: String, x: JSONObject) { out.add(Film(w.name, year(n), a, cost, score, x.optString("standardWebURL").substringBefore("?"))) }
+            fun add(a: String, cost: String, x: JSONObject) { out.add(Film(w.name, year(n), a, cost, score, x.optString("standardWebURL").substringBefore("?"), n.getJSONObject("content").optString("title"))) }
             val net = of("netflix").firstOrNull { it.optString("monetizationType") != "ADS" } ?: of("netflix").firstOrNull()
             val plus = of("appletvplus").firstOrNull()
             val shop = of("itunes")

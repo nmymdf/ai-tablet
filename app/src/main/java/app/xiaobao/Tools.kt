@@ -90,7 +90,8 @@ object Tools {
                 "tv_play_show" -> {
                     val t = a.getString("title"); val app = a.optString("app")
                     val f = try { Info(c).films(listOf(t), app).firstOrNull() } catch (e: Throwable) { Core.log("片單資料庫：${e.message}"); null }
-                    val x = try { Info(c).show(t, app) } catch (e: Throwable) { if (f == null) throw e; null }
+                    val x = (try { Info(c).show(t, app) } catch (e: Throwable) { if (f == null) throw e; null })
+                        ?.takeUnless { f != null && !Info(c).same(it.name, t) && Info(c).same(f.title, t) }     // never a spin-off when the real one is known
                     // the search knows the page by its Taiwanese name, the database knows whether it costs anything
                     val link = x?.link ?: f!!.link; val name = x?.name ?: f!!.name; val where = x?.app ?: f!!.app
                     tv.open(link); Core.log("打開 $where：$name $link")
