@@ -117,6 +117,8 @@ class Prefs(c: Context) {
     var tvTimer: String get() = g("tvTimer"); set(v) = s("tvTimer", v)
     /** The model that refused the finer settings. */
     var plain: String get() = g("plain"); set(v) = s("plain", v)
+    /** A bell instead of "I am here". */
+    var bell: Boolean get() = p.getBoolean("bell", false); set(v) { p.edit().putBoolean("bell", v).apply() }
     /** The TV is silent while somebody talks with the tablet. */
     var tvQuiet: Boolean get() = p.getBoolean("tvQuiet", true); set(v) { p.edit().putBoolean("tvQuiet", v).apply() }
     /** Minutes between charging reminders; 0 is off. */

@@ -23,7 +23,9 @@ import kotlin.math.abs
  */
 object Voice {
     val voices = listOf("輕柔" to "Achernar", "溫婉" to "Vindemiatrix", "溫暖" to "Sulafat", "清亮" to "Aoede",
-        "年輕" to "Leda", "柔順" to "Despina")
+        "年輕" to "Leda", "柔順" to "Despina", "導航" to "Erinome", "俐落" to "Kore", "開朗" to "Zephyr")
+    /** Clear and brisk, like a car navigator. */
+    fun brisk(v: String) = v in setOf("Erinome", "Kore", "Zephyr")
 
     /** "Another voice" takes the next one; a name takes that one. */
     fun change(c: Context, which: String, en: Boolean): String {
@@ -35,21 +37,22 @@ object Voice {
         return voices[n].first
     }
     fun name(v: String) = voices.firstOrNull { it.second == v }?.first ?: v
-    private val lines = mapOf("here1" to "我在。", "here2" to "在。", "here3" to "我在呢。", "here4" to "在呢。", "ack1" to "嗯，好了。", "ack2" to "完成。", "ack3" to "收到。", "sorry" to "連不上網路了，看一下螢幕。",
+    private val lines = mapOf("here1" to "我在！", "here3" to "我在呢！", "ack1" to "嗯，好了。", "ack2" to "完成。", "ack3" to "收到。", "sorry" to "連不上網路了，看一下螢幕。",
         "low" to "我快沒電了，幫我插個電吧。", "low10" to "電只剩一點點了，快幫我插電。", "full" to "電充得差不多了，可以拔線囉。")
-    private val linesEn = mapOf("here1" to "I'm here.", "here2" to "Yes?", "here3" to "I'm listening.", "here4" to "Hi there.", "ack1" to "Done.", "ack2" to "Got it.", "ack3" to "All set.", "sorry" to "I can't reach the internet right now.")
+    private val linesEn = mapOf("here1" to "I'm here!", "here3" to "I'm listening!", "ack1" to "Done.", "ack2" to "Got it.", "ack3" to "All set.", "sorry" to "I can't reach the internet right now.")
     private var turn = 0
     @Volatile private var busy = false
     @Volatile private var pause = 0L          // after a failure, do not ask again at once
 
-    private fun file(c: Context, en: Boolean, id: String) = Prefs(c).let { File(c.filesDir, if (en) "say4_en_${it.voiceEn}_$id.pcm" else "say4_${it.voice}_$id.pcm") }
+    private fun file(c: Context, en: Boolean, id: String) = Prefs(c).let { File(c.filesDir, if (en) "say5_en_${it.voiceEn}_$id.pcm" else "say5_${it.voice}_$id.pcm") }
     private fun lines(en: Boolean) = if (en) linesEn else lines
     private fun missing(c: Context, en: Boolean) = lines(en).filter { !file(c, en, it.key).exists() }
 
     fun play(c: Context, player: Player, id: String, en: Boolean = Core.en) {
+        if (id == "here" && Prefs(c).bell) { val w = c.resources.openRawResource(R.raw.chime).use { it.readBytes() }; player.clip(w.copyOfRange(44, w.size)); return }
         if (id == "rest") { player.clip(c.resources.openRawResource(R.raw.rest).use { it.readBytes() }.let { it.copyOfRange(44, it.size) }); return }
         // 我在 most often, the others in between, never the same twice in a row
-        val order = if (id == "here") listOf("here1", "here2", "here1", "here3", "here1", "here4") else if (id == "ack") listOf("ack1", "ack2", "ack3") else listOf(id)
+        val order = if (id == "here") listOf("here1", "here1", "here3") else if (id == "ack") listOf("ack1", "ack2", "ack3") else listOf(id)
         val f = order.indices.map { file(c, en, order[(turn + it) % order.size]) }.firstOrNull { it.exists() }
         if (id == "here" || id == "ack") turn++
         if (f == null && id == "ack") return
@@ -59,12 +62,14 @@ object Voice {
         prepare(c)
     }
 
+    /** Says the greeting anew, because the last one did not sound nice. */
+    fun again(c: Context, en: Boolean) { listOf("here1", "here3").forEach { file(c, en, it).delete() }; pause = 0L }
     fun prepare(c: Context, done: ((Boolean) -> Unit)? = null) {
         val p = Prefs(c)
         if (p.key.isBlank() || busy || (done == null && System.currentTimeMillis() < pause)) { done?.invoke(false); return }
         if (missing(c, false).isEmpty() && missing(c, true).isEmpty()) { done?.invoke(true); return }
         busy = true
-        c.filesDir.listFiles()?.filter { it.name.startsWith("say_") || it.name.startsWith("say3_") }?.forEach { it.delete() }     // the old greeting
+        c.filesDir.listFiles()?.filter { it.name.startsWith("say_") || it.name.startsWith("say3_") || it.name.startsWith("say4_") }?.forEach { it.delete() }     // the old greeting
         Thread {
             var ok = true
             try {
@@ -105,8 +110,8 @@ object Voice {
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
                         .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", voice)))))
                     .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", if (en)
-                        "You are a voice actor. The user gives you one line. Say exactly that line in natural American English, soft, warm and smiling. Never add a word, never answer it." else
-                        "你是配音員。使用者給你一句話，你就用台灣國語、非常輕柔溫暖、帶著微笑、像在耳邊輕聲說話的語氣，把那句話一字不差地唸出來。只唸那句話，不要加任何字。"))))
+                        "You are a voice actor. The user gives you one line. Say exactly that line in natural American English, bright, friendly and cheerful, like answering a family member in the next room. Normal loudness, never a whisper. Never add a word, never answer it." else
+                        "你是配音員。使用者給你一句話，你就用台灣國語，把那句話一字不差地唸出來。語氣自然、明亮、親切，像家人在隔壁房間輕快地應一聲；正常音量，不要氣音，不要壓低聲音，不要拖長。只唸那句話，不要加任何字。"))))
                     .put("outputAudioTranscription", JSONObject())).toString())
             }
             private fun got(s: String) {

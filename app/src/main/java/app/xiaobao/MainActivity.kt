@@ -457,9 +457,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             choice(listOf("小寶（中文）" to false, "BoBo（英文）" to true), pickEn) { pickEn = it; voiceNote = "" }
         }, lp(-1, 76, t = 24))
-        addView(text(voiceNote.ifBlank { "點一個，就唸給你聽" }, 34, false).apply { gravity = Gravity.CENTER; setTextColor(if (voiceNote.isBlank()) soft else gold) }, lp(-1, 44, t = 16))
+        addView(text(voiceNote.ifBlank { "點一個，就唸給你聽；不好聽就再點一次，重新錄" }, 34, false).apply { gravity = Gravity.CENTER; setTextColor(if (voiceNote.isBlank()) soft else gold) }, lp(-1, 44, t = 16))
         val now = if (pickEn) prefs.voiceEn else prefs.voice
-        addView(grid(3, Voice.voices.map { (t, v) -> Key(t) { if (pickEn) prefs.voiceEn = v else prefs.voice = v; voiceNote = "${t}　準備中，大約十秒後唸給你聽"; draw(true); hear() }.also { if (v == now) it.color = blue } }, 44),
+        addView(grid(3, Voice.voices.map { (t, v) -> Key(t) { if (v == (if (pickEn) prefs.voiceEn else prefs.voice)) Voice.again(this@MainActivity, pickEn); if (pickEn) prefs.voiceEn = v else prefs.voice = v; voiceNote = "${t}　準備中，大約十秒後唸給你聽"; draw(true); hear() }.also { if (v == now) it.color = blue } }, 44),
             LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(16); bottomMargin = px(24) })
     }
     private fun hear() {
@@ -507,6 +507,7 @@ class MainActivity : Activity() {
                 addView(outline("取消定時") { TvTimer.set(this@MainActivity, "cancel", 0.0, ""); draw(true) }, lp(-2, 72))
             }
             item("關電視的方式") { choice(listOf("第一種" to "power", "第二種" to "sleep", "第三種" to "tv"), prefs.tvOff) { prefs.tvOff = it } }
+            item("叫醒它時") { choice(listOf("說「我在」" to false, "叮一聲" to true), prefs.bell) { prefs.bell = it } }
             item("認你的聲音") {
                 addView(text(if (Names.list.isEmpty()) "還沒教，教過會靈很多" else "已經記住 ${Names.list.size} 組", 36, false).apply { setTextColor(if (Names.list.isEmpty()) gold else soft) }, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(outline("教它認") { go("teach") }, lp(-2, 72))

@@ -130,7 +130,7 @@ class Live(private val c: Context, private val player: Player, private val hello
             四、同一個答案只說一次。呼叫工具之前不要出聲，等結果回來再一次講完。
             例子：問「現在幾度」，答「新店現在十四度，下毛毛雨。」問「台積電多少」，答「昨天收盤兩千一百二，漲五十五塊。」${if (en) " Same in English: \"Fourteen degrees and drizzling.\" No \"Sure\", no \"Of course\"." else ""}
 
-            語氣非常輕柔、溫暖、帶著微笑，像高級飯店的服務人員輕聲說話，速度從容。不要念出網址、符號或編號。你自己說話時不要講出「等一下」「小寶小寶」。
+            ${if (Voice.brisk(if (en) p.voiceEn else p.voice)) "語氣清楚、明亮、俐落，咬字標準，像車上的導航播報。" else "語氣溫柔自然，像家人說話，不要用氣音。"}速度正常偏快，一口氣順順地講完，句子之間不要停頓。不要念出網址、符號或編號。你自己說話時不要講出「等一下」「小寶小寶」。
             不確定的事就說不確定，不要編造。
             會變動的事（天氣、價錢、新聞、比賽、現任人物、店家等）一定要先用工具查，再用查到的內容回答；查不到就老實說，不要憑記憶講。
             報新聞時講三則，每則一句話，帶到是哪家媒體，講完就停；他要聽細節時用 search_web 或 read_page 找內容。外國新聞用中文講給他聽。
@@ -284,7 +284,19 @@ class Live(private val c: Context, private val player: Player, private val hello
     private var again = false                         // this is the missing rest; its words are on the screen already
     private var asked = 0L
     @Volatile private var darkAt = 0L
-    private fun voice(b: ByteArray) { bytes += b.size; player.play(b) }
+    private fun voice(b: ByteArray) { bytes += b.size; player.play(tight(b)) }
+    /** Long silences inside an answer are shortened to a third of a second. */
+    private var rest = ByteArray(0); private var still = 0
+    private fun tight(b: ByteArray): ByteArray {
+        val x = if (rest.isEmpty()) b else rest + b; val o = java.io.ByteArrayOutputStream(x.size); var i = 0
+        while (i + 960 <= x.size) {
+            var top = 0; var k = i; while (k < i + 960) { val s = (x[k].toInt() and 255) or (x[k + 1].toInt() shl 8); if (s > top) top = s else if (-s > top) top = -s; k += 2 }
+            if (top < 260) still++ else still = 0
+            if (still <= 16) o.write(x, i, 960)
+            i += 960
+        }
+        rest = x.copyOfRange(i, x.size); return o.toByteArray()
+    }
 
     /** Now and then the sound ends in the middle although all the words have come. Then the rest is asked for. */
     private fun complete(): Boolean {
@@ -306,7 +318,7 @@ class Live(private val c: Context, private val player: Player, private val hello
     }
     @Synchronized private fun open() {
         if (segOpen) return
-        segOpen = true; seg = ""; heldText = ""; held.clear()
+        segOpen = true; rest = ByteArray(0); still = 0; seg = ""; heldText = ""; held.clear()
         suspect = !again && before.isNotEmpty() && bare(heardText).length <= 3
     }
     @Synchronized private fun judge() {
