@@ -73,7 +73,7 @@ echo "--- the same answer twice, the wrong language"
 $A --es page home; touch twice; $A --es cmd talk; waitlog "同一個答案又來一次" 30; sleep 3; shot 33-once; rm twice; $A --es cmd stop; sleep 2
 touch spanish; $A --es cmd talk; waitlog "說錯語言了" 30; sleep 3; rm spanish; grep -q "SAY （剛才說錯語言了" shots/mock.txt || { echo "MISSING again"; FAIL=1; }; $A --es cmd stop; sleep 2
 echo "--- a long English answer is spoken to the end; a broken one is completed"
-touch english; $A --es cmd talk; waitlog "說完：6[0-9] 字，聲音 20" 50; rm english; sleep 12; $A --es cmd stop; sleep 2
+touch english; D0=$(adb logcat -d -s xiaobao:I | grep -ac REDRAW); $A --es cmd talk; waitlog "說完：6[0-9] 字，聲音 20" 50; rm english; sleep 3; shot 46-long; sleep 9; D=$(( $(adb logcat -d -s xiaobao:I | grep -ac REDRAW) - D0 )); echo "REDRAWN $D"; [ $D -le 8 ] || { echo "MISSING calm screen"; FAIL=1; }; $A --es cmd stop; sleep 2
 touch screenoff; $A --es cmd talk; waitlog "螢幕關閉" 30; rm screenoff; sleep 18; [ $(adb logcat -d -s xiaobao:I | grep -a "關螢幕不是聊完了" -A40 | grep -acE "聊完了$|回去等名字") = 0 ] || { echo "MISSING stays after screen off"; FAIL=1; }; waitlog "回去等名字" 60; $A --es cmd stop; sleep 1; $A --es tool screen --es args "'{\"state\":\"on\"}'"; sleep 2
 touch half; $A --es cmd talk; waitlog "中間斷了" 30; sleep 3; rm half; grep -a "SAY （你的聲音中途斷了" shots/mock.txt || { echo "MISSING rest"; FAIL=1; }; $A --es cmd stop; sleep 2
 echo "--- a person who talks for 35 seconds is listened to until the end"

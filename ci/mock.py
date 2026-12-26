@@ -36,7 +36,8 @@ async def h(ws):
             if os.path.exists("english"):
                 ans = "The Great Barrier Reef is the largest coral reef system in the world. It stretches for over two thousand kilometers along the coast of Australia, and it is home to thousands of kinds of fish. Many people visit it every year to go diving, but warmer water has been hurting the coral, so scientists are trying different ways to protect it."
                 await ws.send(J({"serverContent": {"inputTranscription": {"text": "Tell me about the reef"}}}))
-                await ws.send(J({"serverContent": {"outputTranscription": {"text": ans}}})); await sound(ws, 48000 * 6)
+                for w in ans.split(" "): await ws.send(J({"serverContent": {"outputTranscription": {"text": w + " "}}})); await asyncio.sleep(.05)
+                await sound(ws, 48000 * 6)
                 await ws.send(J({"serverContent": {"inputTranscription": {"text": " Tell me more about the coral in Australia"}}}))      # late words, while it is speaking
                 await sound(ws, 48000 * 14); await ws.send(J({"serverContent": {"turnComplete": True}})); print("ENGLISH ANSWER", flush=True); continue
             if os.path.exists("screenoff"):

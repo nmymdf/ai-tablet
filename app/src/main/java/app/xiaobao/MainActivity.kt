@@ -189,7 +189,7 @@ class MainActivity : Activity() {
         if (live() && page != "chat") { ret = if (page == "tv" || page == "pad") page else ""; page = "chat" }
         else if (!live() && page == "chat" && ret.isNotEmpty() && Core.note.isBlank()) { page = ret; ret = "" }
         val sig = if (alerting()) "a${Power.alert}${Power.pct}" else when (page) {
-            "chat" -> "c${Core.st}${Core.doing}${Core.note}${Core.msgs.size}${Core.msgs.lastOrNull()?.text}"
+            "chat" -> "c${Core.st}${Core.doing}${Core.note}${Core.msgs.isEmpty()}"
             "set" -> "s"
             "yt" -> "y$digits$tvNote"
             "voice" -> "v$pickEn$voiceNote${prefs.voice}${prefs.voiceEn}"
@@ -197,8 +197,9 @@ class MainActivity : Activity() {
             else -> "$page${Core.st}${Core.note}${Core.kwsReady}"
         }
         if (page == "tv" || page == "pad") tvLine?.let { val t = line(); if (it.text.toString() != t) it.text = t }     // without rebuilding the keys under a finger
-        if (!force && sig == shown) return
-        shown = sig
+        if (!force && sig == shown) { if (page == "chat" && !alerting()) talk(); return }      // new words only: nothing else moves
+        shown = sig; chatBox = null
+        if (BuildConfig.HOOKS && page == "chat") Core.main.post { android.util.Log.i("xiaobao", "REDRAW $sig") }
         if (root.width == 0) return
         root.removeAllViews()
         val v = if (alerting()) battery() else when (page) { "chat" -> if (Core.st == St.LISTEN && Core.msgs.isEmpty()) here() else chat(); "tv" -> if (tv.paired) remote() else if (pairing != null) codePad() else pickTv(); "pad" -> remote(true); "set" -> settings(); "voice" -> voices(); "yt" -> youtubeCode(); else -> home() }
@@ -247,6 +248,28 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
+    private var chatBox: LinearLayout? = null; private var chatScroll: ScrollView? = null
+    private var chatSeen: List<Pair<Msg, TextView>> = emptyList()
+    /** Lets the words grow in their own bubble; the rest of the screen stands still. */
+    private fun talk() {
+        val box = chatBox ?: return; val now = Core.msgs.takeLast(8)
+        while (chatSeen.isNotEmpty() && chatSeen.first().first !== now.firstOrNull()) { box.removeView(chatSeen.first().second); chatSeen = chatSeen.drop(1) }
+        var changed = false
+        now.forEachIndexed { i, m ->
+            val old = chatSeen.getOrNull(i)
+            if (old != null) { if (old.second.text.toString() != m.text) { old.second.text = m.text; changed = true } }
+            else {
+                val v = text(m.text, 40, true).apply {
+                    setPadding(px(36), px(20), px(36), px(20)); maxWidth = px(1000)
+                    background = shape(if (m.mine) blue else panel, 28)
+                }
+                box.addView(v, lp(-2, -2, t = 24).apply { gravity = if (m.mine) Gravity.END else Gravity.START })
+                chatSeen = chatSeen + (m to v); changed = true
+            }
+        }
+        if (changed) chatScroll?.let { s -> s.post { val y = box.height - s.height; if (y > s.scrollY) s.scrollTo(0, y) } }
+    }
+
     private fun chat(): View = frame {
         addView(header("聊天").apply {
             addView(outline("關螢幕", if (Core.st == St.LISTEN) green else navy) { Core.onDark?.invoke(true) }, FrameLayout.LayoutParams(px(200), -1, Gravity.END))
@@ -255,15 +278,10 @@ class MainActivity : Activity() {
         sc.addView(col {
             if (Core.note.isNotBlank()) addView(text(Core.note, 44, true).apply { gravity = Gravity.CENTER; setTextColor(gold) }, lp(-1, -2, t = 40))
             if (Core.msgs.isEmpty() && Core.note.isBlank()) addView(text("想問什麼都可以，中文、英文都行", 40, false).apply { gravity = Gravity.CENTER; setTextColor(soft) }, lp(-1, -2, t = 150))
-            Core.msgs.takeLast(8).forEach { m ->
-                addView(text(m.text, 40, true).apply {
-                    setPadding(px(36), px(20), px(36), px(20)); maxWidth = px(1000)
-                    background = shape(if (m.mine) blue else panel, 28)
-                }, lp(-2, -2, t = 24).apply { gravity = if (m.mine) Gravity.END else Gravity.START })
-            }
+            chatBox = this; chatSeen = emptyList()
         }, FrameLayout.LayoutParams(-1, -2))
         addView(sc, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(16); bottomMargin = px(24) })
-        sc.post { sc.fullScroll(View.FOCUS_DOWN) }
+        chatScroll = sc; talk()
         val t = when (Core.st) { St.LISTEN -> "正在聽（點這裡停止）"; St.SPEAK -> if (Core.doing.isNotBlank()) Core.doing else "小寶在說話（點這裡停止）"; else -> "喊「Hi 小寶」，或點這裡說話" }
         addView(row {
             gravity = Gravity.CENTER
