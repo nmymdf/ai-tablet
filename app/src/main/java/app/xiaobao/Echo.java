@@ -62,6 +62,9 @@ public final class Echo {
     /** The loudspeaker was turned down to this part of its loudness. */
     public void volume(float g) { want = g; }
 
+    /** Nobody is talking with it: only keeps count of the time. */
+    public void skip(int n) { if (!fresh) mics += n; }
+
     private final float[] d = new float[N], x = new float[F], re = new float[F], im = new float[F], y1 = new float[N], y2 = new float[N], e1 = new float[N], e2 = new float[N];
     private double sE, sR, sY; private int sN;
     private final float[] inQ = new float[N * 16], outQ = new float[N * 24]; private int inN = 0, outN = 0;

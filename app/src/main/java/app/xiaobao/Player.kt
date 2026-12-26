@@ -65,7 +65,7 @@ class Player(private val echo: Echo? = null) {
                 if (flush) { flush = false; endAt = 0L; voiceEnd = 0L; carry = null; try { track?.setStereoVolume(0f, 0f); if (track != null) Thread.sleep(25); track?.pause(); track?.flush() } catch (e: Throwable) {}; shut() }
                 if (warm) { warm = false; if (!deaf) open() }
                 val keep = (hold || awake) && !deaf
-                var x = q.poll(if (keep) 40 else 100, TimeUnit.MILLISECONDS)
+                var x = q.poll(if (keep || deaf) 40 else 100, TimeUnit.MILLISECONDS)
                 if (x != null) {                  // was this part taken back?
                     val a = taken; val b = a + x!!.size; taken = b
                     if (b > cutFrom && a < cutTo) {
@@ -76,6 +76,7 @@ class Player(private val echo: Echo? = null) {
                     }
                 }
                 if (x == null) {
+                    if (deaf && hold) { if (endAt - System.currentTimeMillis() < 150) { echo?.played(quiet, 0, quiet.size); more(quiet.size, false) }; continue }
                     if (keep) {                   // never less than a little quiet in the loudspeaker's store
                         val k = open(); if (k == null) { Thread.sleep(300); continue }; rested = true
                         if (k.playbackHeadPosition == 0) {      // it only begins to play once its store is full

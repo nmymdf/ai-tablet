@@ -112,6 +112,7 @@ class EarService : Service() {
         return true
     }
 
+    private var back = -1L                       // test only
     private fun closeMic() {
         try { rec?.stop() } catch (e: Throwable) {}
         try { rec?.release() } catch (e: Throwable) {}
@@ -127,7 +128,7 @@ class EarService : Service() {
             fileNext += 100
             for (i in b.indices) b[i] = file?.getOrNull(filePos++) ?: 0
             // its own voice comes back into the microphone, louder than the person
-            val p = player.pos(); if (p > 0 && live != null) { val a = p - b.size - 2400; for (i in b.indices) b[i] = (b[i] + echo.ago(a + i) * 9000 + echo.ago(a + i - 300) * 3000).toInt().coerceIn(-32768, 32767).toShort() }
+            val p = player.pos(); if (p < 0 || live == null) back = -1 else { back = if (back < 0 || Math.abs(p - back) > 4000) p else back + b.size; val a = back - b.size - 2400; for (i in b.indices) b[i] = (b[i] + echo.ago(a + i) * 9000 + echo.ago(a + i - 300) * 3000).toInt().coerceIn(-32768, 32767).toShort() }
             return true
         }
         var n = 0
@@ -263,6 +264,7 @@ class EarService : Service() {
 
                 val l = live
                 if (l == null) {
+                    echo.skip(frame)
                     if (Core.st != St.IDLE) { Core.st = St.IDLE; Core.changed() }
                     // the room's quiet level: falls fast, rises slowly
                     floor = if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.995 + level * 0.005
