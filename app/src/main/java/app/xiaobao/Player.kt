@@ -38,7 +38,7 @@ class Player {
         try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) } catch (e: Throwable) {}
         while (!closed) {
             try {
-                if (flush) { flush = false; endAt = 0L; carry = null; try { track?.setStereoVolume(0f, 0f); if (track != null) Thread.sleep(25); track?.pause(); track?.flush() } catch (e: Throwable) {}; shut() }
+                if (flush) { flush = false; endAt = 0L; voiceEnd = 0L; carry = null; try { track?.setStereoVolume(0f, 0f); if (track != null) Thread.sleep(25); track?.pause(); track?.flush() } catch (e: Throwable) {}; shut() }
                 if (warm) { warm = false; if (!deaf) open() }
                 var x = q.poll(100, TimeUnit.MILLISECONDS)
                 if (x == null) {
@@ -48,7 +48,7 @@ class Player {
                 if (x!!.size % 2 == 1) { carry = x!!.last(); x = x!!.copyOf(x!!.size - 1) }
                 val b: ByteArray = x!!; rested = false
                 if (deaf) {                       // the emulator's loudspeaker got stuck: only keep the time
-                    endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2)
+                    endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2); if (b !== pad) voiceEnd = endAt
                     while (System.currentTimeMillis() < endAt - 300 && !flush && !closed) Thread.sleep(20)
                     continue
                 }
@@ -57,7 +57,7 @@ class Player {
                 while (k == null && tries++ < (if (BuildConfig.HOOKS) 3 else 20) && !flush && !closed) { Thread.sleep(250); k = open() }
                 if (k == null && BuildConfig.HOOKS) { deaf = true; Core.log("模擬器喇叭卡住"); continue }
                 if (k == null) { if (!flush && !closed) { q.clear(); Core.log("喇叭打不開（$why）") }; continue }     // do not wait again for every piece
-                endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2)
+                endAt = maxOf(endAt, System.currentTimeMillis()) + b.size * 1000L / (rate * 2); if (b !== pad) voiceEnd = endAt
                 var off = 0; var broken = 0
                 while (off < b.size && !flush && !closed) {
                     val n = k!!.write(b, off, minOf(4800, b.size - off))
@@ -73,12 +73,17 @@ class Player {
         shut()
     }.also { it.isDaemon = true; it.start() }
 
-    fun play(b: ByteArray) { if (b.isNotEmpty()) q.offer(b) }
+    fun play(b: ByteArray) { tail = 600; add(b) }
+    private fun add(b: ByteArray) { if (b.isNotEmpty()) q.offer(b) }
     /** Opens the loudspeaker beforehand. */
     fun warmUp() { warm = true }
     /** A short sentence; padded so that it always fills the speaker buffer and starts. */
-    fun clip(b: ByteArray) { play(b); play(ByteArray((size - b.size).coerceAtLeast(0) / 2 * 2)) }
-    val busy: Boolean get() = q.isNotEmpty() || System.currentTimeMillis() < endAt + 600
-    fun stop() { q.clear(); flush = true; endAt = 0L }
+    /** A short sentence of its own. The silence after it only fills the loudspeaker's store: it is not speaking then, and must listen. */
+    fun clip(b: ByteArray) { pad = null; add(b); val s = ByteArray((size - b.size).coerceAtLeast(0) / 2 * 2); pad = s; tail = 300; add(s) }
+    /** Sound of an answer. */
+    @Volatile private var pad: ByteArray? = null
+    @Volatile private var voiceEnd = 0L; @Volatile private var tail = 600
+    val busy: Boolean get() = q.any { it !== pad } || System.currentTimeMillis() < voiceEnd + tail
+    fun stop() { q.clear(); flush = true; endAt = 0L; voiceEnd = 0L }
     fun close() { closed = true }
 }

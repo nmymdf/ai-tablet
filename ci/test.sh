@@ -39,7 +39,9 @@ tool tv_volume '{"action":"set","value":50}' '音量現在是 50'
 tool tv_volume '{"action":"set","value":10}' '音量現在是 10'
 tool tv_power '{"state":"off"}' '電視關了'; tool tv_power '{"state":"on"}' '電視開了'
 tool tv_key '{"key":"right","times":3}' '好了'; tool tv_open_app '{"app":"netflix"}' '已經叫'
-tool tv_play_show '{"title":"魷魚遊戲","app":"any"}' '《魷魚遊戲》'; grep -q "netflix.com/title/81040344" shots/tv.txt || { echo "MISSING netflix title"; FAIL=1; }
+tool tv_open_app '{"app":"disney"}' '已經叫'; sleep 1; grep -q "www.disneyplus.com" shots/tv.txt || { echo "MISSING disney"; FAIL=1; }
+M1=$(grep -c KEYCODE_DPAD_UP shots/tv.txt); $A --es tool tv_key --es args "'{\"key\":\"up\",\"times\":3}'"; $A --es tool tv_key --es args "'{\"times\":3,\"key\":\"up\"}'"; waitlog "tv_key 剛做過，不重複" 15; sleep 2; [ $(( $(grep -c KEYCODE_DPAD_UP shots/tv.txt) - M1 )) = 3 ] || { echo "MISSING once only"; FAIL=1; }
+tool tv_play_show '{"title":"魷魚遊戲","app":"any"}' '《魷魚遊戲》'; grep -q "netflix.com/title/81040344?source=30" shots/tv.txt || { echo "MISSING netflix title"; FAIL=1; }
 tool tv_play_show '{"title":"Severance","app":"appletv"}' 'Apple TV 打開'
 tool tv_status '{}' '音量'; tool tv_timer '{"action":"off","minutes":0.1,"at":""}' '會關電視'; waitlog "電視定時到了：電視關了" 30; tool tv_power '{"state":"on"}' '電視開了'; tool tv_timer '{"action":"off","at":"23:30"}' '23:30 會關電視'
 $A --es page set; sleep 1; adb shell input swipe 640 600 640 400 800; sleep 1; shot 34-timer; tool tv_timer '{"action":"cancel"}' '取消了'

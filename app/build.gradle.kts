@@ -13,8 +13,8 @@ android {
         applicationId = "app.xiaobao"
         minSdk = 21
         targetSdk = 22      // the tablet runs Android 5; permissions are granted at install
-        versionCode = 27
-        versionName = "2.7"
+        versionCode = 28
+        versionName = "2.8"
         buildConfigField("boolean", "HOOKS", "$hooks")
         ndk { abiFilters += listOf("x86", "x86_64") }
     }

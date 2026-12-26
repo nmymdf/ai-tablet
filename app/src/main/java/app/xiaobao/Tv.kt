@@ -74,7 +74,7 @@ class Tv private constructor(private val c: Context) {
         const val HOME = 3; const val BACK = 4; const val UP = 19; const val DOWN = 20; const val LEFT = 21; const val RIGHT = 22; const val OK = 23
         const val LOUD = 24; const val SOFT = 25; const val POWER = 26; const val PAUSE = 85; const val NEXT = 87; const val PREV = 88
         const val REW = 89; const val FWD = 90; const val MUTE = 164; const val WAKE = 224
-        val apps = mapOf("youtube" to "https://www.youtube.com", "netflix" to "netflix://", "appletv" to "https://tv.apple.com")
+        val apps = mapOf("youtube" to "https://www.youtube.com", "netflix" to "netflix://", "appletv" to "https://tv.apple.com", "disney" to "https://www.disneyplus.com")
         const val FEATURES = 1 + 2 + 32 + 64 + 512      // ping, keys, power, volume, open links
     }
 
@@ -383,7 +383,8 @@ class Tv private constructor(private val c: Context) {
         // a TV that has just woken up often misses the first order
         if (cold) Thread { try { Thread.sleep(5000); lastUse = System.currentTimeMillis(); put(Pb().msg(90, Pb().str(1, u))); Core.log("電視剛醒，再送一次") } catch (e: Throwable) {} }.also { it.isDaemon = true }.start()
     }
-    fun open(u: String) = link(u)
+    /** Netflix opens the title itself only when told where the link comes from; otherwise it just shows what was watched last. */
+    fun open(u: String) = link(if (u.contains("netflix.com/title/") && !u.contains("source=")) u.substringBefore("?") + "?source=30" else u)
     /** On the "who is watching" screen: to the first one, then to the wanted one, then OK. */
     fun profile(n: Int) {
         ready()
@@ -395,7 +396,7 @@ class Tv private constructor(private val c: Context) {
     }
     val percent: Int get() = if (max > 0 && level >= 0) level * 100 / max else -1
     fun status(): String { look(); return if (!paired) "電視還沒連接" else if (!linked) "連不到電視，可能關著" else if (!on) "電視關著" else "電視開著" + if (percent >= 0) "，音量 $percent" else "" }
-    fun app(n: String) = link(apps[n] ?: throw IllegalStateException("還不會開這個 App"))
+    fun app(n: String) = link(apps[n.lowercase().filter { it.isLetter() }.let { if (it.startsWith("disney")) "disney" else it }] ?: throw IllegalStateException("還不會開這個 App"))
     fun video(id: String) { if (!Regex("[\\w-]{11}").matches(id)) throw IllegalStateException("影片代號不對"); link("https://www.youtube.com/watch?v=$id") }
     fun youtube(q: String) = link("https://www.youtube.com/results?search_query=" + URLEncoder.encode(q, "UTF-8"))
 }

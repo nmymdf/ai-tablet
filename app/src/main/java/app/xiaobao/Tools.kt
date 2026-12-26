@@ -40,7 +40,7 @@ object Tools {
         .put(f("tv_key", "按電視遙控器的鍵。可以一次連按好幾下，例如往右選第三個就按 right 兩下再按 ok", s("key",
             "up、down、left、right、ok、back 返回上一頁、home 電視主畫面、pause 暫停或繼續播放、next 下一部、previous 上一部、rewind 倒轉、forward 快轉"),
             n("times", "按幾下，沒說就 1；要捲到下一頁可以按 down 三下"), need = 1))
-        .put(f("tv_open_app", "在電視上打開 App", s("app", "netflix、youtube、appletv")))
+        .put(f("tv_open_app", "在電視上打開 App", s("app", "netflix、youtube、appletv、disney")))
         .put(f("tv_find_films", "照條件找電影或影集：誰演的、誰導的、某人最好的片、老片、年代、題材、國家、得獎片、類似某部片的。你先想出最符合的 10 到 14 部，再用這個工具查台灣的 Netflix 和 Apple TV 哪些真的看得到，會回傳有編號的清單。他說換一批，就換另外 10 部再查",
             s("titles", "用分號隔開，每部寫成 台灣片名|英文或原文片名|年份，例如 阿甘正傳|Forrest Gump|1994；羅馬假期|Roman Holiday|1953"), s("app", "netflix、appletv；沒說就 any")))
         .put(f("tv_youtube_search", "在 YouTube 找影片、歌、老電影，拿到有編號的清單，電視也會打開搜尋畫面", s("query", "要找的內容；找老電影時寫中文片名、英文片名和演員，例如 摩登時代 Modern Times 卓別林"),
@@ -65,7 +65,16 @@ object Tools {
 
     fun label(name: String) = if (name.startsWith("tv_")) "正在操作電視…" else "正在查資料…"
 
+    // the same order again within seconds comes from the model, not from him: the TV would jump about or start the film anew
+    private val lately = HashMap<String, Long>()
+    private fun again(name: String, a: JSONObject): Boolean {
+        val span = when (name) { "tv_key" -> 3_000L; "tv_play_number", "tv_play_show", "tv_open_app", "tv_netflix_profile", "tv_youtube_play", "tv_pick_on_screen" -> 8_000L; else -> return false }
+        val k = name + a.keys().asSequence().toList().sorted().joinToString { it + "=" + a.opt(it) }; val now = android.os.SystemClock.elapsedRealtime()
+        synchronized(lately) { val t = lately.put(k, now); return t != null && now - t < span }
+    }
+
     fun run(c: Context, name: String, a: JSONObject): JSONObject {
+        if (again(name, a)) { Core.log("$name 剛做過，不重複"); return JSONObject().put("result", "這個剛剛已經做好了，不要再呼叫，也不用再說") }
         fun done(t: String) = JSONObject().put("result", t)
         val tv = Tv.get(c)
         return try {
