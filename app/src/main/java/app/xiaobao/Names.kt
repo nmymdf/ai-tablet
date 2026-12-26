@@ -48,7 +48,7 @@ object Names {
         if (got.isNotEmpty()) { val d = got.minOf { Name.apart(it, e) }; if (d > 8.2f) { note = "跟剛才不太一樣，再喊一次"; Core.log("教名字：差 $d"); Core.changed(); return false } }
         got.add(e); count = got.size; note = ""; Core.log("教名字 $word：第 $count 次"); Core.changed()
         if (got.size < TIMES) return false
-        save(c, (list + One(word, got.toList())).takeLast(MOST)); word = ""; Core.log("記住了：$word，共 ${list.size} 組"); Core.changed()
+        save(c, (list + One(word, got.toList())).takeLast(MOST)); Core.log("記住了：$word，共 ${list.size} 組"); word = ""; Core.changed()
         return true
     }
 }

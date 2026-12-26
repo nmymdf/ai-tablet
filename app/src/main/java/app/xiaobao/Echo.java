@@ -63,7 +63,7 @@ public final class Echo {
     public void volume(float g) { want = g; }
 
     /** Nobody is talking with it: only keeps count of the time. */
-    public void skip(int n) { if (!fresh) mics += n; }
+    public void skip(int n) { if (!fresh) { mics += n; java.util.Arrays.fill(hist, 0f); } }
 
     private final float[] d = new float[N], x = new float[F], re = new float[F], im = new float[F], y1 = new float[N], y2 = new float[N], e1 = new float[N], e2 = new float[N];
     private double sE, sR, sY; private int sN;
@@ -75,7 +75,7 @@ public final class Echo {
      */
     public void clean(short[] mic, short[] out, long pos) {
         int n = mic.length; mics += n;
-        if (fresh) { fresh = false; anchor = Long.MIN_VALUE; off = 0; sureNow = false; votes = 0; since = 0; }
+        if (fresh) { fresh = false; java.util.Arrays.fill(hist, 0f); inN = 0; anchor = Long.MIN_VALUE; off = 0; sureNow = false; votes = 0; since = 0; }
         if (pos >= 0) {
             long a = pos - mics;
             if (anchor == Long.MIN_VALUE) anchor = a;
@@ -210,10 +210,15 @@ public final class Echo {
         // ref[j + lag] matches mic[j]; lag = BACK - delay
         int at = -1; double top = 0, sum = 0;
         for (int l = 0; l <= BACK + 1600 && l < S; l++) { double v = Math.abs(br[l]); sum += v; if (v > top) { top = v; at = l; } }
-        double q = top / (sum / (BACK + 1600)); int found = BACK - at;
+        double mean = sum / (BACK + 1600), q = top / mean; int found = BACK - at; boolean near = false;
+        if (locked) {                                                        // most likely about where it was before
+            double best = 0; int w = at;
+            for (int l = Math.max(0, BACK - delay - 1500); l <= Math.min(BACK + 1600, BACK - delay + 1500); l++) { double v = Math.abs(br[l]); if (v > best) { best = v; w = l; } }
+            if (best / mean >= 9) { near = true; q = best / mean; found = BACK - w; }
+        }
         if (q < 9) return;
         if (Math.abs(found - cand) < 48) votes++; else { cand = found; votes = 1; }
-        if (q > 25 || votes >= 2) { if (!sureNow || (votes >= 2 && Math.abs(found - delay) > 60)) delay = found; locked = true; sureNow = true; }
+        if (locked && !near ? votes >= 4 : q > 25 || votes >= 2) { if (!sureNow || (votes >= 2 && Math.abs(found - delay) > 60)) delay = found; if (!sureNow) { learned = 0; java.util.Arrays.fill(leak, 0.3f); } locked = true; sureNow = true; }
     }
 
     // ---- plain radix-2 Fourier transform
