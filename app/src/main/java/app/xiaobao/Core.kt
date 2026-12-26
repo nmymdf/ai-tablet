@@ -8,6 +8,7 @@ import okhttp3.OkHttpClient
 import okhttp3.tls.HandshakeCertificates
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -36,8 +37,14 @@ object Core {
 
     fun changed() = main.post { onChange?.invoke() }
 
+    /** The same lines in a file on the tablet, because the system soon washes its own log away. Only the installer copies it. */
+    @Volatile var book: File? = null
+    private val pen = java.util.concurrent.Executors.newSingleThreadExecutor()
     fun log(s: String) {
         Log.i("xiaobao", s)
+        book?.let { f -> pen.execute { try {
+            if (f.length() > 300_000) { val old = File(f.path + ".old"); old.delete(); f.renameTo(old) }
+            f.appendText(SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(Date()) + "  " + s + "\n") } catch (e: Throwable) {} } }
         synchronized(logs) {
             logs.addLast(SimpleDateFormat("HH:mm:ss", Locale.US).format(Date()) + "  " + s)
             while (logs.size > 200) logs.removeFirst()

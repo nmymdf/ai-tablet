@@ -89,7 +89,7 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); if (Core.dark) { Core.dark = false; Core.log("螢幕打開") }; Core.onChange = { draw(false) }; hideBars(); openTv(); draw(true) }
     override fun onPause() { super.onPause(); tv.stopFind() }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) hideBars() }
-    override fun onBackPressed() { if (page == "voice" || page == "yt" || page == "teach") go("set") else if (page != "home" || live()) go("home") }
+    override fun onBackPressed() { if (page == "voice" || page == "yt") go("set") else if (page != "home" || live()) go("home") }
 
     @Suppress("DEPRECATION")
     private fun hideBars() {
@@ -149,7 +149,7 @@ class MainActivity : Activity() {
     }
 
     private fun live() = Core.st == St.LISTEN || Core.st == St.SPEAK
-    private fun go(p: String) { if (live() && p != "chat") EarService.send(this, EarService.STOP); if (Names.word.isNotEmpty()) Names.stop(); page = p; ret = ""; Core.note = ""; tvNote = ""; if (p != "tv" && p != "pad") leaveTv() else openTv(); draw(true) }
+    private fun go(p: String) { if (live() && p != "chat") EarService.send(this, EarService.STOP); page = p; ret = ""; Core.note = ""; tvNote = ""; if (p != "tv" && p != "pad") leaveTv() else openTv(); draw(true) }
     private fun leaveTv() { tv.stopFind(); if (pairing != null) { pairing = null; code = ""; work.execute { tv.pairStop() } } }
 
     // ---------------------------------------------------------------- pages
@@ -191,7 +191,6 @@ class MainActivity : Activity() {
         val sig = if (alerting()) "a${Power.alert}${Power.pct}" else when (page) {
             "chat" -> "c${Core.st}${Core.doing}${Core.note}${Core.msgs.isEmpty()}"
             "set" -> "s"
-            "teach" -> "t${Names.word}${Names.count}${Names.note}${Names.list.size}"
             "yt" -> "y$digits$tvNote"
             "voice" -> "v$pickEn$voiceNote${prefs.voice}${prefs.voiceEn}"
             "tv", "pad" -> "$page${tv.paired}${tv.linked}${tv.on}$tvNote${found.values.joinToString { it.name }}${pairing?.ip}$code"
@@ -203,7 +202,7 @@ class MainActivity : Activity() {
         if (BuildConfig.HOOKS && page == "chat") Core.main.post { android.util.Log.i("xiaobao", "REDRAW $sig") }
         if (root.width == 0) return
         root.removeAllViews()
-        val v = if (alerting()) battery() else when (page) { "chat" -> if (Core.st == St.LISTEN && Core.msgs.isEmpty()) here() else chat(); "tv" -> if (tv.paired) remote() else if (pairing != null) codePad() else pickTv(); "pad" -> remote(true); "set" -> settings(); "voice" -> voices(); "teach" -> teach(); "yt" -> youtubeCode(); else -> home() }
+        val v = if (alerting()) battery() else when (page) { "chat" -> if (Core.st == St.LISTEN && Core.msgs.isEmpty()) here() else chat(); "tv" -> if (tv.paired) remote() else if (pairing != null) codePad() else pickTv(); "pad" -> remote(true); "set" -> settings(); "voice" -> voices(); "yt" -> youtubeCode(); else -> home() }
         root.setBackgroundColor(if (alerting()) (if (Power.alert == "low") rust else green) else if (Core.st == St.LISTEN) green else navy)
         root.addView(v, FrameLayout.LayoutParams((1280 * u).toInt(), (800 * u).toInt(), Gravity.CENTER))
     }
@@ -358,38 +357,6 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(28); bottomMargin = px(28) })
     }
 
-    /** He says the name five times, so that it is recognised the way he says it. */
-    private fun teach(): View = frame {
-        addView(header("教小寶認你的聲音", "回設定") { go("set") }, lp(-1, 72))
-        val w = Names.word
-        addView(col {
-            gravity = Gravity.CENTER
-            if (w.isEmpty()) {
-                addView(text(if (Names.list.isEmpty()) "選一個你平常喊的，喊五次就好" else "記住 ${Names.list.size} 組了，其他家人也可以教", 48, true).apply { gravity = Gravity.CENTER }, lp(-1, -2))
-                addView(row {
-                    gravity = Gravity.CENTER
-                    listOf("小寶小寶", "Hi 小寶", "Hi BoBo").forEachIndexed { i, n -> addView(text(n, 56, true).apply { gravity = Gravity.CENTER; background = press(blue, 28); isClickable = true
-                        setOnClickListener { prefs.mic = true; Names.begin(if (n.endsWith("BoBo")) "BoBo" else n.replace("Hi ", "")) ; shownWord = n; draw(true) } }, lp(370, 180, l = if (i > 0) 32 else 0)) }
-                }, lp(-1, 180, t = 48))
-                addView(text("請站在平常會喊它的位置，用平常的聲音", 38, false).apply { gravity = Gravity.CENTER; setTextColor(soft) }, lp(-1, -2, t = 40))
-                addView(outline("全部忘掉", navy, line, 36, 48) {
-                    AlertDialog.Builder(this@MainActivity).setTitle("要全部忘掉嗎？").setMessage("教過的 ${Names.list.size} 組聲音會刪除，可以再重新教。")
-                        .setPositiveButton("全部忘掉") { _, _ -> Names.forget(this@MainActivity); EarService.send(this@MainActivity, EarService.TEACH); draw(true) }.setNegativeButton("取消", null).show().also { d ->
-                            listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE).forEach { b -> d.getButton(b).textSize = 24f } }
-                }.apply { visibility = if (Names.list.isEmpty()) View.INVISIBLE else View.VISIBLE }, lp(-2, 84, t = 40))
-            } else {
-                addView(text("請喊「$shownWord」", 100, true).apply { gravity = Gravity.CENTER }, lp(-1, -2))
-                addView(row {
-                    gravity = Gravity.CENTER
-                    for (i in 1..Names.TIMES) addView(text("$i", 56, true).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1f); background = shape(if (i <= Names.count) green else panel, 60, if (i == Names.count + 1) gold else 0) }, lp(120, 120, l = if (i > 1) 28 else 0))
-                }, lp(-1, 120, t = 56))
-                addView(text(Names.note.ifBlank { if (Names.count == 0) "喊完停一下，亮綠燈再喊下一次" else "很好，再喊一次" }, 44, true).apply { gravity = Gravity.CENTER; setTextColor(if (Names.note.isBlank()) Color.WHITE else gold) }, lp(-1, -2, t = 48))
-                addView(outline("取消", navy, line, 36, 56) { Names.stop(); draw(true) }, lp(-2, 84, t = 40))
-            }
-        }, LinearLayout.LayoutParams(-1, 0, 1f))
-    }
-    private var shownWord = ""
-
     private var digits = ""
     private fun youtubeCode(): View = frame {
         addView(header("連接 YouTube", "回設定") { go("set") }, lp(-1, 72))
@@ -501,10 +468,6 @@ class MainActivity : Activity() {
                 addView(outline("取消定時") { TvTimer.set(this@MainActivity, "cancel", 0.0, ""); draw(true) }, lp(-2, 72))
             }
             item("關電視的方式") { choice(listOf("第一種" to "power", "第二種" to "sleep", "第三種" to "tv"), prefs.tvOff) { prefs.tvOff = it } }
-            item("認你的聲音") {
-                addView(text(if (Names.list.isEmpty()) "還沒教，教過比較好叫" else "已經記住 ${Names.list.size} 組", 36, false).apply { setTextColor(if (Names.list.isEmpty()) gold else soft) }, LinearLayout.LayoutParams(0, -2, 1f))
-                addView(outline("教它認") { go("teach") }, lp(-2, 72))
-            }
             item("聽名字靈敏度") { choice(listOf("低" to "low", "中" to "mid", "高" to "high"), prefs.sens) { prefs.sens = it; EarService.send(this@MainActivity, EarService.RELOAD) } }
             item("住的地方") {
                 addView(text(prefs.place, 36, false).apply { setTextColor(soft) }, LinearLayout.LayoutParams(0, -2, 1f))

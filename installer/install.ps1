@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$ver = 'v2.5'
+$ver = 'v2.6'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $work = Join-Path $env:LOCALAPPDATA 'xiaobao'
 New-Item -ItemType Directory -Force $work | Out-Null
@@ -72,6 +72,7 @@ function SaveLog($s) {
     try {
         $o = @("小寶安裝程式 $ver  $(Get-Date -Format 'yyyy-MM-dd HH:mm')")
         foreach ($c in 'getprop ro.product.model', 'getprop ro.board.platform', 'getprop ro.build.version.release', 'cat /proc/cpuinfo', 'cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq', 'dumpsys package app.xiaobao | grep versionName', 'dumpsys cpuinfo', 'dumpsys meminfo app.xiaobao', 'dumpsys battery', 'cat /system/etc/audio_effects.conf', 'cat /system/vendor/etc/audio_effects.conf', 'dumpsys media.audio_flinger', 'dumpsys wifi | grep -i rssi') { $o += "`r`n===== $c"; $o += (Adb "-s $s shell $c" 20) }
+        foreach ($n in 'log.txt.old', 'log.txt') { $o += "`r`n===== $n"; $o += (Adb "-s $s shell cat /sdcard/Android/data/app.xiaobao/files/$n" 40) }
         $o += "`r`n===== log"; $o += (Adb "-s $s logcat -d -v time xiaobao:I AndroidRuntime:E AudioRecord:W AudioTrack:W AudioFlinger:W art:W *:S" 40)
         $t = ($o -join "`r`n") -replace 'AIza[0-9A-Za-z_\-]+', '(金鑰)' -replace 'key=[^\s&"]+', 'key=(金鑰)'
         [IO.File]::WriteAllText((Join-Path ([Environment]::GetFolderPath('Desktop')) '小寶紀錄.txt'), $t, (New-Object Text.UTF8Encoding $true)); $true

@@ -76,10 +76,6 @@ echo "--- a long English answer is spoken to the end; a broken one is completed"
 touch english; D0=$(adb logcat -d -s xiaobao:I | grep -ac REDRAW); $A --es cmd talk; waitlog "說完：6[0-9] 字，聲音 20" 50; rm english; sleep 3; shot 46-long; sleep 9; D=$(( $(adb logcat -d -s xiaobao:I | grep -ac REDRAW) - D0 )); echo "REDRAWN $D"; [ $D -le 8 ] || { echo "MISSING calm screen"; FAIL=1; }; $A --es cmd stop; sleep 2
 touch screenoff; $A --es cmd talk; waitlog "螢幕關閉" 30; rm screenoff; sleep 18; [ $(adb logcat -d -s xiaobao:I | grep -a "關螢幕不是聊完了" -A40 | grep -acE "聊完了$|回去等名字") = 0 ] || { echo "MISSING stays after screen off"; FAIL=1; }; waitlog "回去等名字" 60; $A --es cmd stop; sleep 1; $A --es tool screen --es args "'{\"state\":\"on\"}'"; sleep 2
 touch half; $A --es cmd talk; waitlog "中間斷了" 30; sleep 3; rm half; grep -a "SAY （你的聲音中途斷了" shots/mock.txt || { echo "MISSING rest"; FAIL=1; }; $A --es cmd stop; sleep 2
-echo "--- the name is taught, and then known by the voice alone"
-adb push ci/teach.wav /data/local/tmp/teach.wav; adb shell chmod 644 /data/local/tmp/teach.wav
-$A --es page set; sleep 1; shot 38-set; $A --es page teach; sleep 1; shot 39-teach; adb shell input tap 240 440; sleep 1; $A --es wav /data/local/tmp/teach.wav; sleep 8; shot 40-teaching; waitlog "記住了：小寶小寶" 25; sleep 3; shot 41-taught
-$A --es page home; sleep 1; touch hold; N=$(adb logcat -d -s xiaobao:I | grep -ac "認字認出來的\|認出你的聲音"); $A --es wav /data/local/tmp/teach.wav; sleep 6; [ $(adb logcat -d -s xiaobao:I | grep -ac "認字認出來的\|認出你的聲音") -gt $N ] || { echo "MISSING taught wake"; FAIL=1; }; $A --es cmd stop; rm hold; sleep 2
 echo "--- a person who talks for 35 seconds is listened to until the end"
 python3 -c "
 import wave;w=wave.open('ci/talk1.wav');P=w.getparams();d=w.readframes(w.getnframes());o=wave.open('talk.wav','wb');o.setparams(P);o.writeframes(bytes(96000)+(d+bytes(16000))*8);o.close()"

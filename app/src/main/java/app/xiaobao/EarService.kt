@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 /** Keeps running with the screen off, waits for the name, then carries the conversation. */
 class EarService : Service() {
     companion object {
-        const val TALK = "talk"; const val STOP = "stop"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"; const val TEACH = "teach"
+        const val TALK = "talk"; const val STOP = "stop"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"
         fun send(c: Context, cmd: String) { c.startService(Intent(c, EarService::class.java).setAction(cmd)) }
         const val QUIET_END = 20_000L
         const val QUIET_DARK = 30_000L     // with the screen off nobody sees that it is about to leave       // nobody speaks for this long: the conversation ends
@@ -48,7 +48,9 @@ class EarService : Service() {
     override fun onCreate() {
         super.onCreate()
         prefs = Prefs(this)
-        player = Player(); Names.load(this)
+        Core.book = getExternalFilesDir(null)?.let { File(it, "log.txt") }
+        Core.log("小寶 ${BuildConfig.VERSION_NAME} 開始")
+        player = Player()
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         cpu = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "xiaobao:ear").also { it.acquire() }
         bright = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or
@@ -77,7 +79,7 @@ class EarService : Service() {
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
         if (prefs.quit) { stopSelf(); return START_NOT_STICKY }
         when (i?.action) {
-            TALK, STOP, RELOAD, TEST, TEACH -> want = i.action
+            TALK, STOP, RELOAD, TEST -> want = i.action
             MIC -> { prefs.mic = !prefs.mic; want = MIC }
         }
         return START_STICKY
@@ -203,10 +205,8 @@ class EarService : Service() {
             Core.changed()
         }
 
-        var ear = Names.ear(); var earMs = 0L; var earN = 0; var wordMs = 0L
-
-        fun wake(touch: Boolean, heard: String = "") {
-            Core.en = !touch && heard == "BoBo"
+        fun wake(touch: Boolean) {
+            Core.en = !touch && ww?.word == "BoBo"
             fromTouch = touch; woke = System.currentTimeMillis(); heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
             turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
             Thread { tv.look() }.also { it.isDaemon = true }.start()      // ready before the command comes
@@ -231,12 +231,11 @@ class EarService : Service() {
                         TEST -> { ww?.let { selfTest(it) }; closeMic() }
                         MIC -> { if (live != null) finish("結束對話"); Core.st = if (prefs.mic) St.IDLE else St.OFF
                                  Core.log(if (prefs.mic) "麥克風打開" else "麥克風關閉"); Core.changed() }
-                        TEACH -> ear = Names.ear()
                         STOP -> if (live != null) finish("按了停止")
                         TALK -> if (live == null) { if (!prefs.mic) { prefs.mic = true }; wake(true) }
                     }
                 }
-                if (live == null && Names.word.isEmpty()) power?.check()
+                if (live == null) power?.check()
                 if (now0() - timerAt > 2000) { timerAt = now0(); TvTimer.check(this) }
                 if (!prefs.mic) { closeMic(); Core.st = St.OFF; Thread.sleep(150); continue }
                 if (!openMic()) { Core.note = "麥克風打不開"; Core.log("麥克風打不開，3 秒後再試"); closeMic(); Thread.sleep(3000); continue }
@@ -249,10 +248,6 @@ class EarService : Service() {
                     // the room's quiet level: falls fast, rises slowly
                     floor = if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.995 + level * 0.005
                     floor = floor.coerceIn(5.0, 1500.0)
-                    if (Names.word.isNotEmpty()) {    // being taught how he says the name
-                        if (Names.hear(this, buf, level > floor * 2 + 40)) { ear = Names.ear(); Voice.play(this, player, "ack", false) }
-                        continue
-                    }
                     val was = open
                     if (level > floor * 1.6 + 15) open = 15 else if (open > 0) open--
                     val d = ww
@@ -262,14 +257,11 @@ class EarService : Service() {
                         if (was == 0) { while (pre.isNotEmpty()) hit = d.feed(floats(pre.removeFirst())) || hit }
                         hit = d.feed(floats(buf)) || hit
                     } else { pre.addLast(buf.copyOf()); while (pre.size > 10) pre.removeFirst() }
-                    val t2 = SystemClock.elapsedRealtime()
-                    val own = if (!hit && !player.busy && ear.feed(buf)) ear.word else ""      // the way this family says it
-                    if (open > 0) { earMs += SystemClock.elapsedRealtime() - t2; if (++earN == 100) { Core.log("聽名字：認字 ${wordMs / 100}%，認聲音 ${earMs / 100}%"); earN = 0; earMs = 0; wordMs = 0 } else wordMs += t2 - t }
                     val now = SystemClock.elapsedRealtime()
                     busyMs += now - t
                     if (now - span > 10_000) { Core.load = (busyMs * 100 / (now - span)).toInt(); busyMs = 0; span = now; Core.changed() }
                     if (hit && ww?.word == "ok") { if (Power.alert.isNotEmpty() && System.currentTimeMillis() - Power.spokeAt < 60_000) Power.snooze() }
-                    else if (hit || own.isNotEmpty()) { Core.log(if (hit) "認字認出來的" else "認出你的聲音（${(ear.score * 100).toInt()}）"); wake(false, if (hit) ww!!.word else own) }
+                    else if (hit) wake(false)
                     continue
                 }
 
