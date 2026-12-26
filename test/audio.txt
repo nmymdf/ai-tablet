@@ -1,0 +1,22 @@
+12-26 11:50:08.487 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:50:08.583 W/AudioTrack( 3784): releaseBuffer() track 0xa3d18080 disabled due to previous underrun, restarting
+12-26 11:50:12.259 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:50:40.080 W/AudioTrack( 2913): AUDIO_OUTPUT_FLAG_FAST denied by client
+12-26 11:50:42.524 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4096) from active list on thread 0xb61b7000
+12-26 11:51:07.195 W/AudioTrack( 2913): AUDIO_OUTPUT_FLAG_FAST denied by client
+12-26 11:51:07.478 W/AudioTrack( 2913): AUDIO_OUTPUT_FLAG_FAST denied by client
+12-26 11:51:10.559 W/AudioTrack( 2913): AUDIO_OUTPUT_FLAG_FAST denied by client
+12-26 11:51:11.864 W/AudioTrack( 2913): AUDIO_OUTPUT_FLAG_FAST denied by client
+12-26 11:51:13.126 W/AudioTrack( 2913): AUDIO_OUTPUT_FLAG_FAST denied by client
+12-26 11:53:40.198 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:54:07.544 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:54:18.027 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4099) from active list on thread 0xb61b7000
+12-26 11:54:23.508 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:54:26.361 W/AudioTrack( 3784): releaseBuffer() track 0xa3d18080 disabled due to previous underrun, restarting
+12-26 11:54:46.332 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:55:15.006 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:55:50.260 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:56:00.359 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:56:10.371 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:56:20.450 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000
+12-26 11:56:50.249 I/AudioFlinger( 1180): BUFFER TIMEOUT: remove(4097) from active list on thread 0xb61b7000

@@ -1,0 +1,64 @@
+PAIR ['111111111111']
+PAIR ['123456789012']
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+COMMAND ['getNowPlaying'] ofs ['2'] {} RID ['3'] SID ['sid1'] ['gs1']
+COMMAND ['seekTo'] ofs ['3'] {'req0_newTime': ['125']} RID ['4'] SID ['sid1'] ['gs1']
+COMMAND ['getNowPlaying'] ofs ['4'] {} RID ['5'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']
+TOKEN {'screen_ids': ['scr']}
+CONNECT ['小寶'] ['REMOTE_CONTROL'] ['tok']
+LISTEN /bc/bind?name=%E5%B0%8F%E5%AF%B6&loungeIdToken=tok&SID=sid1&
+SKIPPABLE NOW
+COMMAND ['skipAd'] ofs ['1'] {} RID ['2'] SID ['sid1'] ['gs1']

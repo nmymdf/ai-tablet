@@ -1,0 +1,96 @@
+ SETUP models/test-live {'voiceName': 'Achernar'} [] None
+SAY 我在！
+SAY 我在呢！
+SAY 嗯，好了。
+SAY 完成。
+SAY 收到。
+SAY 連不上網路了，看一下螢幕。
+SAY 我快沒電了，幫我插個電吧。
+SAY 電只剩一點點了，快幫我插電。
+SAY 電充得差不多了，可以拔線囉。
+CLOSED
+ SETUP models/test-live {'voiceName': 'Aoede'} [] None
+SAY I'm here!
+SAY I'm listening!
+SAY Done.
+SAY Got it.
+SAY All set.
+SAY I can't reach the internet right now.
+CLOSED
+ SETUP models/test-live {'voiceName': 'Achernar'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+REPLY frames 20 loud 0
+TOOLRESP a1 get_weather {"地點": "台北", "時間": "2026-12-26T19:45", "現在": {"天氣": "陰", "溫度": 10.2, "體感": 8.1, "濕度": 66}, "未來幾天": [{"日期": "2026-12-26", "天氣": "毛毛雨", "最高": 12.8, "最低": 9.8, "降雨
+TOOLRESP a2 get_news {"新聞": [{"標題": "Kyiv hit by missiles after Christmas ceasefire, one person killed - Reuters", "時間": "Sat, 26 Dec 2026 08:43:39 GMT", "來源": "Reuters"}, {"標題": "S
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} [] None
+SAY 我在！
+SAY 我在呢！
+SAY 嗯，好了。
+SAY 完成。
+SAY 收到。
+SAY 連不上網路了，看一下螢幕。
+SAY 我快沒電了，幫我插個電吧。
+SAY 電只剩一點點了，快幫我插電。
+SAY 電充得差不多了，可以拔線囉。
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+REPLY frames 87 loud 10
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+SAID TWICE
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+SPANISH
+SAY （剛才說錯語言了。請只用中文重新回答一次。）
+SAY （你的聲音中途斷了。請只把後面這段唸完，不要加別的：）（剛才說錯語言了。請只用中文重新回答一次。）
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+ENGLISH ANSWER
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+SCREEN OFF
+TOOLRESP s1 screen {"result": "螢幕關了"}
+TOOLRESP s2 end_conversation {"result": "使用者還要繼續聊，不要道別"}
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+HALF
+SAY （你的聲音中途斷了。請只把後面這段唸完，不要加別的：）河裡住著一隻老烏龜，牠最喜歡在下午曬太陽，聽孩子們唱歌。後來下了一場大雨，河水漲得很高，老烏龜就背著孩子們過河，大家都平安回家。
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+CLOSED
+ENGLISH SETUP models/test-live {'voiceName': 'Aoede'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+REPLY frames 20 loud 0
+TOOLRESP a1 get_weather {"地點": "台北", "時間": "2026-12-26T19:45", "現在": {"天氣": "陰", "溫度": 10.2, "體感": 8.1, "濕度": 66}, "未來幾天": [{"日期": "2026-12-26", "天氣": "毛毛雨", "最高": 12.8, "最低": 9.8, "降雨
+TOOLRESP a2 get_news {"新聞": [{"標題": "Kyiv hit by missiles after Christmas ceasefire, one person killed - Reuters", "時間": "Sat, 26 Dec 2026 08:43:39 GMT", "來源": "Reuters"}, {"標題": "S
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+LONG answer
+CLOSED
+ SETUP models/test-live {'voiceName': 'Sulafat'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+ASK new voice
+ SETUP models/test-live {'voiceName': 'Aoede'} [] None
+SAY 我在！
+SAY 我在呢！
+SAY 嗯，好了。
+SAY 完成。
+SAY 收到。
+SAY 連不上網路了，看一下螢幕。
+SAY 我快沒電了，幫我插個電吧。
+SAY 電只剩一點點了，快幫我插電。
+SAY 電充得差不多了，可以拔線囉。
+CLOSED
+CLOSED
+ SETUP models/test-live {'voiceName': 'Aoede'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+SAY （你剛換成「清亮」的聲音。用一句很短的話說換好了，問他喜不喜歡。）
+SAY （你的聲音中途斷了。請只把後面這段唸完，不要加別的：）（你剛換成「清亮」的聲音。用一句很短的話說換好了，問他喜不喜歡。）
+REPLY frames 20 loud 0
+TOOLRESP a1 get_weather {"地點": "台北", "時間": "2026-12-26T19:45", "現在": {"天氣": "陰", "溫度": 10.2, "體感": 8.1, "濕度": 66}, "未來幾天": [{"日期": "2026-12-26", "天氣": "毛毛雨", "最高": 12.8, "最低": 9.8, "降雨
+TOOLRESP a2 get_news {"新聞": [{"標題": "Kyiv hit by missiles after Christmas ceasefire, one person killed - Reuters", "時間": "Sat, 26 Dec 2026 08:43:39 GMT", "來源": "Reuters"}, {"標題": "S
+CLOSED
+ SETUP models/test-live {'voiceName': 'Aoede'} ['get_weather', 'get_news', 'search_web', 'read_page', 'get_price', 'tv_power', 'tv_volume', 'tv_key', 'tv_open_app', 'tv_find_films', 'tv_youtube_search', 'tv_play_number', 'tv_pick_on_screen', 'tv_columns', 'tv_youtube_play', 'tv_netflix_profile', 'remember_profiles', 'remember_taste', 'tv_play_show', 'tv_skip_ad', 'tv_seek', 'tv_status', 'tv_timer', 'change_voice', 'get_battery', 'battery_reminder_ok', 'screen', 'end_conversation'] {'activityHandling': 'NO_INTERRUPTION', 'automaticActivityDetection': {'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW', 'silenceDurationMs': 1100}}
+REPLY frames 20 loud 0
+TOOLRESP a1 get_weather {"地點": "台北", "時間": "2026-12-26T19:45", "現在": {"天氣": "陰", "溫度": 10.2, "體感": 8.1, "濕度": 66}, "未來幾天": [{"日期": "2026-12-26", "天氣": "毛毛雨", "最高": 12.8, "最低": 9.8, "降雨
+TOOLRESP a2 get_news {"新聞": [{"標題": "Kyiv hit by missiles after Christmas ceasefire, one person killed - Reuters", "時間": "Sat, 26 Dec 2026 08:43:39 GMT", "來源": "Reuters"}, {"標題": "S
+CLOSED
