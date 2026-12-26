@@ -201,7 +201,17 @@ class EarService : Service() {
             ww?.release(); ww = null; Core.kwsReady = false; Core.changed()
             try {
                 val t = SystemClock.elapsedRealtime()
-                ww = WakeWord(this, prefs.sens); Core.kwsReady = true
+                // the more it weighs, the better it hears - but only on a tablet that can keep up
+                for (n in listOf(10, 6, 4, 2)) {
+                    if (n > prefs.paths) continue
+                    val w = WakeWord(this, prefs.sens, n); val x = resources.openRawResource(R.raw.selftest).use { wav(it.readBytes()) }
+                    val s = SystemClock.elapsedRealtime(); var i = 0; while (i + frame <= x.size) { w.feed(floats(x.copyOfRange(i, i + frame))); i += frame }
+                    val pct = (SystemClock.elapsedRealtime() - s) * 100 / (x.size / 16); w.restart()
+                    Core.log("認名字：$n 條路線，用 $pct% 的力氣")
+                    if (pct <= 45 || n == 2) { ww = w; prefs.paths = n; break }
+                    w.release()
+                }
+                Core.kwsReady = ww != null
                 Core.log("認名字的程式準備好了（${SystemClock.elapsedRealtime() - t} 毫秒）")
             } catch (e: Throwable) { Core.log("認名字的程式無法啟動：$e") }
         }

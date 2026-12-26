@@ -120,6 +120,8 @@ class Prefs(c: Context) {
     /** One speaks after the other, for a tablet that hears itself; otherwise he may talk in between, as on the telephone. */
     var half: Boolean get() = p.getBoolean("half", false); set(v) { p.edit().putBoolean("half", v).apply() }
     var selfHeard: Int get() = p.getInt("selfHeard", 0); set(v) { p.edit().putInt("selfHeard", v).apply() }
+    /** How many possibilities the name detector weighs at once, found out on this tablet. */
+    var paths: Int get() = p.getInt("paths", 10); set(v) { p.edit().putInt("paths", v).apply() }
     /** A bell instead of "I am here". */
     var bell: Boolean get() = p.getBoolean("bell", false); set(v) { p.edit().putBoolean("bell", v).apply() }
     /** The TV is silent while somebody talks with the tablet. */
