@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$ver = 'v2.2'
+$ver = 'v2.3'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $work = Join-Path $env:LOCALAPPDATA 'xiaobao'
 New-Item -ItemType Directory -Force $work | Out-Null
@@ -34,7 +34,7 @@ function Adb([string]$a, [int]$sec = 30) {
     $null = $p.Handle; $end = (Get-Date).AddSeconds($sec)
     while (-not $p.HasExited -and (Get-Date) -lt $end) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 60 }
     if (-not $p.HasExited) { try { $p.Kill() } catch {}; return 'TIMEOUT' }
-    ((Get-Content $o -Raw -ErrorAction SilentlyContinue) + "`n" + (Get-Content $x -Raw -ErrorAction SilentlyContinue)).Trim()
+    ((Get-Content $o -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) + "`n" + (Get-Content $x -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)).Trim()
 }
 function GetAdb {
     if (Test-Path $adb) { return $true }
@@ -67,6 +67,16 @@ function FindTablet {
     }
     $null
 }
+# what the old version wrote down, for finding out what went wrong; never the key
+function SaveLog($s) {
+    try {
+        $o = @("小寶安裝程式 $ver  $(Get-Date -Format 'yyyy-MM-dd HH:mm')")
+        foreach ($c in 'getprop ro.product.model', 'getprop ro.board.platform', 'getprop ro.build.version.release', 'cat /proc/cpuinfo', 'cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq', 'dumpsys package app.xiaobao | grep versionName', 'dumpsys cpuinfo', 'dumpsys meminfo app.xiaobao', 'dumpsys battery', 'cat /system/etc/audio_effects.conf', 'cat /system/vendor/etc/audio_effects.conf', 'dumpsys media.audio_flinger', 'dumpsys wifi | grep -i rssi') { $o += "`r`n===== $c"; $o += (Adb "-s $s shell $c" 20) }
+        $o += "`r`n===== log"; $o += (Adb "-s $s logcat -d -v time xiaobao:I AndroidRuntime:E AudioRecord:W AudioTrack:W AudioFlinger:W art:W *:S" 40)
+        $t = ($o -join "`r`n") -replace 'AIza[0-9A-Za-z_\-]+', '(金鑰)' -replace 'key=[^\s&"]+', 'key=(金鑰)'
+        [IO.File]::WriteAllText((Join-Path ([Environment]::GetFolderPath('Desktop')) '小寶紀錄.txt'), $t, (New-Object Text.UTF8Encoding $true)); $true
+    } catch { $false }
+}
 function Done($t, $ok) { Say $t; $go.Enabled = $true; $go.Text = $(if ($ok) { '關閉' } else { '再試一次' }); $go.Tag = $ok }
 
 $go.Add_Click({
@@ -84,6 +94,8 @@ $go.Add_Click({
     }
     $apk = Get-ChildItem $here -Filter '*.apk' | Select-Object -First 1
     if (-not $apk) { Done "找不到安裝檔。`n請先把 zip 解壓縮，再執行。" $false; return }
+    Say "找到平板了，先存下舊版的紀錄…"
+    $saved = SaveLog $s
     Say "找到平板了，正在安裝小寶…`n大約一兩分鐘，不要拔線。"
     $tmp = Join-Path $work 'xiaobao.apk'; Copy-Item $apk.FullName $tmp -Force
     $r = Adb "-s $s install -r `"$tmp`"" 300
@@ -93,7 +105,7 @@ $go.Add_Click({
     $x = if ($k) { " --es key $k" } else { '' }
     $null = Adb "-s $s shell am start -n app.xiaobao/.MainActivity$x" 30
     $key.Text = ''; $key.Visible = $false
-    Done "完成！平板上應該已經打開小寶了。`n看到「喊小寶小寶，我就來」，就可以拔線試試看。" $true
+    Done ("完成！平板上應該已經打開小寶了。`n可以拔線試試看。" + $(if ($saved) { "`n`n桌面上的「小寶紀錄.txt」請傳給 Claude。" } else { "" })) $true
 })
 if ($Shot) { $form.Show(); Nap 500; $b = New-Object Drawing.Bitmap $form.Width, $form.Height; $form.DrawToBitmap($b, (New-Object Drawing.Rectangle 0, 0, $form.Width, $form.Height)); $b.Save($Shot); if (-not (GetAdb)) { exit 3 }; Write-Host (Adb 'version'); Write-Host (Adb 'devices' 40); $form.Close(); exit 0 }
 [void]$form.ShowDialog()

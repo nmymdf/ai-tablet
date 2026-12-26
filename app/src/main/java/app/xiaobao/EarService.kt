@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 /** Keeps running with the screen off, waits for the name, then carries the conversation. */
 class EarService : Service() {
     companion object {
-        const val TALK = "talk"; const val STOP = "stop"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"; const val HUSH = "hush"; const val TEACH = "teach"; const val PROBE = "probe"
+        const val TALK = "talk"; const val STOP = "stop"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"
         fun send(c: Context, cmd: String) { c.startService(Intent(c, EarService::class.java).setAction(cmd)) }
         const val QUIET_END = 20_000L
         const val QUIET_DARK = 30_000L     // with the screen off nobody sees that it is about to leave       // nobody speaks for this long: the conversation ends
@@ -48,7 +48,7 @@ class EarService : Service() {
     override fun onCreate() {
         super.onCreate()
         prefs = Prefs(this)
-        player = Player(); Names.load(this)
+        player = Player()
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         cpu = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "xiaobao:ear").also { it.acquire() }
         bright = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or
@@ -77,7 +77,7 @@ class EarService : Service() {
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
         if (prefs.quit) { stopSelf(); return START_NOT_STICKY }
         when (i?.action) {
-            TALK, STOP, RELOAD, TEST, HUSH, TEACH, PROBE -> want = i.action
+            TALK, STOP, RELOAD, TEST -> want = i.action
             MIC -> { prefs.mic = !prefs.mic; want = MIC }
         }
         return START_STICKY
@@ -108,27 +108,13 @@ class EarService : Service() {
         if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); return false }
         r.startRecording()
         rec = r
+        try {                                     // some tablets can take their own loudspeaker out of what they hear
+            if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.let { it.enabled = true; Core.log("回音消除：${it.enabled}") }
+        } catch (e: Throwable) {}
         return true
     }
 
-    private var call = false                      // the microphone is set up as for a telephone call
-    /** The way AI Call listens: the system takes the loudspeaker out and evens the voice. */
-    private fun callMic() {
-        if (call || BuildConfig.HOOKS) return
-        call = true
-        try {
-            closeMic(); call = true
-            val min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            val r = AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 16000 * 2 * 4))
-            if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); Core.log("通話麥克風打不開，用一般的"); openMic(); return }
-            r.startRecording(); rec = r
-            val aec = try { android.media.audiofx.AcousticEchoCanceler.isAvailable() && android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.also { it.enabled = true } != null } catch (e: Throwable) { false }
-            Core.log("通話麥克風打開，回音消除${if (aec) "有" else "沒有"}")
-        } catch (e: Throwable) { Core.log("通話麥克風：$e"); openMic() }
-    }
-
     private fun closeMic() {
-        call = false
         try { rec?.stop() } catch (e: Throwable) {}
         try { rec?.release() } catch (e: Throwable) {}
         rec = null
@@ -175,52 +161,52 @@ class EarService : Service() {
         val held = ArrayDeque<ShortArray>()
         var greet = false                         // saying "I'm here": the screen stays green
         var level = 0.0
+        // "louder" and "softer" are understood by the tablet itself: what is said waits here for a moment first
+        var vol: WakeWord? = null
+        val turn = ArrayDeque<ShortArray>(); var voiced = 0; var quiet = 0; var cmd = ""; var through = false
         val tv = Tv.get(this)
 
-        var frames = 0; var worst = 0L
-        var ears = Names.ears(); var greetAt = 0L
-
-        // a voice from across the room is made as loud as one nearby before it is sent on
-        var said = 0.0; var gain = 1.0
-        fun clear(b: ShortArray): ByteArray {
-            val e = rms(b)
-            if (e > floor * 2.5 + 60) said = if (said == 0.0) e else said + (e - said) * (if (e > said) 0.4 else 0.05)
-            val want = if (said > 0) (2600 / said).coerceIn(1.0, 8.0) else 3.0
-            gain += (want - gain) * 0.5
-            var top = 1; for (x in b) { val v = if (x < 0) -x.toInt() else x.toInt(); if (v > top) top = v }
-            val k = minOf(gain, 30000.0 / top).coerceAtLeast(1.0)
-            return if (k < 1.05) bytes(b) else bytes(ShortArray(b.size) { (b[it] * k).toInt().toShort() })
-        }
-
         fun give(l: Live, b: ShortArray) {
-            if (rms(b) > floor * 2 + 40) Core.voiceAt = System.currentTimeMillis()
-            l.audio(clear(b))
+            val d = vol
+            if (d == null || !tv.linked || !tv.on) { while (turn.isNotEmpty()) l.audio(bytes(turn.removeFirst())); l.audio(bytes(b)); return }
+            val sound = rms(b) > floor * 2 + 40
+            if (d.feed(floats(b)) && (d.word == "loud" || d.word == "soft")) cmd = d.word
+            if (sound) quiet = 0 else quiet++
+            if (through) { l.audio(bytes(b)); if (quiet >= 6) { through = false; cmd = "" }; return }
+            if (turn.isEmpty() && !sound && cmd.isEmpty()) { l.audio(bytes(b)); return }
+            turn.addLast(b.copyOf()); if (sound) voiced++
+            val over = turn.size > 24
+            if (!over && quiet < 5) return
+            if (!over && cmd.isNotEmpty() && voiced <= 18) {
+                val up = cmd == "loud"
+                Core.log("平板自己聽懂：${if (up) "大聲" else "小聲"}一點"); Core.endTurn(); Core.say(true, if (up) "大聲一點" else "小聲一點"); Core.endTurn()
+                Thread { try { tv.key(if (up) Tv.LOUD else Tv.SOFT, 3) } catch (e: Throwable) { Core.log("電視：${e.message}") } }.start()
+                l.didTv(); heardAt = System.currentTimeMillis()
+            } else { turn.forEach { l.audio(bytes(it)) }; through = over }
+            turn.clear(); voiced = 0; cmd = ""
         }
 
         fun loadModel() {
             ww?.release(); ww = null; Core.kwsReady = false; Core.changed()
             try {
                 val t = SystemClock.elapsedRealtime()
-                val w = WakeWord(this, prefs.sens); val x = resources.openRawResource(R.raw.selftest).use { wav(it.readBytes()) }
-                val s = SystemClock.elapsedRealtime(); var i = 0; while (i + frame <= x.size) { w.feed(floats(x.copyOfRange(i, i + frame))); i += frame }
-                Core.log("認名字要用 ${(SystemClock.elapsedRealtime() - s) * 100 / (x.size / 16)}% 的力氣"); w.restart()
-                ww = w; Core.kwsReady = true
+                ww = WakeWord(this, prefs.sens); Core.kwsReady = true
                 Core.log("認名字的程式準備好了（${SystemClock.elapsedRealtime() - t} 毫秒）")
             } catch (e: Throwable) { Core.log("認名字的程式無法啟動：$e") }
         }
 
         fun finish(msg: String) {
-            if (live != null) Core.log("你的聲音大小 ${said.toInt()}，放大 ${(gain * 10).toInt() / 10.0} 倍，房間雜音 ${floor.toInt()}")
-            live?.close(); live = null; player.stop(); if (call) closeMic(); Core.doing = ""; Core.endedAt = System.currentTimeMillis(); Thread.sleep(120); held.clear(); pre.clear(); open = 0; ww?.restart()
+            live?.close(); live = null; player.stop(); Core.doing = ""; Core.endedAt = System.currentTimeMillis(); Thread.sleep(120); held.clear(); pre.clear(); open = 0; ww?.restart()
             Core.st = if (prefs.mic) St.IDLE else St.OFF
             Core.log(msg)
             try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {}
             Core.changed()
         }
 
-        fun wake(touch: Boolean, heard: String = "") {
-            Core.en = !touch && heard == "BoBo"
-            fromTouch = touch; woke = System.currentTimeMillis(); frames = 0; worst = 0L; said = 0.0; gain = 3.0; Core.voiceAt = 0L; heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
+        fun wake(touch: Boolean) {
+            Core.en = !touch && ww?.word == "BoBo"
+            fromTouch = touch; woke = System.currentTimeMillis(); heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
+            turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
             Thread { tv.look() }.also { it.isDaemon = true }.start()      // ready before the command comes
             player.warmUp(); Yt.get(this).start()
             Core.note = ""; Core.clearMsgs(); Core.st = St.LISTEN
@@ -233,6 +219,7 @@ class EarService : Service() {
         }
 
         loadModel()
+        try { vol = WakeWord(this, "vol") } catch (e: Throwable) { Core.log("大聲小聲指令無法啟動：$e") }
         while (run) {
             try {
                 want?.let { w ->
@@ -242,18 +229,11 @@ class EarService : Service() {
                         TEST -> { ww?.let { selfTest(it) }; closeMic() }
                         MIC -> { if (live != null) finish("結束對話"); Core.st = if (prefs.mic) St.IDLE else St.OFF
                                  Core.log(if (prefs.mic) "麥克風打開" else "麥克風關閉"); Core.changed() }
-                        HUSH -> live?.let { l -> Core.log("點螢幕，先閉嘴聽你說"); l.hush()
-                            heardAt = System.currentTimeMillis() + 8_000; Core.st = St.LISTEN; Core.changed() }
-                        TEACH -> ears = Names.ears()
-                        PROBE -> { if (live != null) finish("結束對話"); prefs.mic = true
-                            if (openMic()) { val w = ww; var load = -1
-                                if (w != null) { val x = ShortArray(48000) { ((it * 7919) % 2000 - 1000).toShort() }; val t = SystemClock.elapsedRealtime(); for (i in 0 until 30) w.feed(floats(x.copyOfRange(i * frame, i * frame + frame))); load = ((SystemClock.elapsedRealtime() - t) / 30).toInt(); w.restart() }
-                                Probe.run(this, Probe.facts(this, load), ::read) } }
                         STOP -> if (live != null) finish("按了停止")
                         TALK -> if (live == null) { if (!prefs.mic) { prefs.mic = true }; wake(true) }
                     }
                 }
-                if (live == null && Names.word.isEmpty()) power?.check()
+                if (live == null) power?.check()
                 if (now0() - timerAt > 2000) { timerAt = now0(); TvTimer.check(this) }
                 if (!prefs.mic) { closeMic(); Core.st = St.OFF; Thread.sleep(150); continue }
                 if (!openMic()) { Core.note = "麥克風打不開"; Core.log("麥克風打不開，3 秒後再試"); closeMic(); Thread.sleep(3000); continue }
@@ -266,10 +246,6 @@ class EarService : Service() {
                     // the room's quiet level: falls fast, rises slowly
                     floor = if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.995 + level * 0.005
                     floor = floor.coerceIn(5.0, 1500.0)
-                    if (Names.word.isNotEmpty()) {    // being taught how he says the name
-                        if (Names.hear(this, buf, level > floor * 2 + 40)) { ears = Names.ears(); Voice.play(this, player, "ack", false) }
-                        continue
-                    }
                     val was = open
                     if (level > floor * 1.6 + 15) open = 15 else if (open > 0) open--
                     val d = ww
@@ -279,13 +255,11 @@ class EarService : Service() {
                         if (was == 0) { while (pre.isNotEmpty()) hit = d.feed(floats(pre.removeFirst())) || hit }
                         hit = d.feed(floats(buf)) || hit
                     } else { pre.addLast(buf.copyOf()); while (pre.size > 10) pre.removeFirst() }
-                    var own = ""                          // the way this family says it
-                    if (!player.busy) for ((w, e) in ears) if (e.feed(buf)) own = w
                     val now = SystemClock.elapsedRealtime()
                     busyMs += now - t
                     if (now - span > 10_000) { Core.load = (busyMs * 100 / (now - span)).toInt(); busyMs = 0; span = now; Core.changed() }
                     if (hit && ww?.word == "ok") { if (Power.alert.isNotEmpty() && System.currentTimeMillis() - Power.spokeAt < 60_000) Power.snooze() }
-                    else if (hit || own.isNotEmpty()) { if (own.isNotEmpty()) Core.log(if (hit) "兩種方法都聽到了" else "認出你的聲音：$own"); wake(false, if (hit) ww!!.word else own) }
+                    else if (hit) wake(false)
                     continue
                 }
 
@@ -304,8 +278,6 @@ class EarService : Service() {
                     continue
                 }
                 val now = System.currentTimeMillis()
-                frames++; val late = now - woke - frames * 100L       // is the tablet keeping up with what it hears?
-                if (late > worst + 1000) { worst = late; Core.log("平板跟不上，慢了 ${late / 1000} 秒") }
                 val speaking = level > maxOf(floor * 3, 250.0)
 
                 if (decide > 0) {                 // did the user go straight on ("小寶小寶，明天會下雨嗎")?
@@ -313,19 +285,23 @@ class EarService : Service() {
                     if (speaking) loud++
                     if (--decide == 0) {
                         if (loud >= 3 && !fromTouch) { while (held.isNotEmpty()) give(l, held.removeFirst()); heardAt = now }
-                        else { held.clear(); Voice.play(this, player, "here"); greet = true; greetAt = now; callMic(); floor = minOf(floor, 200.0) }
+                        else { held.clear(); Voice.play(this, player, "here"); greet = true }
                     }
                     continue
                 }
-                val talking = player.busy && !(greet && l.lastModel <= woke && now - greetAt > 1300);     // the greeting itself is short
-                if (l.byeAt > 0 && now - l.byeAt > 700) { finish("退下"); Voice.play(this, player, "rest"); continue }
-                if (!talking || l.lastModel > woke) greet = false
+                val talking = player.busy; if (!talking || l.lastModel > woke) greet = false
                 val busy = talking || l.working
-                if (busy && !call) { callMic(); floor = minOf(floor, 200.0) }
-                // as on the telephone, he is heard all the time; only a tablet that hears itself covers its ears while it speaks
-                if (if (greet) player.busy && now - greetAt < 900 else busy && !l.full) l.audio(ByteArray(frame * 2))
-                else if (busy) l.audio(bytes(buf))
-                else { floor = (if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.997 + level * 0.003).coerceIn(5.0, 1500.0); give(l, buf) }
+                // while the speaker is playing, silence is sent so that it does not hear itself
+                if (busy) {
+                    l.audio(ByteArray(frame * 2))
+                    val d = vol
+                    if (talking && !greet && d != null && d.feed(floats(buf)) && (d.word == "stop" || (d.word == "wait" && !Core.en)) && !l.saysStop()) {
+                        Core.log("聽到叫停（${d.word}），先閉嘴聽你說"); l.hush()
+                        turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
+                        heardAt = now + 8_000; Core.st = St.LISTEN; Core.changed()       // time to think of what to say
+                        continue
+                    }
+                } else give(l, buf)
                 val s = if (busy && !greet) St.SPEAK else St.LISTEN
                 if (Core.st != s) { Core.st = s; Core.changed() }
                 if (busy) heardAt = maxOf(heardAt, now)
@@ -337,7 +313,7 @@ class EarService : Service() {
                 // however long he talks, he is listened to until he stops; only endless sound without a single word (a TV) is given up
                 val someone = level > floor * 1.8 + 30
                 if (someone && !busy && now - maxOf(l.lastUser, l.lastModel, l.lastTool, woke) < (if (l.tvMode) 25_000 else 180_000)) heardAt = maxOf(heardAt, now)
-                if (!busy && l.wantsEnd) { finish("聊完了"); Voice.play(this, player, "rest") }
+                if (!busy && l.wantsEnd) finish("聊完了")
                 else if (!busy && !waiting && now - lastTalk > (if (l.tvMode) QUIET_TV else if (Core.dark) QUIET_DARK else QUIET_END)) {
                     finish("沒人說話，回去等名字"); if (Core.dark) Voice.play(this, player, "rest")
                 }
@@ -348,7 +324,7 @@ class EarService : Service() {
                 closeMic(); Thread.sleep(1000)
             }
         }
-        closeMic(); ww?.release()
+        closeMic(); ww?.release(); vol?.release()
     }
 
     /** Plays a bundled recording of the name through the detector: proves it works and measures this tablet's speed. */

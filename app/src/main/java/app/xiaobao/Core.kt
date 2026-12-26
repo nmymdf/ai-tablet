@@ -24,7 +24,6 @@ object Core {
     val logs = ArrayDeque<String>()
     @Volatile var note = ""              // short error shown in big letters
     @Volatile var doing = ""             // shown while something is being looked up or done
-    @Volatile var voiceAt = 0L           // when somebody was last heard speaking
     @Volatile var load = 0               // % of one CPU core used by name listening
     @Volatile var kwsReady = false
     var onChange: (() -> Unit)? = null
@@ -90,16 +89,14 @@ class Prefs(c: Context) {
     private val p = c.applicationContext.getSharedPreferences("x", Context.MODE_PRIVATE)
     var key: String get() = p.getString("key", "")!!; set(v) { p.edit().putString("key", v.trim()).commit() }
     private fun s(k: String, v: String) { p.edit().putString(k, v).commit() }
-    /** Only the six women's voices are left; who had chosen a man's gets the usual one. */
-    private fun woman(v: String, usual: String) = if (Voice.voices.any { it.second == v }) v else usual
     private fun g(k: String) = p.getString(k, "")!!
-    var voice: String get() = woman(p.getString("voice13", "Achernar")!!, "Achernar"); set(v) = s("voice13", v)
+    var voice: String get() = p.getString("voice13", if (p.getString("voice", "") == "Charon") "Charon" else "Achernar")!!; set(v) = s("voice13", v)
     var ttsModel: String get() = g("tts"); set(v) = s("tts", v)
     var tvIp: String get() = g("tvIp"); set(v) = s("tvIp", v)
     var tvName: String get() = g("tvName"); set(v) = s("tvName", v)
     var tvPin: String get() = g("tvPin"); set(v) = s("tvPin", v)
     /** English keeps the voice that Archie liked from the start. */
-    var voiceEn: String get() = woman(p.getString("voiceEn", "Aoede")!!, "Aoede"); set(v) = s("voiceEn", v)
+    var voiceEn: String get() = p.getString("voiceEn", if (p.getString("voice", "") == "Charon") "Charon" else "Aoede")!!; set(v) = s("voiceEn", v)
     var quit: Boolean get() = p.getBoolean("quit", false); set(v) { p.edit().putBoolean("quit", v).commit() }
     var yt: String get() = g("yt"); set(v) = s("yt", v)                    // emulator test only
     var ytScreen: String get() = g("ytScreen"); set(v) = s("ytScreen", v)
@@ -117,13 +114,6 @@ class Prefs(c: Context) {
     var tvTimer: String get() = g("tvTimer"); set(v) = s("tvTimer", v)
     /** The model that refused the finer settings. */
     var plain: String get() = g("plain"); set(v) = s("plain", v)
-    /** One speaks after the other, for a tablet that hears itself; otherwise he may talk in between, as on the telephone. */
-    var half: Boolean get() = p.getBoolean("half", false); set(v) { p.edit().putBoolean("half", v).apply() }
-    var selfHeard: Int get() = p.getInt("selfHeard", 0); set(v) { p.edit().putInt("selfHeard", v).apply() }
-    /** A bell instead of "I am here". */
-    var bell: Boolean get() = p.getBoolean("bell", false); set(v) { p.edit().putBoolean("bell", v).apply() }
-    /** The TV is silent while somebody talks with the tablet. */
-    var tvQuiet: Boolean get() = p.getBoolean("tvQuiet", true); set(v) { p.edit().putBoolean("tvQuiet", v).apply() }
     /** Minutes between charging reminders; 0 is off. */
     var battEvery: Int get() = p.getInt("battEvery", 5); set(v) { p.edit().putInt("battEvery", v).apply() }
     var battFull: Boolean get() = p.getBoolean("battFull", true); set(v) { p.edit().putBoolean("battFull", v).apply() }
@@ -133,7 +123,6 @@ class Prefs(c: Context) {
     var place: String get() = p.getString("place", "台灣")!!; set(v) { p.edit().putString("place", v.trim()).apply() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
-    var testFull: Boolean get() = p.getBoolean("testFull", false); set(v) { p.edit().putBoolean("testFull", v).commit() }
     /** Used by the emulator test only. */
     var ws: String get() = p.getString("ws", "")!!; set(v) { p.edit().putString("ws", v).commit() }
 }

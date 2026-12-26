@@ -65,6 +65,7 @@ jobs:
         run: |
           Expand-Archive (Get-Item out\*.zip) x; $p = (Get-ChildItem x -Recurse -Filter install.ps1).FullName
           powershell -NoProfile -ExecutionPolicy Bypass -File $p -Shot "$pwd\win.png"; if ($LASTEXITCODE) { exit 1 }
+          $e = $null; $null = [Management.Automation.Language.Parser]::ParseFile($p, [ref]$null, [ref]$e); if ($e) { $e; exit 1 }
           Get-ChildItem x -Recurse | Select-Object FullName
       - uses: actions/upload-artifact@v4
         if: always()

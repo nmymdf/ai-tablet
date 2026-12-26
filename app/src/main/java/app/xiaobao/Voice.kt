@@ -23,15 +23,19 @@ import kotlin.math.abs
  */
 object Voice {
     val voices = listOf("輕柔" to "Achernar", "溫婉" to "Vindemiatrix", "溫暖" to "Sulafat", "清亮" to "Aoede",
-        "年輕" to "Leda", "柔順" to "Despina", "導航" to "Erinome", "俐落" to "Kore", "開朗" to "Zephyr")
-    /** Clear and brisk, like a car navigator. */
-    fun brisk(v: String) = v in setOf("Erinome", "Kore", "Zephyr")
+        "年輕" to "Leda", "柔順" to "Despina",
+        "男生 穩重" to "Charon", "男生 柔和" to "Enceladus", "男生 活潑" to "Puck")
 
     /** "Another voice" takes the next one; a name takes that one. */
     fun change(c: Context, which: String, en: Boolean): String {
         val p = Prefs(c); val now = if (en) p.voiceEn else p.voice
         val i = voices.indexOfFirst { it.second == now }
-        val n = voices.indexOfFirst { which.contains(it.first) }.takeIf { it >= 0 } ?: (i + 1) % voices.size
+        val men = voices.indices.filter { voices[it].first.startsWith("男") }
+        val n = when {
+            which.contains("男") || which == "male" -> voices.indexOfFirst { which.contains(it.first.takeLast(2)) && it.first.startsWith("男") }.takeIf { it >= 0 } ?: men[(men.indexOf(i) + 1) % men.size]
+            which == "female" -> (0..5).first { it > i || i > 4 }
+            else -> voices.indexOfFirst { which.contains(it.first) }.takeIf { it >= 0 } ?: (i + 1) % voices.size
+        }
         if (en) p.voiceEn = voices[n].second else p.voice = voices[n].second
         Core.log("換聲音：${voices[n].first}"); prepare(c)
         return voices[n].first
@@ -49,7 +53,6 @@ object Voice {
     private fun missing(c: Context, en: Boolean) = lines(en).filter { !file(c, en, it.key).exists() }
 
     fun play(c: Context, player: Player, id: String, en: Boolean = Core.en) {
-        if (id == "here" && Prefs(c).bell) { val w = c.resources.openRawResource(R.raw.chime).use { it.readBytes() }; player.clip(w.copyOfRange(44, w.size)); return }
         if (id == "rest") { player.clip(c.resources.openRawResource(R.raw.rest).use { it.readBytes() }.let { it.copyOfRange(44, it.size) }); return }
         // 我在 most often, the others in between, never the same twice in a row
         val order = if (id == "here") listOf("here1", "here1", "here3") else if (id == "ack") listOf("ack1", "ack2", "ack3") else listOf(id)
@@ -62,8 +65,6 @@ object Voice {
         prepare(c)
     }
 
-    /** Says the greeting anew, because the last one did not sound nice. */
-    fun again(c: Context, en: Boolean) { listOf("here1", "here3").forEach { file(c, en, it).delete() }; pause = 0L }
     fun prepare(c: Context, done: ((Boolean) -> Unit)? = null) {
         val p = Prefs(c)
         if (p.key.isBlank() || busy || (done == null && System.currentTimeMillis() < pause)) { done?.invoke(false); return }

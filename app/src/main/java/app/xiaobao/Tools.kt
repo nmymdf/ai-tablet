@@ -57,7 +57,7 @@ object Tools {
         .put(f("tv_seek", "把正在播的影片往前或往後跳，或跳到某個時間", n("seconds", "秒數；往回跳用負數"), s("from", "now 從現在算；start 從開頭算，例如從頭播就是 0")))
         .put(f("tv_status", "查電視開著沒、音量多少、YouTube 正在播什麼、有沒有定時"))
         .put(f("tv_timer", "定時開關電視，例如三十分鐘後關電視、十一點半關電視、取消定時", s("action", "off 關、on 開、cancel 取消"), n("minutes", "幾分鐘以後；用時刻就填 0"), s("at", "24 小時制時刻，例如 23:30；沒有就空白"), need = 1))
-        .put(f("change_voice", "換你自己說話的聲音（只有女聲，要男聲就說沒有）。使用者說換一個聲音、換溫暖一點的聲音時用", s("voice", "next 下一種；或直接填 輕柔、溫婉、溫暖、清亮、年輕、柔順、導航、俐落、開朗")))
+        .put(f("change_voice", "換你自己說話的聲音。使用者說換一個聲音、換男生或女生的聲音、換溫暖一點的聲音時用", s("voice", "next 下一種；male 男生；female 女生；或直接填 輕柔、溫婉、溫暖、清亮、年輕、柔順、男生 穩重、男生 柔和、男生 活潑")))
         .put(f("get_battery", "查這台平板自己還有多少電、有沒有在充電"))
         .put(f("battery_reminder_ok", "使用者對充電或拔線的提醒說知道了、等一下再說、不要再提醒時用，會安靜 30 分鐘"))
         .put(f("screen", "開或關這台平板自己的螢幕（不是電視）", s("state", "on 或 off")))
@@ -78,7 +78,7 @@ object Tools {
                 "tv_power" -> done(tv.power(a.optString("state") != "off"))
                 "tv_volume" -> when (val k = a.optString("action")) {
                     "set" -> done(tv.volume(a.optDouble("value", 20.0).toInt()))
-                    "mute" -> { if (!tv.keepQuiet()) tv.key(Tv.MUTE); done("好了") }
+                    "mute" -> { tv.key(Tv.MUTE); done("好了") }
                     else -> { tv.key(if (k == "down") Tv.SOFT else Tv.LOUD, a.optDouble("value", 3.0).toInt()); done("好了") }
                 }
                 "tv_key" -> {
@@ -90,8 +90,7 @@ object Tools {
                 "tv_play_show" -> {
                     val t = a.getString("title"); val app = a.optString("app")
                     val f = try { Info(c).films(listOf(t), app).firstOrNull() } catch (e: Throwable) { Core.log("片單資料庫：${e.message}"); null }
-                    val x = (try { Info(c).show(t, app) } catch (e: Throwable) { if (f == null) throw e; null })
-                        ?.takeUnless { f != null && !Info(c).same(it.name, t) && Info(c).same(f.title, t) }     // never a spin-off when the real one is known
+                    val x = try { Info(c).show(t, app) } catch (e: Throwable) { if (f == null) throw e; null }
                     // the search knows the page by its Taiwanese name, the database knows whether it costs anything
                     val link = x?.link ?: f!!.link; val name = x?.name ?: f!!.name; val where = x?.app ?: f!!.app
                     tv.open(link); Core.log("打開 $where：$name $link")
