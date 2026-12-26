@@ -78,7 +78,7 @@ class Player {
     fun warmUp() { warm = true }
     /** A short sentence; padded so that it always fills the speaker buffer and starts. */
     fun clip(b: ByteArray) { play(b); play(ByteArray((size - b.size).coerceAtLeast(0) / 2 * 2)) }
-    val busy: Boolean get() = q.isNotEmpty() || System.currentTimeMillis() < endAt + 600
+    val busy: Boolean get() = q.isNotEmpty() || System.currentTimeMillis() < endAt + 300
     fun stop() { q.clear(); flush = true; endAt = 0L }
     fun close() { closed = true }
 }

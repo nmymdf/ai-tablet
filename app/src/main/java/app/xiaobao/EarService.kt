@@ -108,9 +108,6 @@ class EarService : Service() {
         if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); return false }
         r.startRecording()
         rec = r
-        try {                                     // some tablets can take their own loudspeaker out of what they hear
-            if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.let { it.enabled = true; Core.log("回音消除：${it.enabled}") }
-        } catch (e: Throwable) {}
         return true
     }
 
@@ -169,15 +166,27 @@ class EarService : Service() {
         var frames = 0; var worst = 0L
         var ears = Names.ears(); var greetAt = 0L
 
+        // a voice from across the room is made as loud as one nearby before it is sent on
+        var said = 0.0; var gain = 1.0
+        fun clear(b: ShortArray): ByteArray {
+            val e = rms(b)
+            if (e > floor * 2.5 + 60) said = if (said == 0.0) e else said + (e - said) * (if (e > said) 0.4 else 0.05)
+            val want = if (said > 0) (2600 / said).coerceIn(1.0, 8.0) else 3.0
+            gain += (want - gain) * 0.5
+            var top = 1; for (x in b) { val v = if (x < 0) -x.toInt() else x.toInt(); if (v > top) top = v }
+            val k = minOf(gain, 30000.0 / top).coerceAtLeast(1.0)
+            return if (k < 1.05) bytes(b) else bytes(ShortArray(b.size) { (b[it] * k).toInt().toShort() })
+        }
+
         fun give(l: Live, b: ShortArray) {
             val d = vol
             if (rms(b) > floor * 2 + 40) Core.voiceAt = System.currentTimeMillis()
-            if (d == null || !tv.linked || !tv.on) { while (turn.isNotEmpty()) l.audio(bytes(turn.removeFirst())); l.audio(bytes(b)); return }
+            if (d == null || !tv.linked || !tv.on) { while (turn.isNotEmpty()) l.audio(clear(turn.removeFirst())); l.audio(clear(b)); return }
             val sound = rms(b) > floor * 2 + 40
             if (d.feed(floats(b)) && (d.word == "loud" || d.word == "soft")) cmd = d.word
             if (sound) quiet = 0 else quiet++
-            if (through) { l.audio(bytes(b)); if (quiet >= 6) { through = false; cmd = "" }; return }
-            if (turn.isEmpty() && !sound && cmd.isEmpty()) { l.audio(bytes(b)); return }
+            if (through) { l.audio(clear(b)); if (quiet >= 6) { through = false; cmd = "" }; return }
+            if (turn.isEmpty() && !sound && cmd.isEmpty()) { l.audio(clear(b)); return }
             turn.addLast(b.copyOf()); if (sound) voiced++
             val over = turn.size > 24
             if (!over && quiet < 5) return
@@ -186,7 +195,7 @@ class EarService : Service() {
                 Core.log("平板自己聽懂：${if (up) "大聲" else "小聲"}一點"); Core.endTurn(); Core.say(true, if (up) "大聲一點" else "小聲一點"); Core.endTurn()
                 Thread { try { tv.key(if (up) Tv.LOUD else Tv.SOFT, 3) } catch (e: Throwable) { Core.log("電視：${e.message}") } }.start()
                 l.didTv(); heardAt = System.currentTimeMillis()
-            } else { turn.forEach { l.audio(bytes(it)) }; through = over }
+            } else { turn.forEach { l.audio(clear(it)) }; through = over }
             turn.clear(); voiced = 0; cmd = ""
         }
 
@@ -200,6 +209,7 @@ class EarService : Service() {
         }
 
         fun finish(msg: String) {
+            if (live != null) Core.log("你的聲音大小 ${said.toInt()}，放大 ${(gain * 10).toInt() / 10.0} 倍，房間雜音 ${floor.toInt()}")
             live?.close(); live = null; player.stop(); Core.doing = ""; Core.endedAt = System.currentTimeMillis(); Thread.sleep(120); held.clear(); pre.clear(); open = 0; ww?.restart()
             Core.st = if (prefs.mic) St.IDLE else St.OFF
             Core.log(msg)
@@ -209,7 +219,7 @@ class EarService : Service() {
 
         fun wake(touch: Boolean, heard: String = "") {
             Core.en = !touch && heard == "BoBo"
-            fromTouch = touch; woke = System.currentTimeMillis(); frames = 0; worst = 0L; Core.voiceAt = 0L; heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
+            fromTouch = touch; woke = System.currentTimeMillis(); frames = 0; worst = 0L; said = 0.0; gain = 3.0; Core.voiceAt = 0L; heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
             turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
             Thread { tv.look() }.also { it.isDaemon = true }.start()      // ready before the command comes
             player.warmUp(); Yt.get(this).start()
