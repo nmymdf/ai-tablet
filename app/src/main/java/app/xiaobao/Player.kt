@@ -47,12 +47,15 @@ class Player(private val echo: Echo? = null) {
         val t = try { AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT, size, AudioTrack.MODE_STREAM) } catch (e: Throwable) { why = "${e.message}"; return null }
         if (t.state != AudioTrack.STATE_INITIALIZED) { why = "state ${t.state} size $size"; t.release(); return null }
-        wrote = 0L; base = echo?.total() ?: 0L; echo?.opened(); t.setStereoVolume(loud, loud)
+        wrote = 0L; sent = 0L; voiceTo = 0L; base = echo?.total() ?: 0L; echo?.opened(); t.setStereoVolume(loud, loud)
         t.play(); track = t; endAt = System.currentTimeMillis()
         put(t, ByteArray(rate / 5), 0, rate / 5)             // lets the loudspeaker wake up quietly
         return t
     }
-    private fun put(t: AudioTrack, b: ByteArray, off: Int, n: Int): Int { val k = t.write(b, off, n); if (k > 0) echo?.played(b, off, k); return k }
+    private fun put(t: AudioTrack, b: ByteArray, off: Int, n: Int): Int { val k = t.write(b, off, n); if (k > 0) { echo?.played(b, off, k); sent += k / 2 }; return k }
+    // what is really being heard: how far the loudspeaker is, and where the last voice ends (in samples of this session)
+    @Volatile private var sent = 0L; @Volatile private var voiceTo = 0L; @Volatile private var writing = false; @Volatile private var heardAt = 0L
+    private fun head(t: AudioTrack) = t.playbackHeadPosition.toLong() and 0xffffffffL
     @Volatile private var fill = false; private var wrote = 0L
     private fun start(k: AudioTrack) { fill = false; var n = 0; while (k.playbackHeadPosition == 0 && n < size + quiet.size && !flush && !closed) { if (put(k, quiet, 0, quiet.size) < 0) break; n += quiet.size } }
     private val quiet = ByteArray(rate / 5)                       // 100 ms
@@ -81,7 +84,7 @@ class Player(private val echo: Echo? = null) {
                         val k = open(); if (k == null) { Thread.sleep(300); continue }; rested = true
                         if (k.playbackHeadPosition == 0) {      // it only begins to play once its store is full
                             if (fill || (wrote > 0 && System.currentTimeMillis() - wrote > 250) || (awake && !hold)) start(k)
-                        } else if (endAt - System.currentTimeMillis() < 250) { if (put(k, quiet, 0, quiet.size) < 0) shut(); more(quiet.size, false) }
+                        } else if (sent - head(k) < rate / 4) { if (put(k, quiet, 0, quiet.size) < 0) shut(); more(quiet.size, false) }
                         continue
                     }
                     if (fill && !deaf) track?.let { if (it.playbackHeadPosition == 0) start(it) }
@@ -100,7 +103,7 @@ class Player(private val echo: Echo? = null) {
                 while (k == null && tries++ < (if (BuildConfig.HOOKS) 3 else 20) && !flush && !closed) { Thread.sleep(250); k = open() }
                 if (k == null && BuildConfig.HOOKS) { deaf = true; Core.log("模擬器喇叭卡住"); continue }
                 if (k == null) { if (!flush && !closed) { q.clear(); taken = given; Core.log("喇叭打不開（$why）") }; continue }     // do not wait again for every piece
-                more(b.size, true)
+                more(b.size, true); writing = true
                 var off = 0; var broken = 0
                 while (off < b.size && !flush && !closed) {
                     val n = put(k!!, b, off, minOf(4800, b.size - off))
@@ -109,21 +112,31 @@ class Player(private val echo: Echo? = null) {
                         if (k == null || broken++ > 3) throw IllegalStateException("write $n")
                         continue
                     }
-                    off += n; wrote = System.currentTimeMillis()
+                    off += n; voiceTo = sent; wrote = System.currentTimeMillis()
                 }
-            } catch (e: Throwable) { Core.log("播放出錯，重新開啟喇叭：${e.message}"); shut() }
+                writing = false
+            } catch (e: Throwable) { writing = false; Core.log("播放出錯，重新開啟喇叭：${e.message}"); shut() }
         }
         shut()
     }.also { it.isDaemon = true; it.start() }
 
     @Volatile private var voiceEnd = 0L       // like endAt, without the quiet that is only there to keep it going
     private fun more(bytes: Int, voice: Boolean) { endAt = maxOf(endAt, System.currentTimeMillis()) + bytes * 1000L / (rate * 2); if (voice) voiceEnd = endAt }
-    @Synchronized fun play(b: ByteArray) { if (b.isNotEmpty()) { given += b.size; q.offer(b) } }
+    /** In small pieces, so that every one can still be taken back. */
+    @Synchronized fun play(b: ByteArray) { var i = 0; while (i < b.size) { val n = minOf(4800, b.size - i); given += n; q.offer(if (n == b.size) b else b.copyOfRange(i, i + n)); i += n } }
     /** Opens the loudspeaker beforehand. */
     fun warmUp() { warm = true }
     /** A short sentence; padded so that it always fills the speaker buffer and starts. */
     fun clip(b: ByteArray) { play(b); fill = true }
-    val busy: Boolean get() = q.isNotEmpty() || System.currentTimeMillis() < voiceEnd + 350
-    @Synchronized fun stop() { cutTo = given; cutFrom = 0L; flush = true; endAt = 0L; voiceEnd = 0L }
+    /** Its voice can still be heard. */
+    val busy: Boolean get() {
+        val now = System.currentTimeMillis(); val t = track
+        if (deaf || t == null) return q.isNotEmpty() || now < maxOf(if (deaf) voiceEnd else 0L, heardAt) + 350
+        val more = try { head(t) < voiceTo } catch (e: Throwable) { false }
+        // a loudspeaker that is stuck must not keep it silent for ever
+        if (q.isNotEmpty() || writing || (more && now < voiceEnd + 5000)) { heardAt = now; return true }
+        return now < heardAt + 350
+    }
+    @Synchronized fun stop() { cutTo = given; cutFrom = 0L; flush = true; endAt = 0L; voiceEnd = 0L; voiceTo = 0L; heardAt = 0L }
     fun close() { closed = true }
 }

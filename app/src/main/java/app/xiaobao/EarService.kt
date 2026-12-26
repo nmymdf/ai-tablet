@@ -176,14 +176,14 @@ class EarService : Service() {
             val d = vol
             if (d == null) { while (turn.isNotEmpty()) l.audio(bytes(turn.removeFirst())); l.audio(bytes(b)); return }
             val sound = rms(b) > floor * 2 + 40
-            if (d.feed(floats(b)) && (d.word == "bye" || (tv.linked && tv.on && (d.word == "loud" || d.word == "soft")) || (after && d.word == "stop"))) cmd = d.word
+            if (d.feed(floats(b)) && !player.busy && (d.word == "bye" || (tv.linked && tv.on && (d.word == "loud" || d.word == "soft")) || (after && d.word == "stop"))) cmd = d.word
             if (sound) quiet = 0 else quiet++
             if (through) { l.audio(bytes(b)); if (quiet >= 6) { through = false; cmd = "" }; return }
             if (turn.isEmpty() && !sound && cmd.isEmpty()) { l.audio(bytes(b)); return }
             turn.addLast(b.copyOf()); if (sound) voiced++
             val over = turn.size > 24
             if (!over && quiet < 5) return
-            if (!over && cmd == "bye" && voiced <= 16) { Core.log("平板自己聽懂：退下"); bye = true }
+            if (!over && cmd == "bye" && voiced in 2..16) { Core.log("平板自己聽懂：退下"); bye = true }
             else if (!over && after && (cmd == "stop" || voiced <= 6)) { Core.log("停下來了，等你說"); heardAt = System.currentTimeMillis() }
             else if (!over && (cmd == "loud" || cmd == "soft") && voiced <= 18) {
                 val up = cmd == "loud"
@@ -215,7 +215,7 @@ class EarService : Service() {
             Core.en = !touch && heard == "BoBo"
             fromTouch = touch; woke = System.currentTimeMillis(); heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
             turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
-            after = false; bye = false; said.clear(); barge.reset(); player.hold = true
+            after = false; bye = false; vol?.restart(); said.clear(); barge.reset(); player.hold = true
             Thread { if (touch) tv.look() else tv.hush() }.also { it.isDaemon = true }.start()      // ready before the command comes
             player.warmUp(); Yt.get(this).start()
             Core.note = ""; Core.clearMsgs(); Core.st = St.LISTEN
@@ -326,7 +326,7 @@ class EarService : Service() {
                 if (busy) {
                     l.audio(ByteArray(frame * 2))
                     said.addLast(clean.copyOf()); while (said.size > 14) said.removeFirst()
-                    val b = barge.step(talking && echo.ready(), echo.other, echo.level, floor.toFloat())
+                    val b = barge.step(talking && echo.ready(), echo.other, echo.level, floor.toFloat(), echo.settled())
                     if (b == Barge.LOWER) player.duck(true) else if (b == Barge.BACK) player.duck(false)
                     if (talking && ++told % 30 == 0) Core.log("回音：麥克風 ${level.toInt()}，扣掉後 ${rms(clean).toInt()}${if (echo.ready()) "" else "（還在學）"}")
                     val d = vol; val k = if (d != null && d.feed(floats(clean))) d.word else ""

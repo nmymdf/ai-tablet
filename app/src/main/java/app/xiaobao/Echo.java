@@ -43,6 +43,7 @@ public final class Echo {
 
     private int learned = 0;
     /** It has heard enough of its own voice to know it. */
+    public boolean settled() { return learned > 200; }
     public boolean ready() { return locked && sureNow && learned > 80; }
     private volatile boolean fresh = false; private boolean sureNow = false;
     /** The loudspeaker was opened anew: the place has to be found again, the room is still known. */
