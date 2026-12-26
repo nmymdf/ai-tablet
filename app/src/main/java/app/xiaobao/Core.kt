@@ -130,6 +130,9 @@ class Prefs(c: Context) {
     var place: String get() = p.getString("place", "台灣")!!; set(v) { p.edit().putString("place", v.trim()).apply() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
+    /** The quickest way for the name detector on this tablet: i or f (whole numbers or fractions) and how many cores. */
+    var kwsMode: String get() = g("kwsMode").substringBefore("@").ifBlank { "i1" }; set(v) = s("kwsMode", v + "@" + BuildConfig.VERSION_NAME)
+    val kwsTried: Boolean get() = g("kwsMode").endsWith("@" + BuildConfig.VERSION_NAME)
     /** Used by the emulator test only. */
     var ws: String get() = p.getString("ws", "")!!; set(v) { p.edit().putString("ws", v).commit() }
 }

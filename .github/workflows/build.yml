@@ -51,7 +51,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; pip install websockets androidtvremote2 pyopenssl
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 21, arch: x86, target: default, disable-animations: true, emulator-options: "-no-window -no-audio -no-boot-anim -skin 1280x800 -gpu swiftshader_indirect -memory 1024", script: bash ci/test.sh }
+        with: { api-level: 21, arch: x86, target: default, disable-animations: true, cores: 4, emulator-options: "-no-window -no-audio -no-boot-anim -skin 1280x800 -gpu swiftshader_indirect -memory 1024", script: bash ci/test.sh }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }

@@ -14,7 +14,7 @@ python3 -c "
 import wave;w=wave.open('app/src/main/res/raw/selftest.wav');d=w.readframes(w.getnframes());o=wave.open('name4.wav','wb');o.setparams(w.getparams());o.writeframes(bytes(32000*5)+d+bytes(32000*5));o.close()"
 adb push name4.wav /data/local/tmp/name4.wav; adb shell chmod 644 /data/local/tmp/name4.wav
 adb install -r out-test.apk; adb push app/src/main/res/raw/selftest.wav /data/local/tmp/name.wav; adb shell chmod 644 /data/local/tmp/name.wav
-adb shell dumpsys battery set level 50; adb logcat -c; $A --es ws ws://10.0.2.2:8765; waitlog "認名字的程式準備好了" 60; sleep 3; shot 1-home
+adb shell dumpsys battery set level 50; adb logcat -c; $A --es ws ws://10.0.2.2:8765; waitlog "認名字的程式準備好了" 120; sleep 3; shot 1-home; adb logcat -d -s xiaobao:I | grep -a "找最快"
 if [ -n "$FAIL" ]; then adb logcat -d | grep -E "AndroidRuntime|xiaobao|DEBUG|linker|dex2oat|art " | tail -80 | tee shots/crash.txt; echo "RESULT 1" > shots/result.txt; kill %1; exit 0; fi
 $A --ez tls true; waitlog "TLS answer" 30
 $A --es cmd test; waitlog "自我檢查" 60

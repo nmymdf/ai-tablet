@@ -188,9 +188,29 @@ class EarService : Service() {
             turn.clear(); voiced = 0; cmd = ""
         }
 
+        /** Once on every tablet: tries all ways with the same short recording and keeps the quickest. */
+        fun pickMode() {
+            val x = resources.openRawResource(R.raw.selftest).use { wav(it.readBytes()) }; val len = x.size / 16
+            var best = Long.MAX_VALUE; var way = "i1"; val cores = Runtime.getRuntime().availableProcessors(); val all = StringBuilder()
+            for (m in listOf("i1", "i2", "i3", "i4", "f1", "f2", "f4")) {
+                if ((m.drop(1).toInt()) > cores) continue
+                try {
+                    val w = WakeWord(this, prefs.sens, m); w.feed(FloatArray(8000))
+                    val s = SystemClock.elapsedRealtime(); var hit = false; var i = 0
+                    while (i + frame <= x.size && SystemClock.elapsedRealtime() - s < (if (best == Long.MAX_VALUE) 60_000L else best * 5 / 4)) { hit = w.feed(floats(x.copyOfRange(i, i + frame))) || hit; i += frame }
+                    val ms = SystemClock.elapsedRealtime() - s; w.release()
+                    val done = i + frame > x.size
+                    all.append("$m=${if (done) "" else ">"}${ms * 100 / len}%${if (done && !hit) "(沒認到)" else ""} ")
+                    if (done && hit && ms < best) { best = ms; way = m }
+                } catch (e: Throwable) { all.append("$m=不行 ") }
+            }
+            prefs.kwsMode = way; Core.log("找最快的聽法：$all→ 用 $way")
+        }
+
         fun loadModel() {
             ww?.release(); ww = null; Core.kwsReady = false; Core.changed()
             try {
+                if (!prefs.kwsTried) pickMode()
                 val t = SystemClock.elapsedRealtime()
                 ww = WakeWord(this, prefs.sens); Core.kwsReady = true
                 Core.log("認名字的程式準備好了（${SystemClock.elapsedRealtime() - t} 毫秒）")
@@ -204,6 +224,8 @@ class EarService : Service() {
             try { if (bright?.isHeld == true) bright?.release() } catch (e: Throwable) {}
             Core.changed()
         }
+
+        var wordMs = 0L; var wordN = 0
 
         fun wake(touch: Boolean) {
             Core.en = !touch && ww?.word == "BoBo"
@@ -258,6 +280,7 @@ class EarService : Service() {
                         hit = d.feed(floats(buf)) || hit
                     } else { pre.addLast(buf.copyOf()); while (pre.size > 10) pre.removeFirst() }
                     val now = SystemClock.elapsedRealtime()
+                    if (open > 0) { wordMs += now - t; if (++wordN == 100) { Core.log("聽名字用了 ${wordMs / 100}% 的時間"); wordMs = 0; wordN = 0 } }
                     busyMs += now - t
                     if (now - span > 10_000) { Core.load = (busyMs * 100 / (now - span)).toInt(); busyMs = 0; span = now; Core.changed() }
                     if (hit && ww?.word == "ok") { if (Power.alert.isNotEmpty() && System.currentTimeMillis() - Power.spokeAt < 60_000) Power.snooze() }
