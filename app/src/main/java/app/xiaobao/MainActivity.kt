@@ -74,6 +74,7 @@ class MainActivity : Activity() {
             i.getStringExtra("tool")?.let { n -> val a = i.getStringExtra("args") ?: "{}"
                 Thread { Core.log("TOOL $n → " + Tools.run(this, n, org.json.JSONObject(a)).toString().take(700)) }.start() }
             if (i.getBooleanExtra("pick", false)) found.values.firstOrNull()?.let { pick(it) }
+            if (i.hasExtra("full")) prefs.testFull = i.getBooleanExtra("full", false)
             i.getStringExtra("yt")?.let { prefs.yt = it }
             i.getStringExtra("digits")?.let { it.forEach { k -> digit(k) } }
             i.getStringExtra("code")?.let { it.forEach { k -> type(k) } }
@@ -507,6 +508,7 @@ class MainActivity : Activity() {
                 addView(outline("取消定時") { TvTimer.set(this@MainActivity, "cancel", 0.0, ""); draw(true) }, lp(-2, 72))
             }
             item("關電視的方式") { choice(listOf("第一種" to "power", "第二種" to "sleep", "第三種" to "tv"), prefs.tvOff) { prefs.tvOff = it } }
+            item("它講話時") { choice(listOf("可以插話" to false, "等它講完" to true), prefs.half) { prefs.half = it; prefs.selfHeard = 0 } }
             item("叫醒它時") { choice(listOf("說「我在」" to false, "叮一聲" to true), prefs.bell) { prefs.bell = it } }
             item("認你的聲音") {
                 addView(text(if (Names.list.isEmpty()) "還沒教，教過會靈很多" else "已經記住 ${Names.list.size} 組", 36, false).apply { setTextColor(if (Names.list.isEmpty()) gold else soft) }, LinearLayout.LayoutParams(0, -2, 1f))

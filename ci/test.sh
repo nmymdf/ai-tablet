@@ -62,10 +62,6 @@ tool get_news '{"topic":"top","query":"Japan earthquake"}' '標題'; tool search
 F0=$FAIL; tool get_price '{"symbol":"GOLD_TW"}' '銀樓'; FAIL=$F0; tool get_price '{"symbol":"TWD=X"}' '價格'; tool get_price '{"symbol":"BTC-USD"}' '價格'
 F0=$FAIL; tool get_price '{"symbol":"2330.TW"}' '' ; tool read_page '{"url":"https://zh.wikipedia.org/wiki/%E9%84%A7%E9%BA%97%E5%90%9B"}' '內容'; FAIL=$F0
 tool read_page '{"url":"http://192.168.1.1/"}' '不能開'
-echo "--- louder and softer, understood by the tablet itself"
-for w in loud soft; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmod 644 /data/local/tmp/$w.wav; done
-rm -f dismiss wordy long twice spanish voice english half screenoff; touch hold; $A --es cmd talk; sleep 3; $A --es wav /data/local/tmp/loud.wav; waitlog "平板自己聽懂：大聲" 15; sleep 1
-$A --es wav /data/local/tmp/soft.wav; waitlog "平板自己聽懂：小聲" 12; shot 17-soft; waitlog "回去等名字" 30; rm hold
 echo "--- YouTube: link with the TV code, skip the advertisement when it may be skipped"
 $A --es cmd stop; sleep 2; $A --es page yt --es yt http://10.0.2.2:8770; sleep 1; $A --es digits 111111; sleep 1; shot 30-digits; $A --es digits 111111; waitlog "代碼不對" 15; shot 31-wrong
 $A --es digits 123456789012; waitlog "YouTube 連接成功" 15; waitlog "略過廣告" 30; sleep 1; tool tv_seek '{"seconds":60,"from":"now"}' "好了"; grep -a "seekTo" shots/yt.txt | grep -qE "1[2-4][0-9]" || { echo "MISSING seek"; FAIL=1; }; tool tv_status '{}' "播到"; shot 32-linked; grep -q "COMMAND \['skipAd'\]" shots/yt.txt || { echo "MISSING skip"; FAIL=1; }
@@ -107,7 +103,7 @@ waitlog "聽到「小寶小寶」" 20; sleep 2; adb shell dumpsys power | grep "
 adb shell input keyevent 26; sleep 2; shot 22-woken; waitlog "回去等名字" 25; rm hold
 echo "--- Hi BoBo answers in English, a long answer is stopped by voice, the voice is changed"
 for w in bobo hixb stop; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmod 644 /data/local/tmp/$w.wav; done
-$A --es wav /data/local/tmp/bobo.wav; waitlog "聽到「Hi BoBo」" 15; sleep .3; shot 23-bobo; sleep 2; $A --es cmd stop; sleep 2; touch long; $A --es cmd talk; sleep 7; $A --es wav /data/local/tmp/hixb.wav; waitlog "聽到叫停" 40; adb logcat -d -s xiaobao:I | grep -aE "回音：|叫停" | tail -12; sleep .5; shot 24-stopped; rm long
+$A --es wav /data/local/tmp/bobo.wav; waitlog "聽到「Hi BoBo」" 15; sleep .3; shot 23-bobo; sleep 2; $A --es cmd stop; sleep 2; touch interrupt; $A --ez full true --es cmd talk; waitlog "反應：" 30; sleep 5; shot 24-talking; $A --es wav /data/local/tmp/hixb.wav; waitlog "你插話了，它停下來" 20; sleep .5; shot 24-stopped; $A --ez full false; rm interrupt
 $A --es cmd stop; sleep 2; touch voice; $A --es wav /data/local/tmp/hixb.wav; waitlog "聽到「小寶小寶」" 15; waitlog "換聲音" 40; sleep 5; $A --es cmd stop; sleep 2
 grep -q ENGLISH shots/mock.txt || { echo "MISSING english"; FAIL=1; }
 $A --es page tv; sleep 1; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10

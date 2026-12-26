@@ -9,7 +9,7 @@ async def sound(ws, n):
         await ws.send(J({"serverContent": {"modelTurn": {"parts": [{"inlineData": {"mimeType": "audio/pcm;rate=24000", "data": base64.b64encode(pcm[i:i+9600]).decode()}}]}}}))
 async def h(ws):
     s = json.loads(await ws.recv())["setup"]; fs = [f["name"] for t in s.get("tools", []) for f in t.get("functionDeclarations", [])]
-    print("ENGLISH" if "ONLY IN AMERICAN" in json.dumps(s, ensure_ascii=False) else "", "SETUP", s["model"], s["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"], fs, s.get("realtimeInputConfig"), flush=True)
+    print("ENGLISH" if "natural American English" in json.dumps(s, ensure_ascii=False) else "", "SETUP", s["model"], s["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"], fs, s.get("realtimeInputConfig"), flush=True)
     await ws.send(J({"setupComplete": {}})); n = loud = 0; done = 0
     async for m in ws:
         o = json.loads(m)
@@ -23,6 +23,10 @@ async def h(ws):
             await ws.send(J({"serverContent": {"outputTranscription": {"text": ri["text"]}}})); await ws.send(J({"serverContent": {"turnComplete": True}})); continue
         a = base64.b64decode(ri["audio"]["data"]); v = struct.unpack("<%dh" % (len(a)//2), a); n += 1
         if max(map(abs, v)) > 500: loud += 1
+        if done == 2 and max(map(abs, v)) > 3000:
+            done = 1; print("INTERRUPTED", flush=True)
+            await ws.send(J({"serverContent": {"interrupted": True}})); await ws.send(J({"serverContent": {"turnComplete": True}}))
+            await ws.send(J({"serverContent": {"inputTranscription": {"text": "換一個話題"}}})); continue
         if done == 0 and n >= 20 and not os.path.exists("hold"):
             done = 1
             if os.path.exists("voice"):
@@ -57,6 +61,10 @@ async def h(ws):
                 await ws.send(J({"serverContent": {"inputTranscription": {"text": "現在外面幾度"}}}))
                 await ws.send(J({"serverContent": {"outputTranscription": {"text": "Hola, ahora en la ciudad hay catorce grados y está lloviendo."}}})); await sound(ws, 48000)
                 await ws.send(J({"serverContent": {"turnComplete": True}})); print("SPANISH", flush=True); continue
+            if os.path.exists("interrupt"):
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": "說一個故事"}}}))
+                for _ in range(5): await sound(ws, len(pcm))
+                done = 2; loud = 0; print("TALKING", flush=True); continue
             if os.path.exists("long"):
                 print("LONG answer", flush=True)
                 for _ in range(5): await sound(ws, len(pcm))

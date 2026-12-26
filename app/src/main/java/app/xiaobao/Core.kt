@@ -117,6 +117,9 @@ class Prefs(c: Context) {
     var tvTimer: String get() = g("tvTimer"); set(v) = s("tvTimer", v)
     /** The model that refused the finer settings. */
     var plain: String get() = g("plain"); set(v) = s("plain", v)
+    /** One speaks after the other, for a tablet that hears itself; otherwise he may talk in between, as on the telephone. */
+    var half: Boolean get() = p.getBoolean("half", false); set(v) { p.edit().putBoolean("half", v).apply() }
+    var selfHeard: Int get() = p.getInt("selfHeard", 0); set(v) { p.edit().putInt("selfHeard", v).apply() }
     /** A bell instead of "I am here". */
     var bell: Boolean get() = p.getBoolean("bell", false); set(v) { p.edit().putBoolean("bell", v).apply() }
     /** The TV is silent while somebody talks with the tablet. */
@@ -130,6 +133,7 @@ class Prefs(c: Context) {
     var place: String get() = p.getString("place", "台灣")!!; set(v) { p.edit().putString("place", v.trim()).apply() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
+    var testFull: Boolean get() = p.getBoolean("testFull", false); set(v) { p.edit().putBoolean("testFull", v).commit() }
     /** Used by the emulator test only. */
     var ws: String get() = p.getString("ws", "")!!; set(v) { p.edit().putString("ws", v).commit() }
 }
