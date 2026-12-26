@@ -73,10 +73,10 @@ touch english; $A --es cmd talk; waitlog "說完：6[0-9] 字，聲音 20" 50; r
 touch screenoff; $A --es cmd talk; waitlog "螢幕關閉" 30; rm screenoff; sleep 18; [ $(adb logcat -d -s xiaobao:I | grep -a "關螢幕不是聊完了" -A40 | grep -acE "聊完了$|回去等名字") = 0 ] || { echo "MISSING stays after screen off"; FAIL=1; }; waitlog "回去等名字" 60; $A --es cmd stop; sleep 1; $A --es tool screen --es args "'{\"state\":\"on\"}'"; sleep 2
 touch half; $A --es cmd talk; waitlog "中間斷了" 30; sleep 3; rm half; grep -a "SAY （你的聲音中途斷了" shots/mock.txt || { echo "MISSING rest"; FAIL=1; }; $A --es cmd stop; sleep 2
 echo "--- politeness and long answers are cut, dismissed by voice, the TV is quiet meanwhile, the name is taught"
-touch wordy; $A --es cmd talk; waitlog "說完：" 30; sleep 1; shot 37-speaking; adb shell input tap 640 200; waitlog "點螢幕" 5; rm wordy; sleep 1; shot 37-hushed; $A --es cmd stop; sleep 2
+touch wordy; $A --es cmd talk; waitlog "說完：81" 30; sleep 1; shot 37-speaking; adb shell input tap 640 200; waitlog "點螢幕" 5; rm wordy; sleep 1; shot 37-hushed; $A --es cmd stop; sleep 2
 adb push ci/bye.wav /data/local/tmp/bye.wav; adb push ci/teach.wav /data/local/tmp/teach.wav; adb shell chmod 644 /data/local/tmp/bye.wav /data/local/tmp/teach.wav
 touch dismiss; $A --es wav /data/local/tmp/name.wav; waitlog "I/xiaobao.*: 退下" 25; rm dismiss; sleep 2; shot 38-gone
-$A --es page probe; sleep 1; shot 42-probe; $A --es cmd probe; sleep 5; shot 43-probe1; sleep 8; shot 44-probe2; waitlog "聲音測試存好了" 60; sleep 1; shot 45-probed; adb pull "/sdcard/Download/小寶聲音測試.zip" shots/probe.zip; $A --es page home; sleep 1
+$A --es page probe; sleep 1; shot 42-probe; $A --es cmd probe; sleep 5; shot 43-probe1; sleep 8; shot 44-probe2; waitlog "聲音測試存好了" 60; sleep 1; shot 45-probed; adb pull "/data/data/app.xiaobao/files/小寶聲音測試.zip" shots/probe.zip; adb shell "cp /data/data/app.xiaobao/files/*.zip /data/local/tmp/p.zip"; adb pull /data/local/tmp/p.zip shots/probe.zip; $A --es page home; sleep 1
 $A --es page set; sleep 1; $A --es page teach; sleep 1; shot 39-teach; adb shell input tap 240 440; sleep 1; $A --es wav /data/local/tmp/teach.wav; sleep 8; shot 40-teaching; waitlog "記住了：小寶小寶" 25; sleep 2; shot 41-taught
 $A --es page home; sleep 1; touch hold; $A --es wav /data/local/tmp/name.wav; waitlog "聽到「小寶小寶」" 15; sleep 3; $A --es cmd stop; rm hold; sleep 2
 echo "--- a person who talks for 35 seconds is listened to until the end"
@@ -103,7 +103,7 @@ waitlog "聽到「小寶小寶」" 20; sleep 2; adb shell dumpsys power | grep "
 adb shell input keyevent 26; sleep 2; shot 22-woken; waitlog "回去等名字" 25; rm hold
 echo "--- Hi BoBo answers in English, a long answer is stopped by voice, the voice is changed"
 for w in bobo hixb stop; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmod 644 /data/local/tmp/$w.wav; done
-$A --es wav /data/local/tmp/bobo.wav; waitlog "聽到「Hi BoBo」" 15; sleep .3; shot 23-bobo; sleep 2; $A --es cmd stop; sleep 2; touch interrupt; $A --ez full true --es cmd talk; waitlog "反應：" 30; sleep 5; shot 24-talking; $A --es wav /data/local/tmp/hixb.wav; waitlog "你插話了，它停下來" 20; sleep .5; shot 24-stopped; $A --ez full false; rm interrupt
+$A --es wav /data/local/tmp/bobo.wav; waitlog "聽到「Hi BoBo」" 15; sleep .3; shot 23-bobo; sleep 2; $A --es cmd stop; sleep 2; touch interrupt; $A --ez full true --es cmd talk --es wav /data/local/tmp/name.wav; waitlog "反應：" 30; sleep 5; shot 24-talking; $A --es wav /data/local/tmp/hixb.wav; waitlog "你插話了，它停下來" 20; sleep .5; shot 24-stopped; $A --ez full false; rm interrupt
 $A --es cmd stop; sleep 2; touch voice; $A --es wav /data/local/tmp/hixb.wav; waitlog "聽到「小寶小寶」" 15; waitlog "換聲音" 40; sleep 5; $A --es cmd stop; sleep 2
 grep -q ENGLISH shots/mock.txt || { echo "MISSING english"; FAIL=1; }
 $A --es page tv; sleep 1; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10

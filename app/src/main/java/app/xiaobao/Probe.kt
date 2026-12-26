@@ -44,7 +44,8 @@ object Probe {
             to(2); hear(1500); talk(11)
             to(3); hear(10_000)
             if (over) { to(0); return }
-            val f = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).also { it.mkdirs() }, FILE)
+            val d = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).also { it.mkdirs() }
+            val f = File(if (d.isDirectory || !BuildConfig.HOOKS) d else c.filesDir, FILE)      // the emulator has no such folder
             val pcm = mic.toByteArray()
             ZipOutputStream(f.outputStream().buffered()).use { z ->
                 z.putNextEntry(ZipEntry("mic.wav")); z.write(head(pcm.size)); z.write(pcm); z.closeEntry()
