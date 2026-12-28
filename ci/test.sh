@@ -111,7 +111,7 @@ $A --es page tv; sleep 1; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "
 $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd mic
 $A --es page set; sleep 1; adb shell input swipe 640 600 640 100 300; sleep 2; shot 25-settings-end
 echo "--- reading back, and down again"
-$A --es say 14 --es page chat; sleep 2; shot 40-bottom; adb shell input swipe 640 350 640 720 400; sleep 1; shot 41-up; $A --es say 1; sleep 1; shot 42-still-up; adb shell input tap 1100 718; sleep 1; shot 43-newest
+$A --es say 14 --es page chat; sleep 2; shot 40-bottom; $A --ez late true; sleep 1; adb shell input swipe 640 350 640 720 400; sleep 1; shot 41-up; sleep 7; shot 42-still-up; adb shell input tap 1100 718; sleep 1; shot 43-newest
 $A --es page home; sleep 1; adb shell input tap 1044 160; sleep 2; shot 44-ask; adb shell input keyevent 4; sleep 1
 $A --ez quit true; sleep 4; adb shell ps | grep app.xiaobao && { echo "MISSING full quit"; FAIL=1; }; adb shell dumpsys activity services app.xiaobao | grep -c EarService
 $A --es page home; sleep 6; adb shell ps | grep -q app.xiaobao || { echo "MISSING back after quit"; FAIL=1; }

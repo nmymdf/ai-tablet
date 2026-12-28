@@ -290,7 +290,11 @@ class Tv private constructor(private val c: Context) {
         throw IllegalStateException(if (no) "電視沒有接受小寶的連線，過一下再試" else ASK)
     }
     /** Orders are only for a TV that is on: 小寶 never wakes it, that upsets its WiFi. */
-    private fun awake() { ready(); if (!until(1500) { on }) throw IllegalStateException(ASK) }
+    private fun awake() {
+        ready(); if (until(1500) { on }) return
+        drop(); ready()                                 // an old connection may have missed that somebody switched it on
+        if (!until(1500) { on }) throw IllegalStateException(ASK)
+    }
 
     // where the highlight probably is; the TV does not tell, so every arrow key is counted
     private var row = 0; private var col = 0; private var backRow = 0; private var backCol = 0

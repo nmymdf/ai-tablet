@@ -76,6 +76,7 @@ class MainActivity : Activity() {
                 Thread { Core.log("TOOL $n → " + Tools.run(this, n, org.json.JSONObject(a)).toString().take(700)) }.start() }
             if (i.getBooleanExtra("pick", false)) found.values.firstOrNull()?.let { pick(it) }
             i.getStringExtra("yt")?.let { prefs.yt = it }
+            if (i.hasExtra("late")) Core.main.postDelayed({ Core.endTurn(); Core.say(false, "這是新的一句，你還在上面看，畫面不應該跳走。") }, 6000)
             i.getStringExtra("say")?.let { for (k in 1..it.toInt()) { Core.endTurn(); Core.say(k % 2 == 1, if (k % 2 == 1) "第 $k 句，明天會下雨嗎？" else "第 $k 句，明天多雲，下午可能有短暫陣雨，出門帶把傘比較安心，晚上就會停。") } }
             i.getStringExtra("digits")?.let { it.forEach { k -> digit(k) } }
             i.getStringExtra("code")?.let { it.forEach { k -> type(k) } }
@@ -241,8 +242,9 @@ class MainActivity : Activity() {
     private fun askQuit() {
         AlertDialog.Builder(this).setTitle("要完全關閉小寶嗎？").setMessage("關了以後喊名字不會回應，螢幕熄了要按平板的開關鍵才會亮。\n要再用小寶，點「小寶」的圖示。")
             .setPositiveButton("完全關閉") { _, _ -> quit() }.setNegativeButton("取消", null).show().also { d ->
-                d.findViewById<TextView>(android.R.id.message)?.textSize = 24f
-                listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE).forEach { b -> d.getButton(b).textSize = 28f } }
+                d.findViewById<TextView>(android.R.id.message)?.textSize = 26f
+                d.findViewById<TextView>(resources.getIdentifier("alertTitle", "id", "android"))?.textSize = 32f
+                listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE).forEach { b -> d.getButton(b).textSize = 32f } }
     }
 
     private fun alerting() = Power.alert.isNotEmpty() && !live()
