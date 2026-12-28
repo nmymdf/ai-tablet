@@ -117,7 +117,7 @@ echo "--- the WiFi says connected but nothing comes in"
 $A --es net stuck --es ws ws://10.255.255.1:9; sleep 1; $A --es cmd talk; waitlog "把它關掉再打開" 30; shot 47-wifi; waitlog "WiFi 重開好了" 20; sleep 3; shot 48-back; $A --es cmd stop; sleep 2
 $A --es net ok --es ws ws://10.255.255.1:9; sleep 1; $A --es cmd talk; waitlog "網路是好的，但 Google 沒有回應" 30; sleep 1; shot 49-google
 $A --es net dead; sleep 1; $A --es cmd talk; waitlog "對話中止：WiFi 連著，但收不到資料" 40; sleep 1; shot 50-stuck
-$A --es net stop; $A --es cmd talk; sleep 13; $A --es cmd stop; sleep 4; shot 51-stopped; $A --es net ""; sleep 1; $A --ez wifi true; waitlog "WIFI renew" 60; $A --es ws ws://10.0.2.2:8765; sleep 1
+$A --es net dead; $A --es cmd talk; sleep 13; $A --es cmd stop; waitlog "按了停止" 8; shot 51-stopped; $A --es net real; sleep 1; $A --ez wifi true; waitlog "WIFI renew" 60; adb shell dumpsys wifi | head -3; $A --es ws ws://10.0.2.2:8765; sleep 1
 adb logcat -d -s xiaobao:I | grep -aE "WIFI|WiFi" | tail -14
 $A --ez quit true; sleep 4; adb shell ps | grep app.xiaobao && { echo "MISSING full quit"; FAIL=1; }; adb shell dumpsys activity services app.xiaobao | grep -c EarService
 $A --es page home; sleep 6; adb shell ps | grep -q app.xiaobao || { echo "MISSING back after quit"; FAIL=1; }

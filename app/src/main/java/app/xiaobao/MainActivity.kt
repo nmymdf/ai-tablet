@@ -70,7 +70,7 @@ class MainActivity : Activity() {
         i.getStringExtra("key")?.takeIf { it.isNotBlank() }?.let { prefs.key = it; prefs.model = ""; Core.log("收到電腦傳來的金鑰"); i.removeExtra("key"); Voice.prepare(this) }
         if (BuildConfig.HOOKS) {
             i.getStringExtra("ws")?.let { prefs.ws = it }
-            i.getStringExtra("net")?.let { Net.fake = it }
+            i.getStringExtra("net")?.let { Net.fake = if (it == "real") "" else it; Net.renewedAt = 0 }
             if (i.getBooleanExtra("wifi", false)) Thread { Core.log("WIFI connected=${Net.connected(this)} answers=${Net.answers()}"); Core.log("WIFI renew=${Net.renew(this)}") }.start()
             i.getStringExtra("wav")?.let { EarService.testWav = it }
             i.getStringExtra("page")?.let { page = it; openTv(); if (u != 1f) draw(true) }
@@ -282,7 +282,18 @@ class MainActivity : Activity() {
                 chatSeen = chatSeen + (m to v); changed = true
             }
         }
-        if (changed && follow) chatScroll?.let { s -> s.post { val y = box.height - s.height; if (y > s.scrollY) s.scrollTo(0, y) } }
+        if (rest()) changed = true
+        if (changed && follow) chatScroll?.let { s -> s.post { val y = (s.getChildAt(0)?.height ?: 0) - s.height; if (y > s.scrollY) s.scrollTo(0, y) } }
+    }
+
+    /** Below the last words while nobody is listening: how to go on. True when it has just appeared. */
+    private var hint: TextView? = null
+    private fun rest(): Boolean {
+        val v = hint ?: return false
+        val t = when (Core.st) { St.IDLE -> "喊「Hi 小寶」，或點左上角，再繼續聊"; St.OFF -> "麥克風關著，點左上角就會打開"; else -> "" }
+        if (v.text.toString() == t) return false
+        v.text = t; v.visibility = if (t.isEmpty()) View.GONE else View.VISIBLE
+        return t.isNotEmpty()
     }
 
     /** What is going on, and what a touch on it does. Changes in place. */
@@ -325,13 +336,15 @@ class MainActivity : Activity() {
         sc.addView(col {
             if (Core.note.isNotBlank()) addView(text(Core.note, 44, true).apply { gravity = Gravity.CENTER; setTextColor(gold) }, lp(-1, -2, t = 40))
             if (Core.msgs.isEmpty() && Core.note.isBlank() && !live()) addView(text("想問什麼都可以，中文、英文都行", 40, false).apply { gravity = Gravity.CENTER; setTextColor(soft) }, lp(-1, -2, t = 220))
-            chatBox = this; chatSeen = emptyList()
+            addView(col { chatBox = this; chatSeen = emptyList() }, lp(-1, -2))
+            hint = text("", 38, true).apply { gravity = Gravity.CENTER; setTextColor(gold); visibility = View.GONE; setPadding(0, 0, 0, px(12)) }
+            addView(hint, lp(-1, -2, t = 36))
         }, FrameLayout.LayoutParams(-1, -2))
         addView(FrameLayout(this@MainActivity).apply {
             addView(sc, FrameLayout.LayoutParams(-1, -1))
             newest = text("↓ 回到最新", 40, true).apply {
                 gravity = Gravity.CENTER; setLineSpacing(0f, 1f); setTextColor(navy); background = press(gold, 46); visibility = View.GONE; isClickable = true
-                setOnClickListener { stay(true); sc.scrollTo(0, maxOf(0, (chatBox?.height ?: 0) - sc.height)) }
+                setOnClickListener { stay(true); sc.scrollTo(0, maxOf(0, (sc.getChildAt(0)?.height ?: 0) - sc.height)) }
             }
             addView(newest, FrameLayout.LayoutParams(px(290), px(92), Gravity.END or Gravity.BOTTOM))
         }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(8) })

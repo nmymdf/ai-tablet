@@ -15,7 +15,7 @@ object Net {
     const val GOOGLE = "網路是好的，但 Google 沒有回應，請過一下再試"
     const val OFF = "平板沒有連上 WiFi"
     @Volatile var fake = ""                    // emulator test only
-    private var renewedAt = 0L
+    @Volatile var renewedAt = 0L; internal set
 
     private fun wm(c: Context) = c.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
     private fun mark(c: Context) = c.applicationContext.getSharedPreferences("net", Context.MODE_PRIVATE)
