@@ -70,6 +70,8 @@ class MainActivity : Activity() {
         i.getStringExtra("key")?.takeIf { it.isNotBlank() }?.let { prefs.key = it; prefs.model = ""; Core.log("收到電腦傳來的金鑰"); i.removeExtra("key"); Voice.prepare(this) }
         if (BuildConfig.HOOKS) {
             i.getStringExtra("ws")?.let { prefs.ws = it }
+            i.getStringExtra("net")?.let { Net.fake = it }
+            if (i.getBooleanExtra("wifi", false)) Thread { Core.log("WIFI connected=${Net.connected(this)} answers=${Net.answers()}"); Core.log("WIFI renew=${Net.renew(this)}") }.start()
             i.getStringExtra("wav")?.let { EarService.testWav = it }
             i.getStringExtra("page")?.let { page = it; openTv(); if (u != 1f) draw(true) }
             i.getStringExtra("tool")?.let { n -> val a = i.getStringExtra("args") ?: "{}"

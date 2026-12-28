@@ -107,7 +107,7 @@ class Live(private val c: Context, private val player: Player, private val hello
             low.contains("quota") || low.contains("exhausted") || low.contains("429") -> "今天的免費額度用完了，請明天再試"
             low.contains("api key") || low.contains("api_key") || low.contains("403") || low.contains("permission") -> "Gemini 金鑰不對，請到設定重新輸入"
             low.contains("certif") || low.contains("trust anchor") || low.contains("ssl") -> "安全連線失敗，請檢查平板的日期時間對不對"
-            low.contains("resolve") || low.contains("connect") || low.contains("timeout") || low.contains("network") -> "連不上網路，請檢查 WiFi"
+            low.contains("resolve") || low.contains("connect") || low.contains("timeout") || low.contains("network") -> Net.DOWN
             else -> "連線失敗：$m"
         }
     }

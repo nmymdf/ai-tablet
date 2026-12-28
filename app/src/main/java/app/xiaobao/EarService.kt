@@ -68,6 +68,7 @@ class EarService : Service() {
                 startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
         }
         run = true
+        if (!prefs.quit) Net.check(this)
         if (!prefs.quit) Yt.get(this).start()
         if (!prefs.quit) Voice.prepare(this)
         loop = Thread({ main() }, "ear").also { it.start() }
@@ -226,10 +227,25 @@ class EarService : Service() {
         }
 
         var wordMs = 0L; var wordN = 0
+        var rescued = false                       // once in every conversation
+
+        /** Nothing comes in although the WiFi says it is connected. Returns what to tell him, or null when it works again. */
+        fun rescue(): String? {
+            rescued = true
+            live?.close(); player.stop(); Core.doing = "檢查網路…"; Core.st = St.SPEAK; Core.changed()
+            val stop = { !run || want == STOP || want == MIC }
+            try {
+                if (!Net.connected(this)) return Net.OFF
+                if (Net.answers(stop = stop)) return Net.GOOGLE
+                if (stop()) return ""
+                Core.doing = "重開 WiFi…"; Core.changed()
+                return if (Net.renew(this, stop)) null else if (stop()) "" else if (Net.connected(this)) Net.STUCK else Net.OFF
+            } finally { Core.doing = "" }
+        }
 
         fun wake(touch: Boolean) {
             Core.en = !touch && ww?.word == "BoBo"
-            fromTouch = touch; woke = System.currentTimeMillis(); heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
+            rescued = false; fromTouch = touch; woke = System.currentTimeMillis(); heardAt = woke; decide = 5; loud = 0; held.clear(); failText = null
             turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
             Thread { tv.look() }.also { it.isDaemon = true }.start()      // ready before the command comes
             player.warmUp(); Yt.get(this).start()
@@ -296,7 +312,16 @@ class EarService : Service() {
                 // ---- in a conversation
                 val bad = failText
                 if (bad != null) {
-                    failText = null; Core.note = bad; finish("對話中止：$bad")
+                    failText = null
+                    val say = if (bad == Net.DOWN && !rescued) rescue() else if (bad == Net.DOWN) Net.STUCK else bad
+                    if (say == null) {                                  // on again: "I'm here", and he can ask once more
+                        closeMic(); woke = System.currentTimeMillis(); heardAt = woke + 5_000; decide = 1; loud = 0; held.clear(); turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false; fromTouch = true
+                        Core.st = St.LISTEN
+                        live = Live(this, player) { m -> failText = m }.also { it.start() }; Core.changed()
+                        continue
+                    }
+                    if (say.isEmpty()) { finish("按了停止"); continue }
+                    Core.note = say; finish("對話中止：$say")
                     Voice.play(this, player, "sorry")
                     continue
                 }
