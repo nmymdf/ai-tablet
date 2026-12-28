@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private val blue = Color.parseColor("#1F5FD0"); private val rust = Color.parseColor("#A8480F")
     private val green = Color.parseColor("#0C6B4A"); private val line = Color.parseColor("#5D76A8")
     private val gold = Color.parseColor("#F0C04A"); private val soft = Color.parseColor("#B9C8E6")
+    private val red = Color.parseColor("#A3202B")
 
     @Suppress("DEPRECATION")
     override fun onCreate(b: Bundle?) {
@@ -75,6 +76,7 @@ class MainActivity : Activity() {
                 Thread { Core.log("TOOL $n → " + Tools.run(this, n, org.json.JSONObject(a)).toString().take(700)) }.start() }
             if (i.getBooleanExtra("pick", false)) found.values.firstOrNull()?.let { pick(it) }
             i.getStringExtra("yt")?.let { prefs.yt = it }
+            i.getStringExtra("say")?.let { for (k in 1..it.toInt()) { Core.endTurn(); Core.say(k % 2 == 1, if (k % 2 == 1) "第 $k 句，明天會下雨嗎？" else "第 $k 句，明天多雲，下午可能有短暫陣雨，出門帶把傘比較安心，晚上就會停。") } }
             i.getStringExtra("digits")?.let { it.forEach { k -> digit(k) } }
             i.getStringExtra("code")?.let { it.forEach { k -> type(k) } }
             if (i.hasExtra("hour")) Power.testHour = i.getIntExtra("hour", -1)
@@ -105,7 +107,7 @@ class MainActivity : Activity() {
     private val found = LinkedHashMap<String, Tv.Found>()
     private var pairing: Tv.Found? = null
     private var code = ""
-    private var ret = ""                       // the page to return to after a spoken command
+    private var leftAt = 0L                    // when he left the conversation; it ends a moment later
 
     /** TV work happens in order, off the screen's own thread. */
     private fun tvDo(wait: String = "", done: () -> Unit = {}, f: () -> String) {
@@ -149,7 +151,7 @@ class MainActivity : Activity() {
     }
 
     private fun live() = Core.st == St.LISTEN || Core.st == St.SPEAK
-    private fun go(p: String) { if (live() && p != "chat") EarService.send(this, EarService.STOP); page = p; ret = ""; Core.note = ""; tvNote = ""; if (p != "tv" && p != "pad") leaveTv() else openTv(); draw(true) }
+    private fun go(p: String) { if (live() && p != "chat") { EarService.send(this, EarService.STOP); leftAt = System.currentTimeMillis() }; page = p; Core.note = ""; tvNote = ""; if (p != "tv" && p != "pad") leaveTv() else openTv(); draw(true) }
     private fun leaveTv() { tv.stopFind(); if (pairing != null) { pairing = null; code = ""; work.execute { tv.pairStop() } } }
 
     // ---------------------------------------------------------------- pages
@@ -157,7 +159,7 @@ class MainActivity : Activity() {
     /** Two taps on an empty place close the screen, two taps on the dark screen open it again. */
     private val taps by lazy { GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDoubleTap(e: MotionEvent): Boolean {
-            if (Core.dark) Core.onDark?.invoke(false) else if (!button(root, e.rawX.toInt(), e.rawY.toInt())) Core.onDark?.invoke(true)
+            if (System.currentTimeMillis() - hushAt < 1500) {} else if (Core.dark) Core.onDark?.invoke(false) else if (!button(root, e.rawX.toInt(), e.rawY.toInt())) Core.onDark?.invoke(true)
             return true
         }
     }) }
@@ -171,10 +173,16 @@ class MainActivity : Activity() {
             if (e.action == MotionEvent.ACTION_UP) { Power.snooze(); draw(true) }
             return true
         }
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) { downX = e.rawX; downY = e.rawY; downTalk = Core.st == St.SPEAK }
+        else if (e.actionMasked == MotionEvent.ACTION_UP && downTalk && Math.hypot((e.rawX - downX).toDouble(), (e.rawY - downY).toDouble()) < 40 * u &&
+            (Core.dark || !button(root, e.rawX.toInt(), e.rawY.toInt()))) hush()        // a touch, not a swipe
         val was = Core.dark
         taps.onTouchEvent(e)
         return if (was || Core.dark) true else super.dispatchTouchEvent(e)
     }
+    private var downX = 0f; private var downY = 0f; private var downTalk = false
+    private var hushAt = 0L                    // he may tap several times in a hurry: that is still one "stop"
+    private fun hush() { hushAt = System.currentTimeMillis(); if (Core.st == St.SPEAK) EarService.send(this, EarService.HUSH) }
     private var dim = false
     private fun light() {
         if (dim == Core.dark) return
@@ -186,10 +194,10 @@ class MainActivity : Activity() {
     private fun draw(force: Boolean) {
         light()
         if (Core.dark) { if (shown != "dark") { shown = "dark"; root.removeAllViews(); root.setBackgroundColor(Color.BLACK) }; return }
-        if (live() && page != "chat") { ret = if (page == "tv" || page == "pad") page else ""; page = "chat" }
-        else if (!live() && page == "chat" && ret.isNotEmpty() && Core.note.isBlank()) { page = ret; ret = "" }
+        if (!live()) leftAt = 0
+        else if (page != "chat" && System.currentTimeMillis() - leftAt > 2000) page = "chat"      // and it stays there until he goes home
         val sig = if (alerting()) "a${Power.alert}${Power.pct}" else when (page) {
-            "chat" -> "c${Core.st}${Core.doing}${Core.note}${Core.msgs.isEmpty()}"
+            "chat" -> "c${Core.note}${!live() && Core.msgs.isEmpty()}"
             "set" -> "s"
             "yt" -> "y$digits$tvNote"
             "voice" -> "v$pickEn$voiceNote${prefs.voice}${prefs.voiceEn}"
@@ -202,24 +210,39 @@ class MainActivity : Activity() {
         if (BuildConfig.HOOKS && page == "chat") Core.main.post { android.util.Log.i("xiaobao", "REDRAW $sig") }
         if (root.width == 0) return
         root.removeAllViews()
-        val v = if (alerting()) battery() else when (page) { "chat" -> if (Core.st == St.LISTEN && Core.msgs.isEmpty()) here() else chat(); "tv" -> if (tv.paired) remote() else if (pairing != null) codePad() else pickTv(); "pad" -> remote(true); "set" -> settings(); "voice" -> voices(); "yt" -> youtubeCode(); else -> home() }
-        root.setBackgroundColor(if (alerting()) (if (Power.alert == "low") rust else green) else if (Core.st == St.LISTEN) green else navy)
+        val v = if (alerting()) battery() else when (page) { "chat" -> chat(); "tv" -> if (tv.paired) remote() else if (pairing != null) codePad() else pickTv(); "pad" -> remote(true); "set" -> settings(); "voice" -> voices(); "yt" -> youtubeCode(); else -> home() }
+        root.setBackgroundColor(if (alerting()) (if (Power.alert == "low") rust else green) else navy)
         root.addView(v, FrameLayout.LayoutParams((1280 * u).toInt(), (800 * u).toInt(), Gravity.CENTER))
     }
 
-    private fun home(): View = frame {
+    private fun home(): View = wide {
         addView(row {
             addView(text(when { Core.note.isNotBlank() -> Core.note; Core.st == St.OFF -> "麥克風關著，喊我聽不到"
-                !Core.kwsReady -> "小寶準備中…"; else -> "喊「Hi 小寶」，我就來" }, if (Core.note.isNotBlank()) 36 else 48, true).apply { maxLines = 2 },
+                !Core.kwsReady -> "小寶準備中…"; else -> "喊「Hi 小寶」，我就來" }, if (Core.note.isNotBlank()) 34 else 48, true).apply { maxLines = 2 },
                 LinearLayout.LayoutParams(0, -2, 1f))
-            addView(outline(if (Core.st == St.OFF) "開麥克風" else "關麥克風", if (Core.st == St.OFF) rust else navy) { EarService.send(this@MainActivity, EarService.MIC) }, lp(-2, 72, l = 20))
-            addView(outline("關螢幕") { Core.onDark?.invoke(true) }, lp(-2, 72, l = 20))
-            addView(outline("設定") { go("set") }, lp(-2, 72, l = 20))
-        }, lp(-1, 72))
-        addView(row {
-            addView(card("聊天", "跟 AI 說話", blue, "chat") { go("chat") }, LinearLayout.LayoutParams(0, -1, 1f))
-            addView(card("電視", if (prefs.tvPin.isBlank()) "點這裡連接電視" else "用說的，或按遙控器", rust, "tv") { go("tv") }, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = px(32) })
-        }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(28); bottomMargin = px(28) })
+            addView(author(36), lp(-2, -2, l = 20))
+        }, lp(-1, 76))
+        addView(LinearLayout(this@MainActivity).apply {
+            addView(card("聊天", "", blue, "chat") { go("chat") }, LinearLayout.LayoutParams(0, -1, 1f))
+            addView(card("電視", if (prefs.tvPin.isBlank()) "點這裡連接電視" else "", rust, "tv") { go("tv") }, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = px(28) })
+            addView(col {
+                val off = Core.st == St.OFF
+                fun side(t: String, bg: Int, edge: Int, first: Boolean = false, f: () -> Unit) = addView(text(t, 56, true).apply {
+                    gravity = Gravity.CENTER; setLineSpacing(0f, 1f); background = press(bg, 32, edge); isClickable = true; contentDescription = t; setOnClickListener { f() }
+                }, LinearLayout.LayoutParams(-1, 0, 1f).apply { if (!first) topMargin = px(20) })
+                side("完全關閉", red, red, true) { askQuit() }
+                side(if (off) "開麥克風" else "關麥克風", if (off) green else panel, if (off) green else line) { EarService.send(this@MainActivity, EarService.MIC) }
+                side("關螢幕", panel, line) { Core.onDark?.invoke(true) }
+                side("設定", panel, line) { go("set") }
+            }, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = px(28) })
+        }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(24) })
+    }
+
+    private fun askQuit() {
+        AlertDialog.Builder(this).setTitle("要完全關閉小寶嗎？").setMessage("關了以後喊名字不會回應，螢幕熄了要按平板的開關鍵才會亮。\n要再用小寶，點「小寶」的圖示。")
+            .setPositiveButton("完全關閉") { _, _ -> quit() }.setNegativeButton("取消", null).show().also { d ->
+                d.findViewById<TextView>(android.R.id.message)?.textSize = 24f
+                listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE).forEach { b -> d.getButton(b).textSize = 28f } }
     }
 
     private fun alerting() = Power.alert.isNotEmpty() && !live()
@@ -234,25 +257,13 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
-    private fun here(): View = frame {
-        addView(col {
-            gravity = Gravity.CENTER
-            addView(Icon(this@MainActivity, "mic"), lp(180, 180))
-            addView(text(if (Core.en) "I'm here" else "我在", 150, true).apply { gravity = Gravity.CENTER }, lp(-1, -2))
-            addView(text(if (Core.en) "Listening" else "正在聽", 52, true).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 10))
-            addView(row {
-                gravity = Gravity.CENTER
-                addView(outline("停止", green, Color.WHITE, 40, 64) { EarService.send(this@MainActivity, EarService.STOP) }, lp(300, 96))
-                addView(outline("關螢幕", green, Color.WHITE, 40, 40) { Core.onDark?.invoke(true) }, lp(300, 96, l = 32))
-            }, lp(-1, 96, t = 36))
-        }, LinearLayout.LayoutParams(-1, 0, 1f))
-    }
-
     private var chatBox: LinearLayout? = null; private var chatScroll: ScrollView? = null
     private var chatSeen: List<Pair<Msg, TextView>> = emptyList()
     /** Lets the words grow in their own bubble; the rest of the screen stands still. */
     private fun talk() {
-        val box = chatBox ?: return; val now = Core.msgs.takeLast(8)
+        status()
+        val box = chatBox ?: return; val now = Core.msgs.toList()
+        if (now.isEmpty()) stay(true)
         while (chatSeen.isNotEmpty() && chatSeen.first().first !== now.firstOrNull()) { box.removeView(chatSeen.first().second); chatSeen = chatSeen.drop(1) }
         var changed = false
         now.forEachIndexed { i, m ->
@@ -267,30 +278,60 @@ class MainActivity : Activity() {
                 chatSeen = chatSeen + (m to v); changed = true
             }
         }
-        if (changed) chatScroll?.let { s -> s.post { val y = box.height - s.height; if (y > s.scrollY) s.scrollTo(0, y) } }
+        if (changed && follow) chatScroll?.let { s -> s.post { val y = box.height - s.height; if (y > s.scrollY) s.scrollTo(0, y) } }
     }
 
-    private fun chat(): View = frame {
-        addView(header("聊天").apply {
-            addView(outline("關螢幕", if (Core.st == St.LISTEN) green else navy) { Core.onDark?.invoke(true) }, FrameLayout.LayoutParams(px(200), -1, Gravity.END))
-        }, lp(-1, 72))
-        val sc = ScrollView(this@MainActivity).apply { isVerticalScrollBarEnabled = false }
+    /** What is going on, and what a touch on it does. Changes in place. */
+    private var pill: TextView? = null; private var pillAt = 0L
+    private fun status() {
+        val v = pill ?: return
+        val t = when (Core.st) { St.LISTEN -> "正在聽"; St.SPEAK -> Core.doing.ifBlank { "按一下就停" }; else -> "點我說話" }
+        if (v.text.toString() == t) return
+        v.text = t; v.contentDescription = t; pillAt = System.currentTimeMillis()
+        v.background = when (Core.st) { St.LISTEN -> press(green, 24, green); St.SPEAK -> press(panel, 24, gold); else -> press(blue, 24, blue) }
+    }
+    private fun pillTouched() {
+        val now = System.currentTimeMillis()
+        if (Core.st == St.SPEAK) hush()
+        else if (!live()) EarService.send(this, EarService.TALK)
+        else if (now - hushAt > 1500 && now - pillAt > 800) EarService.send(this, EarService.STOP)      // it said "stop" a moment ago: that is what he meant
+    }
+
+    /** Follows the newest words, unless he has gone up to read. */
+    private var follow = true; private var newest: View? = null
+    private fun stay(b: Boolean) { follow = b; newest?.visibility = if (b) View.GONE else View.VISIBLE }
+    private inner class Talk : ScrollView(this@MainActivity) {
+        override fun onScrollChanged(l: Int, t: Int, ol: Int, ot: Int) {
+            super.onScrollChanged(l, t, ol, ot)
+            val below = (getChildAt(0)?.height ?: 0) - height - t
+            if (below < px(40)) { if (!follow) stay(true) } else if (t < ot && follow) stay(false)
+        }
+    }
+
+    private fun chat(): View = wide {
+        fun small(t: String, f: () -> Unit) = outline(t, panel, line, 38, 0) { f() }
+        addView(row {
+            pill = outline("", blue, blue, 38, 0) { pillTouched() }
+            addView(pill, lp(270, -1))
+            addView(small("回主畫面") { go("home") }, lp(200, -1, l = 20))
+            addView(small("關螢幕") { Core.onDark?.invoke(true) }, lp(200, -1, l = 20))
+            addView(author(36).apply { gravity = Gravity.END }, LinearLayout.LayoutParams(0, -2, 1f))
+        }, lp(-1, 92))
+        val sc = Talk().apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
         sc.addView(col {
             if (Core.note.isNotBlank()) addView(text(Core.note, 44, true).apply { gravity = Gravity.CENTER; setTextColor(gold) }, lp(-1, -2, t = 40))
-            if (Core.msgs.isEmpty() && Core.note.isBlank()) addView(text("想問什麼都可以，中文、英文都行", 40, false).apply { gravity = Gravity.CENTER; setTextColor(soft) }, lp(-1, -2, t = 150))
+            if (Core.msgs.isEmpty() && Core.note.isBlank() && !live()) addView(text("想問什麼都可以，中文、英文都行", 40, false).apply { gravity = Gravity.CENTER; setTextColor(soft) }, lp(-1, -2, t = 220))
             chatBox = this; chatSeen = emptyList()
         }, FrameLayout.LayoutParams(-1, -2))
-        addView(sc, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(16); bottomMargin = px(24) })
-        chatScroll = sc; talk()
-        val t = when (Core.st) { St.LISTEN -> "正在聽（點這裡停止）"; St.SPEAK -> if (Core.doing.isNotBlank()) Core.doing else "小寶在說話（點這裡停止）"; else -> "喊「Hi 小寶」，或點這裡說話" }
-        addView(row {
-            gravity = Gravity.CENTER
-            background = press(if (Core.st == St.LISTEN) Color.parseColor("#094F37") else if (Core.st == St.SPEAK) panel else blue, 36)
-            isClickable = true; contentDescription = t
-            setOnClickListener { EarService.send(this@MainActivity, if (live()) EarService.STOP else EarService.TALK) }
-            addView(Icon(this@MainActivity, "mic"), lp(60, 60))
-            addView(text(t, 44, true), lp(-2, -2, l = 24))
-        }, lp(-1, 112, b = 20))
+        addView(FrameLayout(this@MainActivity).apply {
+            addView(sc, FrameLayout.LayoutParams(-1, -1))
+            newest = text("↓ 回到最新", 40, true).apply {
+                gravity = Gravity.CENTER; setLineSpacing(0f, 1f); setTextColor(navy); background = press(gold, 46); visibility = View.GONE; isClickable = true
+                setOnClickListener { stay(true); sc.scrollTo(0, maxOf(0, (chatBox?.height ?: 0) - sc.height)) }
+            }
+            addView(newest, FrameLayout.LayoutParams(px(290), px(92), Gravity.END or Gravity.BOTTOM))
+        }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(8) })
+        chatScroll = sc; stay(true); talk()
     }
 
     /** The remote control: talking on the left, the most used keys on the right. */
@@ -308,14 +349,13 @@ class MainActivity : Activity() {
                 tvLine = text(line(), 34, tvNote.isNotBlank()).apply { gravity = Gravity.CENTER; setPadding(px(20), 0, px(20), 0) }
                 addView(tvLine, lp(-1, 130, t = 20))
             }, lp(440, -1))
-            val power = !(tv.linked && tv.on)
             fun k(t: String, c: Int) = Key(t) { tvDo { tv.key(c); "" } }
             fun app(t: String, n: String) = Key(t) { tvDo("正在打開 $t…") { tv.app(n); "" } }
             val soft = k("小聲", Tv.SOFT).also { it.hold = true }; val loud = k("大聲", Tv.LOUD).also { it.hold = true }
             addView(grid(3, if (arrows) listOf(k("返回", Tv.BACK), k("上", Tv.UP).also { it.hold = true }, k("電視主頁", Tv.HOME), k("左", Tv.LEFT).also { it.hold = true }, k("Enter", Tv.OK).also { it.color = blue },
                 k("右", Tv.RIGHT).also { it.hold = true }, soft, k("下", Tv.DOWN).also { it.hold = true }, loud, k("倒轉", Tv.REW), k("暫停", Tv.PAUSE), k("快轉", Tv.FWD)) else listOf(app("Netflix", "netflix"), app("YouTube", "youtube"), app("Apple TV", "appletv"), soft, k("暫停", Tv.PAUSE), loud,
                 k("返回", Tv.BACK), k("Enter", Tv.OK).also { it.color = blue }, Key("方向鍵") { go("pad") },
-                Key("略過廣告") { tvDo { if (!Yt.get(this@MainActivity).skip()) tv.key(Tv.OK); "" } }, k("靜音", Tv.MUTE), Key(if (power) "開電視" else "關電視") { tvDo(if (power) "正在開電視…" else "正在關電視…") { tv.power(power) } }), 40),
+                Key("略過廣告") { tvDo { if (!Yt.get(this@MainActivity).skip()) tv.key(Tv.OK); "" } }, k("靜音", Tv.MUTE), Key("關電視") { tvDo("正在關電視…") { tv.off() } }), 40),
                 LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = px(32) })
         }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = px(28); bottomMargin = px(28) })
     }
@@ -494,11 +534,7 @@ class MainActivity : Activity() {
             }
             item("完全關閉") {
                 addView(text("不聽、不耗電，點圖示再打開", 32, false).apply { setTextColor(soft) }, LinearLayout.LayoutParams(0, -2, 1f))
-                addView(outline("完全關閉小寶", rust) {
-                    AlertDialog.Builder(this@MainActivity).setTitle("要完全關閉小寶嗎？").setMessage("關了以後喊名字不會回應，重新開機也不會自己打開。\n要用時點小寶的圖示就好。")
-                        .setPositiveButton("完全關閉") { _, _ -> quit() }.setNegativeButton("取消", null).show().also { d ->
-                            listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE).forEach { b -> d.getButton(b).textSize = 24f } }
-                }, lp(-2, 72))
+                addView(outline("完全關閉小寶", red) { askQuit() }, lp(-2, 72))
             }
             addView(text("最近的紀錄（有問題時拍給 Claude 看）", 34, true), lp(-1, -2, t = 24))
             addView(text("聽名字用了 ${Core.load}% 的力氣\n" + synchronized(Core.logs) { Core.logs.toList().takeLast(25).reversed().joinToString("\n") }, 28, false).apply { setTextColor(soft) }, lp(-1, -2, t = 8))
@@ -515,15 +551,18 @@ class MainActivity : Activity() {
     private fun col(f: LinearLayout.() -> Unit) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; f() }
     private fun row(f: LinearLayout.() -> Unit) = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; f() }
 
+    private fun author(size: Int) = text("作者：ArchieKUO　v${BuildConfig.VERSION_NAME}", size, true).apply {
+        gravity = Gravity.CENTER; setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD_ITALIC); paint.textSkewX = -0.2f; maxLines = 1; setPadding(0, 0, px(8), 0)
+    }
+    /** The two main screens carry the author at the top, so that the bottom is free. */
+    private fun wide(f: LinearLayout.() -> Unit) = col { setPadding(px(48), px(32), px(48), px(36)); f() }
     private fun frame(f: LinearLayout.() -> Unit) = col {
         setPadding(px(48), px(40), px(48), px(28)); f()
-        addView(text("作者：ArchieKUO　　v${BuildConfig.VERSION_NAME}", 26, true).apply {
-            gravity = Gravity.CENTER; setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD_ITALIC); paint.textSkewX = -0.2f
-        }, lp(-1, 36))
+        addView(author(26), lp(-1, 36))
     }
 
     private fun header(t: String, back: String = "回主畫面", to: () -> Unit = { go("home") }) = FrameLayout(this).apply {
-        addView(outline(back, if (Core.st == St.LISTEN) green else navy) { to() }, FrameLayout.LayoutParams(px(200), -1, Gravity.START))
+        addView(outline(back, navy) { to() }, FrameLayout.LayoutParams(px(200), -1, Gravity.START))
         addView(text(t, 48, true).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
     }
 
@@ -542,8 +581,8 @@ class MainActivity : Activity() {
     private fun card(t: String, sub: String, c: Int, icon: String, f: () -> Unit) = col {
         gravity = Gravity.CENTER; background = press(c, 36); isClickable = true; contentDescription = t; setOnClickListener { f() }
         addView(Icon(this@MainActivity, icon), lp(170, 170))
-        addView(text(t, 88, true).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 24))
-        addView(text(sub, 34, false).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 20))
+        addView(text(t, 84, true).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 24))
+        if (sub.isNotBlank()) addView(text(sub, 34, false).apply { gravity = Gravity.CENTER }, lp(-1, -2, t = 20))
     }
 
     private fun <T> LinearLayout.choice(o: List<Pair<String, T>>, now: T, f: (T) -> Unit) = o.forEachIndexed { n, (t, v) ->

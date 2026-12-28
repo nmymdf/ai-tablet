@@ -37,13 +37,15 @@ adb shell input tap 1120 350; adb shell input tap 632 203; sleep 1; adb shell in
 adb shell input tap 1120 497; sleep 2; shot 15-arrows; adb shell input tap 876 424; sleep 1; $A --es page home; sleep 1
 tool tv_volume '{"action":"set","value":50}' '音量現在是 50'
 tool tv_volume '{"action":"set","value":10}' '音量現在是 10'
-tool tv_power '{"state":"off"}' '電視關了'; tool tv_power '{"state":"on"}' '電視開了'
-tool tv_key '{"key":"right","times":3}' '好了'; tool tv_open_app '{"app":"netflix"}' '已經叫'
+tool tv_off '{}' '電視關了'; T0=$(grep -cE "^(KEY|LINK)" shots/tv.txt)
+tool tv_open_app '{"app":"netflix"}' '請先用遙控器開電視'; tool tv_key '{"key":"home"}' '請先用遙控器開電視'; tool tv_volume '{"action":"up","value":2}' '請先用遙控器開電視'; tool tv_timer '{"action":"on","minutes":5,"at":""}' '不能開電視'
+sleep 9; [ $(grep -cE "^(KEY|LINK)" shots/tv.txt) = $T0 ] || { echo "MISSING never wakes the TV"; FAIL=1; }; touch tvon; sleep 1
+tool tv_key '{"key":"right","times":3}' '好了'; sleep 4; tool tv_open_app '{"app":"netflix"}' '已經叫'
 tool tv_open_app '{"app":"disney"}' '已經叫'; sleep 1; grep -q "www.disneyplus.com" shots/tv.txt || { echo "MISSING disney"; FAIL=1; }
 M1=$(grep -c KEYCODE_DPAD_UP shots/tv.txt); $A --es tool tv_key --es args "'{\"key\":\"up\",\"times\":3}'"; $A --es tool tv_key --es args "'{\"times\":3,\"key\":\"up\"}'"; waitlog "tv_key 剛做過，不重複" 15; sleep 2; [ $(( $(grep -c KEYCODE_DPAD_UP shots/tv.txt) - M1 )) = 3 ] || { echo "MISSING once only"; FAIL=1; }
 tool tv_play_show '{"title":"魷魚遊戲","app":"any"}' '《魷魚遊戲》'; grep -q "netflix.com/title/81040344?source=30" shots/tv.txt || { echo "MISSING netflix title"; FAIL=1; }
 tool tv_play_show '{"title":"Severance","app":"appletv"}' 'Apple TV 打開'
-tool tv_status '{}' '音量'; tool tv_timer '{"action":"off","minutes":0.1,"at":""}' '會關電視'; waitlog "電視定時到了：電視關了" 30; tool tv_power '{"state":"on"}' '電視開了'; tool tv_timer '{"action":"off","at":"23:30"}' '23:30 會關電視'
+tool tv_status '{}' '音量'; tool tv_timer '{"action":"off","minutes":0.1,"at":""}' '會關電視'; waitlog "電視定時到了：電視關了" 30; touch tvon; sleep 1; tool tv_timer '{"action":"off","at":"23:30"}' '23:30 會關電視'
 $A --es page set; sleep 1; adb shell input swipe 640 600 640 400 800; sleep 1; shot 34-timer; tool tv_timer '{"action":"cancel"}' '取消了'
 tool screen '{"state":"on"}' '螢幕開了'
 echo "--- films by actor, old films, taste"
@@ -93,7 +95,7 @@ $A --ei hour 9; waitlog "充電提醒：86%，請拔線" 20; adb shell input tap
 tool get_battery '{}' '86%'; $B set level 50; sleep 3
 echo "--- the app is closed and opened again: still paired"
 adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/first.txt; adb logcat -d -v time | grep -iE "audio|mediaserver" | tail -60 > shots/audio.txt; adb shell am force-stop app.xiaobao; sleep 1; adb logcat -c; $A --es page tv; waitlog "認名字的程式準備好了" 60; sleep 3; shot 18-again
-tool tv_volume '{"action":"set","value":70}' '音量現在是 70'; tool tv_power '{"state":"off"}' '電視關了'; sleep 14; tool tv_power '{"state":"on"}' '電視開了'
+tool tv_volume '{"action":"set","value":70}' '音量現在是 70'; tool tv_off '{}' '電視關了'; touch tvon; sleep 1
 echo "--- two taps close the screen, a call is answered in the dark, two taps open it"
 $A --es page home; sleep 1; shot 19-home; adb shell input tap 300 76 & sleep .15; adb shell input tap 300 76; waitlog "螢幕關閉" 5; sleep 1; shot 20-dark
 adb shell input tap 640 400 & sleep .15; adb shell input tap 640 400; waitlog "螢幕打開" 5; sleep 1; shot 21-open
@@ -102,12 +104,15 @@ waitlog "聽到「小寶小寶」" 20; sleep 2; adb shell dumpsys power | grep "
 adb shell input keyevent 26; sleep 2; shot 22-woken; waitlog "回去等名字" 25; rm hold
 echo "--- Hi BoBo answers in English, a long answer is stopped by voice, the voice is changed"
 for w in bobo hixb stop; do adb push ci/$w.wav /data/local/tmp/$w.wav; adb shell chmod 644 /data/local/tmp/$w.wav; done
-$A --es wav /data/local/tmp/bobo.wav; waitlog "聽到「Hi BoBo」" 15; sleep .3; shot 23-bobo; sleep 2; $A --es cmd stop; sleep 2; touch long; $A --es cmd talk; sleep 7; $A --es wav /data/local/tmp/hixb.wav; waitlog "聽到叫停" 40; sleep .5; shot 24-stopped; rm long
+$A --es wav /data/local/tmp/bobo.wav; waitlog "聽到「Hi BoBo」" 15; sleep .3; shot 23-bobo; sleep 2; $A --es cmd stop; sleep 2; touch long; $A --es cmd talk; for i in $(seq 40); do adb shell input tap 640 640; adb logcat -d -s xiaobao:I | grep -aq "點了螢幕" && break; sleep .5; done; waitlog "點了螢幕，先閉嘴聽你說" 5; adb shell input tap 640 640 & sleep .1; adb shell input tap 640 640; sleep .6; shot 24-stopped; rm long; adb logcat -d -s xiaobao:I | tail -5
 $A --es cmd stop; sleep 2; touch voice; $A --es wav /data/local/tmp/hixb.wav; waitlog "聽到「小寶小寶」" 15; waitlog "換聲音" 40; sleep 5; $A --es cmd stop; sleep 2
 grep -q ENGLISH shots/mock.txt || { echo "MISSING english"; FAIL=1; }
 $A --es page tv; sleep 1; $A --es cmd talk; sleep 6; $A --es cmd stop; waitlog "按了停止" 10
 $A --es cmd mic; sleep 2; $A --es page home; sleep 2; shot 9-micoff; $A --es cmd mic
 $A --es page set; sleep 1; adb shell input swipe 640 600 640 100 300; sleep 2; shot 25-settings-end
+echo "--- reading back, and down again"
+$A --es say 14 --es page chat; sleep 2; shot 40-bottom; adb shell input swipe 640 350 640 720 400; sleep 1; shot 41-up; $A --es say 1; sleep 1; shot 42-still-up; adb shell input tap 1100 718; sleep 1; shot 43-newest
+$A --es page home; sleep 1; adb shell input tap 1044 160; sleep 2; shot 44-ask; adb shell input keyevent 4; sleep 1
 $A --ez quit true; sleep 4; adb shell ps | grep app.xiaobao && { echo "MISSING full quit"; FAIL=1; }; adb shell dumpsys activity services app.xiaobao | grep -c EarService
 $A --es page home; sleep 6; adb shell ps | grep -q app.xiaobao || { echo "MISSING back after quit"; FAIL=1; }
 adb logcat -d -v time -s xiaobao:I AndroidRuntime:E > shots/second.txt; cat shots/first.txt shots/second.txt > shots/log.txt; adb shell dumpsys meminfo app.xiaobao | grep -E 'TOTAL|Native Heap' > shots/mem.txt

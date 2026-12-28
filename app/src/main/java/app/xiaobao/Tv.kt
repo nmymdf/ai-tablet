@@ -73,7 +73,8 @@ class Tv private constructor(private val c: Context) {
         fun get(c: Context): Tv = one ?: synchronized(this) { one ?: Tv(c.applicationContext).also { one = it } }
         const val HOME = 3; const val BACK = 4; const val UP = 19; const val DOWN = 20; const val LEFT = 21; const val RIGHT = 22; const val OK = 23
         const val LOUD = 24; const val SOFT = 25; const val POWER = 26; const val PAUSE = 85; const val NEXT = 87; const val PREV = 88
-        const val REW = 89; const val FWD = 90; const val MUTE = 164; const val WAKE = 224
+        const val REW = 89; const val FWD = 90; const val MUTE = 164
+        const val ASK = "電視沒有開，請先用遙控器開電視"
         val apps = mapOf("youtube" to "https://www.youtube.com", "netflix" to "netflix://", "appletv" to "https://tv.apple.com", "disney" to "https://www.disneyplus.com")
         const val FEATURES = 1 + 2 + 32 + 64 + 512      // ping, keys, power, volume, open links
     }
@@ -268,43 +269,28 @@ class Tv private constructor(private val c: Context) {
         } catch (e: Throwable) {}
     }
 
-    /** Asks the network card of a sleeping TV to wake up. */
-    private fun knock() {
-        val m = p.tvMac
-        if (m.isBlank()) { Core.log("不知道電視的網卡號碼，沒辦法用網路喚醒"); return }
-        try {
-            val a = m.split(":").map { it.toInt(16).toByte() }
-            val d = ByteArray(102) { if (it < 6) -1 else a[(it - 6) % 6] }
-            DatagramSocket().use { s ->
-                s.broadcast = true
-                for (t in listOf(p.tvIp.substringBeforeLast(".") + ".255", "255.255.255.255", p.tvIp)) for (o in listOf(9, 7))
-                    s.send(DatagramPacket(d, d.size, InetAddress.getByName(t), o))
-            }
-        } catch (e: Throwable) { Core.log("喚醒電視：${e.message}") }
-    }
-
-    @Synchronized private fun ready(wake: Boolean = false) {
+    @Synchronized private fun ready() {
         lastUse = System.currentTimeMillis()
         if (!paired) throw IllegalStateException("還沒連接電視，請先到「電視」畫面連接")
         if (linked) return
         try { attach(p.tvIp); return } catch (e: Throwable) {
             Core.log("連電視：${e.message}")
         }
-        if (!wake) try { Thread.sleep(300); attach(p.tvIp); return } catch (e: Throwable) {}
+        try { Thread.sleep(300); attach(p.tvIp); return } catch (e: Throwable) {}
         val no = refused
-        if (wake) Core.log("電視不在網路上，送出網路喚醒（${p.tvMac.takeLast(5)}）")
-        if (wake) repeat(8) { knock(); Thread.sleep(1200); try { attach(p.tvIp, 2000); Core.log("電視醒了，第 ${it + 1} 次"); return } catch (e: Throwable) {} }
         val seen = LinkedBlockingQueue<Found>()             // the router may have given the TV another address
         try {
             find { seen.offer(it) }
-            val end = System.currentTimeMillis() + (if (wake) 9000 else 6000)
+            val end = System.currentTimeMillis() + 4000
             while (System.currentTimeMillis() < end) {
                 val f = seen.poll(500, TimeUnit.MILLISECONDS) ?: continue
                 if (f.ip != p.tvIp) try { attach(f.ip); Core.log("電視換了位址 ${f.ip}"); p.tvIp = f.ip; return } catch (e: Throwable) {}
             }
         } finally { stopFind() }
-        throw IllegalStateException(if (no) "電視沒有接受小寶的連線，過一下再試" else if (wake) "叫不醒電視，可能待機時沒有連網" else "連不到電視，可能沒開，或不在同一個 WiFi")
+        throw IllegalStateException(if (no) "電視沒有接受小寶的連線，過一下再試" else ASK)
     }
+    /** Orders are only for a TV that is on: 小寶 never wakes it, that upsets its WiFi. */
+    private fun awake() { ready(); if (!until(1500) { on }) throw IllegalStateException(ASK) }
 
     // where the highlight probably is; the TV does not tell, so every arrow key is counted
     private var row = 0; private var col = 0; private var backRow = 0; private var backCol = 0
@@ -317,7 +303,7 @@ class Tv private constructor(private val c: Context) {
     } }
     /** The picture in this row and place (from 0) on the screen. */
     fun pick(r: Int, c: Int) {
-        ready()
+        awake()
         fun go(k: Int, n: Int) { for (i in 0 until n) { send(k); Thread.sleep(260) } }
         // rows first: a new row may start at its own place, the first one is the surest
         if (r != row) { go(LEFT, col); if (r > row) go(DOWN, r - row) else go(UP, row - r) }
@@ -326,39 +312,26 @@ class Tv private constructor(private val c: Context) {
     }
 
     private fun send(k: Int) { follow(k); lastUse = System.currentTimeMillis(); put(Pb().msg(10, Pb().int(1, k).int(2, 3))) }
-    fun key(k: Int, times: Int = 1) { ready(); for (i in 0 until times.coerceIn(1, 20)) { if (i > 0) Thread.sleep(110); send(k) } }
+    fun key(k: Int, times: Int = 1) { awake(); for (i in 0 until times.coerceIn(1, 20)) { if (i > 0) Thread.sleep(110); send(k) } }
     private fun until(ms: Long, ok: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + ms
         while (!ok() && System.currentTimeMillis() < end) Thread.sleep(25)
         return ok()
     }
 
-    @Volatile private var lastTry = 0L
-
-    fun power(want: Boolean): String {
-        if (!want) {
-            try { ready() } catch (e: IllegalStateException) { if (paired) return "連不到電視，可能本來就關著"; throw e }
-            if (!on) { drop(); return "電視本來就關著" }
-            send(when (p.tvOff) { "sleep" -> 223; "tv" -> 177; else -> POWER })
-            val ok = until(5000) { !on || !linked }
-            Core.log("關電視（${p.tvOff}）電視${if (ok) "有" else "沒有"}確認")
-            Thread.sleep(400); drop()                     // an open connection could keep the TV from sleeping properly
-            return if (ok) "電視關了" else "關電視的指令送出了，但電視沒有確認"
-        }
-        val again = System.currentTimeMillis() - lastTry < 40_000; lastTry = System.currentTimeMillis()
-        ready(true)
-        val was = on
-        send(WAKE)                                        // harmless when it is already on
-        if (was && !again) { Core.log("開電視：電視說它已經開著"); return "電視說它已經開著；如果螢幕是黑的，請使用者再說一次開電視" }
-        if (was || !until(2500) { on }) { send(POWER); if (was) { Thread.sleep(1500) } }
-        val ok = until(7000) { on }
-        Core.log("開電視：${if (ok) "成功" else "沒有確認"}")
-        return if (ok) "電視開了" else "指令送出了，但電視沒有確認"
+    fun off(): String {
+        try { ready() } catch (e: IllegalStateException) { if (paired) return "連不到電視，可能本來就關著"; throw e }
+        if (!on) { drop(); return "電視本來就關著" }
+        send(when (p.tvOff) { "sleep" -> 223; "tv" -> 177; else -> POWER })
+        val ok = until(5000) { !on || !linked }
+        Core.log("關電視（${p.tvOff}）電視${if (ok) "有" else "沒有"}確認")
+        Thread.sleep(400); drop()                     // an open connection could keep the TV from sleeping properly
+        return if (ok) "電視關了" else "關電視的指令送出了，但電視沒有確認"
     }
 
     /** Goes to the wanted level in one quick run, then corrects by what the TV reports back. */
     fun volume(percent: Int): String {
-        ready()
+        awake()
         until(1500) { level >= 0 }
         if (max <= 0) throw IllegalStateException("電視沒有回報音量，只能說大聲一點或小聲一點")
         val goal = Math.round(percent.coerceIn(0, 100) * max / 100f)
@@ -375,19 +348,15 @@ class Tv private constructor(private val c: Context) {
     }
 
     private fun link(u: String) {
-        ready(true)
-        val cold = !on; home0(); backRow = 0; backCol = 0
-        if (cold) { power(true); Thread.sleep(2500) }
+        awake(); home0(); backRow = 0; backCol = 0
         lastUse = System.currentTimeMillis()
         put(Pb().msg(90, Pb().str(1, u)))
-        // a TV that has just woken up often misses the first order
-        if (cold) Thread { try { Thread.sleep(5000); lastUse = System.currentTimeMillis(); put(Pb().msg(90, Pb().str(1, u))); Core.log("電視剛醒，再送一次") } catch (e: Throwable) {} }.also { it.isDaemon = true }.start()
     }
     /** Netflix opens the title itself only when told where the link comes from; otherwise it just shows what was watched last. */
     fun open(u: String) = link(if (u.contains("netflix.com/title/") && !u.contains("source=")) u.substringBefore("?") + "?source=30" else u)
     /** On the "who is watching" screen: to the first one, then to the wanted one, then OK. */
     fun profile(n: Int) {
-        ready()
+        awake()
         val down = p.profilesDown
         for (i in 0 until 6) { send(if (down) UP else LEFT); Thread.sleep(130) }
         Thread.sleep(250)

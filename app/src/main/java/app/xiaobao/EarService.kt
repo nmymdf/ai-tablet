@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 /** Keeps running with the screen off, waits for the name, then carries the conversation. */
 class EarService : Service() {
     companion object {
-        const val TALK = "talk"; const val STOP = "stop"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"
+        const val TALK = "talk"; const val STOP = "stop"; const val HUSH = "hush"; const val MIC = "mic"; const val RELOAD = "reload"; const val TEST = "test"
         fun send(c: Context, cmd: String) { c.startService(Intent(c, EarService::class.java).setAction(cmd)) }
         const val QUIET_END = 20_000L
         const val QUIET_DARK = 30_000L     // with the screen off nobody sees that it is about to leave       // nobody speaks for this long: the conversation ends
@@ -79,7 +79,7 @@ class EarService : Service() {
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
         if (prefs.quit) { stopSelf(); return START_NOT_STICKY }
         when (i?.action) {
-            TALK, STOP, RELOAD, TEST -> want = i.action
+            TALK, STOP, HUSH, RELOAD, TEST -> want = i.action
             MIC -> { prefs.mic = !prefs.mic; want = MIC }
         }
         return START_STICKY
@@ -254,6 +254,11 @@ class EarService : Service() {
                         MIC -> { if (live != null) finish("結束對話"); Core.st = if (prefs.mic) St.IDLE else St.OFF
                                  Core.log(if (prefs.mic) "麥克風打開" else "麥克風關閉"); Core.changed() }
                         STOP -> if (live != null) finish("按了停止")
+                        HUSH -> live?.let { l -> if (player.busy || l.working) {
+                            Core.log("點了螢幕，先閉嘴聽你說"); l.hush()
+                            turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
+                            heardAt = System.currentTimeMillis() + 8_000; Core.st = St.LISTEN; Core.changed()       // time to think of what to say
+                        } }
                         TALK -> if (live == null) { if (!prefs.mic) { prefs.mic = true }; wake(true) }
                     }
                 }
@@ -310,7 +315,7 @@ class EarService : Service() {
                     if (speaking) loud++
                     if (--decide == 0) {
                         if (loud >= 3 && !fromTouch) { while (held.isNotEmpty()) give(l, held.removeFirst()); heardAt = now }
-                        else { held.clear(); Voice.play(this, player, "here"); greet = true }
+                        else { held.clear(); Voice.play(this, player, "here"); greet = true; Core.say(false, if (Core.en) "I'm here" else "我在"); Core.endTurn() }
                     }
                     continue
                 }
@@ -319,13 +324,6 @@ class EarService : Service() {
                 // while the speaker is playing, silence is sent so that it does not hear itself
                 if (busy) {
                     l.audio(ByteArray(frame * 2))
-                    val d = vol
-                    if (talking && !greet && d != null && d.feed(floats(buf)) && (d.word == "stop" || (d.word == "wait" && !Core.en)) && !l.saysStop()) {
-                        Core.log("聽到叫停（${d.word}），先閉嘴聽你說"); l.hush()
-                        turn.clear(); voiced = 0; quiet = 0; cmd = ""; through = false
-                        heardAt = now + 8_000; Core.st = St.LISTEN; Core.changed()       // time to think of what to say
-                        continue
-                    }
                 } else give(l, buf)
                 val s = if (busy && !greet) St.SPEAK else St.LISTEN
                 if (Core.st != s) { Core.st = s; Core.changed() }

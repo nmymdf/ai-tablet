@@ -59,7 +59,7 @@ object Core {
         if (last != null && last.mine == mine && !newTurn) last.text += t
         else msgs.add(Msg(mine, t.trimStart()))
         newTurn = false
-        while (msgs.size > 30) msgs.removeAt(0)
+        while (msgs.size > 100) msgs.removeAt(0)
         onChange?.invoke()
     }
     /** The previous talk, kept in memory for a few minutes so that "tell me more" works after calling again. */

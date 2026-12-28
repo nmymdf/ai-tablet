@@ -79,4 +79,9 @@ def serve(port, f):
         except (SSL.Error, IndexError): log("closed", port)
         except Exception as e: log("ERROR", port, repr(e))
     while True: c, _ = s.accept(); threading.Thread(target=one, args=(c,), daemon=True).start()
+def hand():                     # the real remote control in somebody's hand
+    while True:
+        time.sleep(.2)
+        if os.path.exists("tvon"): os.remove("tvon"); tv["on"] = True; log("HAND on")
+threading.Thread(target=hand, daemon=True).start()
 threading.Thread(target=serve, args=(6467, pairing), daemon=True).start(); serve(6466, remote)

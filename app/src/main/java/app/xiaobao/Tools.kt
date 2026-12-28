@@ -34,7 +34,7 @@ object Tools {
         .put(f("read_page", "打開搜尋或新聞結果裡的網址，讀文章內容，用來講得更詳細", s("url", "結果裡給的網址")))
         .put(f("get_price", "查股票、指數、匯率、黃金、原油、加密貨幣的最新價格", s("symbol",
             "Yahoo 財經代號。台股上市 2330.TW、上櫃 6488.TWO、台股大盤 ^TWII、美股 NVDA、道瓊 ^DJI、那斯達克 ^IXIC、標普 ^GSPC、日經 ^N225、美元換台幣 TWD=X、日圓換台幣 JPYTWD=X、比特幣 BTC-USD、國際金價 GC=F、原油 CL=F。台灣的金價（銀樓、黃金存摺）用 GOLD_TW")))
-        .put(f("tv_power", "開電視或關電視", s("state", "on 或 off")))
+        .put(f("tv_off", "關電視。沒有開電視的工具"))
         .put(f("tv_volume", "調電視音量", s("action", "set 調到指定數字、up 大聲、down 小聲、mute 靜音或取消靜音"),
             n("value", "set 時是 0 到 100；up、down 時是幾格，沒說就 3"), need = 1))
         .put(f("tv_key", "按電視遙控器的鍵。可以一次連按好幾下，例如往右選第三個就按 right 兩下再按 ok", s("key",
@@ -56,14 +56,14 @@ object Tools {
         .put(f("tv_skip_ad", "略過廣告、略過片頭、略過前情提要，或按下畫面上出現的「下一集」「繼續看」"))
         .put(f("tv_seek", "把正在播的影片往前或往後跳，或跳到某個時間", n("seconds", "秒數；往回跳用負數"), s("from", "now 從現在算；start 從開頭算，例如從頭播就是 0")))
         .put(f("tv_status", "查電視開著沒、音量多少、YouTube 正在播什麼、有沒有定時"))
-        .put(f("tv_timer", "定時開關電視，例如三十分鐘後關電視、十一點半關電視、取消定時", s("action", "off 關、on 開、cancel 取消"), n("minutes", "幾分鐘以後；用時刻就填 0"), s("at", "24 小時制時刻，例如 23:30；沒有就空白"), need = 1))
+        .put(f("tv_timer", "定時關電視，例如三十分鐘後關電視、十一點半關電視、取消定時", s("action", "off 關、cancel 取消"), n("minutes", "幾分鐘以後；用時刻就填 0"), s("at", "24 小時制時刻，例如 23:30；沒有就空白"), need = 1))
         .put(f("change_voice", "換你自己說話的聲音。使用者說換一個聲音、換男生或女生的聲音、換溫暖一點的聲音時用", s("voice", "next 下一種；male 男生；female 女生；或直接填 輕柔、溫婉、溫暖、清亮、年輕、柔順、男生 穩重、男生 柔和、男生 活潑")))
         .put(f("get_battery", "查這台平板自己還有多少電、有沒有在充電"))
         .put(f("battery_reminder_ok", "使用者對充電或拔線的提醒說知道了、等一下再說、不要再提醒時用，會安靜 30 分鐘"))
         .put(f("screen", "開或關這台平板自己的螢幕（不是電視）", s("state", "on 或 off")))
         .put(f("end_conversation", "使用者表示聊完了，結束這次對話"))
 
-    fun label(name: String) = if (name.startsWith("tv_")) "正在操作電視…" else "正在查資料…"
+    fun label(name: String) = if (name.startsWith("tv_")) "操作電視…" else "正在查…"
 
     // the same order again within seconds comes from the model, not from him: the TV would jump about or start the film anew
     private val lately = HashMap<String, Long>()
@@ -84,7 +84,7 @@ object Tools {
                 "search_web" -> Info(c).search(a.getString("query"))
                 "read_page" -> Info(c).page(a.getString("url"))
                 "get_price" -> Info(c).price(a.getString("symbol"))
-                "tv_power" -> done(tv.power(a.optString("state") != "off"))
+                "tv_off" -> done(tv.off())
                 "tv_volume" -> when (val k = a.optString("action")) {
                     "set" -> done(tv.volume(a.optDouble("value", 20.0).toInt()))
                     "mute" -> { tv.key(Tv.MUTE); done("好了") }
