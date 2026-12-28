@@ -1,0 +1,220 @@
+--------- beginning of main
+--------- beginning of system
+12-28 11:58:11.937 I/xiaobao ( 6375): 小寶 3.1 開始
+12-28 11:58:12.121 I/xiaobao ( 6375): beat up=499 real=499 cpu=true
+12-28 11:58:12.193 I/xiaobao ( 6375): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:58:13.170 I/xiaobao ( 6375): 認名字的程式準備好了（1050 毫秒）
+12-28 11:58:15.123 I/xiaobao ( 6375): beat up=502 real=502 cpu=true
+12-28 11:58:16.200 I/xiaobao ( 6375): 略過廣告
+12-28 11:58:18.124 I/xiaobao ( 6375): beat up=505 real=505 cpu=true
+12-28 11:58:18.768 I/xiaobao ( 6375): TOOL tv_volume → {"result":"音量現在是 70"}
+12-28 11:58:19.579 I/xiaobao ( 6375): 關電視（power）電視有確認
+12-28 11:58:19.981 I/xiaobao ( 6375): TOOL tv_off → {"result":"電視關了"}
+12-28 11:58:21.124 I/xiaobao ( 6375): beat up=508 real=508 cpu=true
+12-28 11:58:23.340 I/xiaobao ( 6375): 螢幕關閉，只用聲音
+12-28 11:58:24.125 I/xiaobao ( 6375): beat up=511 real=511 cpu=true
+12-28 11:58:24.835 I/xiaobao ( 6375): 螢幕打開
+12-28 11:58:27.125 I/xiaobao ( 6375): beat up=514 real=514 cpu=true
+12-28 11:58:27.608 I/xiaobao ( 6375): 螢幕關閉，只用聲音
+12-28 11:58:30.126 I/xiaobao ( 6375): beat up=517 real=517 cpu=true
+12-28 11:58:33.127 I/xiaobao ( 6375): beat up=520 real=520 cpu=true
+12-28 11:58:35.111 I/xiaobao ( 6375): 聽到「小寶小寶」
+12-28 11:58:35.114 I/xiaobao ( 6375): 連線 test-live
+12-28 11:58:35.135 I/xiaobao ( 6375): 連線成功，花了 0.0 秒
+12-28 11:58:36.127 I/xiaobao ( 6375): beat up=523 real=523 cpu=true
+12-28 11:58:37.198 I/xiaobao ( 6375): 電視的 YouTube 關了
+12-28 11:58:37.810 I/xiaobao ( 6375): 螢幕打開
+12-28 11:58:37.841 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:58:39.128 I/xiaobao ( 6375): beat up=526 real=526 cpu=true
+12-28 11:58:40.207 I/xiaobao ( 6375): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:58:42.128 I/xiaobao ( 6375): beat up=529 real=529 cpu=true
+12-28 11:58:44.212 I/xiaobao ( 6375): 略過廣告
+12-28 11:58:45.129 I/xiaobao ( 6375): beat up=532 real=532 cpu=true
+12-28 11:58:48.129 I/xiaobao ( 6375): beat up=535 real=535 cpu=true
+12-28 11:58:51.130 I/xiaobao ( 6375): beat up=538 real=538 cpu=true
+12-28 11:58:54.130 I/xiaobao ( 6375): beat up=541 real=541 cpu=true
+12-28 11:58:57.131 I/xiaobao ( 6375): beat up=544 real=544 cpu=true
+12-28 11:58:57.512 I/xiaobao ( 6375): 沒人說話，回去等名字
+12-28 11:58:58.546 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:00.131 I/xiaobao ( 6375): beat up=547 real=547 cpu=true
+12-28 11:59:01.000 I/xiaobao ( 6375): 聽到「Hi BoBo」，用英文
+12-28 11:59:01.002 I/xiaobao ( 6375): 連線 test-live
+12-28 11:59:01.007 I/xiaobao ( 6375): 連線成功，花了 0.0 秒
+12-28 11:59:01.027 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:03.132 I/xiaobao ( 6375): beat up=550 real=550 cpu=true
+12-28 11:59:03.503 I/xiaobao ( 6375): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-28 11:59:03.690 I/xiaobao ( 6375): get_news {"topic":"us"}
+12-28 11:59:03.771 I/xiaobao ( 6375): 說完：16 字，聲音 3.0 秒
+12-28 11:59:04.257 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:04.412 I/xiaobao ( 6375): 按了停止
+12-28 11:59:05.210 I/xiaobao ( 6375): 電視的 YouTube 關了
+12-28 11:59:06.132 I/xiaobao ( 6375): beat up=553 real=553 cpu=true
+12-28 11:59:06.529 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:06.591 I/xiaobao ( 6375): 用手點開始說話
+12-28 11:59:06.593 I/xiaobao ( 6375): 連線 test-live
+12-28 11:59:06.597 I/xiaobao ( 6375): 連線成功，花了 0.0 秒
+12-28 11:59:06.626 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:08.218 I/xiaobao ( 6375): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:59:09.133 I/xiaobao ( 6375): beat up=556 real=556 cpu=true
+12-28 11:59:09.991 I/xiaobao ( 6375): 點了螢幕，先閉嘴聽你說
+12-28 11:59:11.307 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:11.512 I/xiaobao ( 6375): 按了停止
+12-28 11:59:12.134 I/xiaobao ( 6375): beat up=559 real=559 cpu=true
+12-28 11:59:12.224 I/xiaobao ( 6375): 略過廣告
+12-28 11:59:13.576 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:15.134 I/xiaobao ( 6375): beat up=562 real=562 cpu=true
+12-28 11:59:16.000 I/xiaobao ( 6375): 聽到「小寶小寶」
+12-28 11:59:16.001 I/xiaobao ( 6375): 連線 test-live
+12-28 11:59:16.006 I/xiaobao ( 6375): 連線成功，花了 0.0 秒
+12-28 11:59:16.030 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:18.135 I/xiaobao ( 6375): beat up=565 real=565 cpu=true
+12-28 11:59:18.493 I/xiaobao ( 6375): 換聲音：清亮
+12-28 11:59:18.548 I/xiaobao ( 6375): 「我在」的新聲音準備好了
+12-28 11:59:18.592 I/xiaobao ( 6375): 連線 test-live
+12-28 11:59:18.597 I/xiaobao ( 6375): 連線成功，花了 0.0 秒
+12-28 11:59:18.605 I/xiaobao ( 6375): 說完：26 字，聲音 1.4 秒，中間斷了
+12-28 11:59:18.610 I/xiaobao ( 6375): 說完：48 字，聲音 1.4 秒，中間斷了
+12-28 11:59:20.593 I/xiaobao ( 6375): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-28 11:59:20.616 I/xiaobao ( 6375): get_news {"topic":"us"}
+12-28 11:59:20.647 I/xiaobao ( 6375): 說完：16 字，聲音 3.0 秒
+12-28 11:59:21.136 I/xiaobao ( 6375): beat up=568 real=568 cpu=true
+12-28 11:59:24.021 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:24.136 I/xiaobao ( 6375): beat up=571 real=571 cpu=true
+12-28 11:59:24.211 I/xiaobao ( 6375): 按了停止
+12-28 11:59:27.137 I/xiaobao ( 6375): beat up=574 real=574 cpu=true
+12-28 11:59:27.591 I/xiaobao ( 6375): 用手點開始說話
+12-28 11:59:27.593 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:27.593 I/xiaobao ( 6375): 連線 test-live
+12-28 11:59:27.601 I/xiaobao ( 6375): 連線成功，花了 0.0 秒
+12-28 11:59:27.611 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:30.093 I/xiaobao ( 6375): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-28 11:59:30.115 I/xiaobao ( 6375): get_news {"topic":"us"}
+12-28 11:59:30.137 I/xiaobao ( 6375): beat up=577 real=577 cpu=true
+12-28 11:59:30.144 I/xiaobao ( 6375): 說完：16 字，聲音 3.0 秒
+12-28 11:59:33.138 I/xiaobao ( 6375): beat up=580 real=580 cpu=true
+12-28 11:59:33.222 I/xiaobao ( 6375): 電視的 YouTube 關了
+12-28 11:59:33.825 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:34.022 I/xiaobao ( 6375): 按了停止
+12-28 11:59:34.127 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:34.191 I/xiaobao ( 6375): 麥克風關閉
+12-28 11:59:36.138 I/xiaobao ( 6375): beat up=583 real=583 cpu=true
+12-28 11:59:36.230 I/xiaobao ( 6375): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:59:38.851 I/xiaobao ( 6375): 麥克風打開
+12-28 11:59:39.139 I/xiaobao ( 6375): beat up=586 real=586 cpu=true
+12-28 11:59:40.236 I/xiaobao ( 6375): 略過廣告
+12-28 11:59:42.139 I/xiaobao ( 6375): beat up=589 real=589 cpu=true
+12-28 11:59:42.924 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:45.140 I/xiaobao ( 6375): beat up=592 real=592 cpu=true
+12-28 11:59:45.259 I/xiaobao ( 6375): REDRAW cfalse
+12-28 11:59:48.140 I/xiaobao ( 6375): beat up=595 real=595 cpu=true
+12-28 11:59:51.141 I/xiaobao ( 6375): beat up=598 real=598 cpu=true
+12-28 11:59:54.141 I/xiaobao ( 6375): beat up=601 real=601 cpu=true
+12-28 11:59:57.142 I/xiaobao ( 6375): beat up=604 real=604 cpu=true
+12-28 12:00:00.142 I/xiaobao ( 6375): beat up=607 real=607 cpu=true
+12-28 12:00:01.234 I/xiaobao ( 6375): 電視的 YouTube 關了
+12-28 12:00:02.852 I/xiaobao ( 6375): 用手點開始說話
+12-28 12:00:02.853 I/xiaobao ( 6375): 連線 test-live
+12-28 12:00:02.861 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:02.878 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:03.143 I/xiaobao ( 6375): beat up=610 real=610 cpu=true
+12-28 12:00:04.241 I/xiaobao ( 6375): YouTube 接上了，廣告可以略過時會自動按
+12-28 12:00:06.144 I/xiaobao ( 6375): beat up=613 real=613 cpu=true
+12-28 12:00:08.247 I/xiaobao ( 6375): 略過廣告
+12-28 12:00:09.144 I/xiaobao ( 6375): beat up=616 real=616 cpu=true
+12-28 12:00:12.145 I/xiaobao ( 6375): beat up=619 real=619 cpu=true
+12-28 12:00:12.864 I/xiaobao ( 6375): 連線中斷： failed to connect to /10.255.255.1 (port 9) after 10000ms
+12-28 12:00:13.452 I/xiaobao ( 6375): WiFi 連著但收不到資料，把它關掉再打開
+12-28 12:00:15.145 I/xiaobao ( 6375): beat up=622 real=622 cpu=true
+12-28 12:00:15.955 I/xiaobao ( 6375): WiFi 重開好了，花了 2 秒
+12-28 12:00:15.956 I/xiaobao ( 6375): 連線 test-live
+12-28 12:00:15.964 I/xiaobao ( 6375): 連線成功，花了 0.0 秒
+12-28 12:00:17.958 I/xiaobao ( 6375): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-28 12:00:17.982 I/xiaobao ( 6375): get_news {"topic":"us"}
+12-28 12:00:18.007 I/xiaobao ( 6375): 說完：16 字，聲音 3.0 秒
+12-28 12:00:18.146 I/xiaobao ( 6375): beat up=625 real=625 cpu=true
+12-28 12:00:19.806 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:19.977 I/xiaobao ( 6375): 按了停止
+12-28 12:00:21.147 I/xiaobao ( 6375): beat up=628 real=628 cpu=true
+12-28 12:00:22.076 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:23.341 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:23.356 I/xiaobao ( 6375): 用手點開始說話
+12-28 12:00:23.357 I/xiaobao ( 6375): 連線 test-live
+12-28 12:00:23.378 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:24.147 I/xiaobao ( 6375): beat up=631 real=631 cpu=true
+12-28 12:00:27.148 I/xiaobao ( 6375): beat up=634 real=634 cpu=true
+12-28 12:00:29.244 I/xiaobao ( 6375): 電視的 YouTube 關了
+12-28 12:00:30.148 I/xiaobao ( 6375): beat up=637 real=637 cpu=true
+12-28 12:00:32.252 I/xiaobao ( 6375): YouTube 接上了，廣告可以略過時會自動按
+12-28 12:00:33.149 I/xiaobao ( 6375): beat up=640 real=640 cpu=true
+12-28 12:00:33.368 I/xiaobao ( 6375): 連線中斷： failed to connect to /10.255.255.1 (port 9) after 10000ms
+12-28 12:00:34.076 I/xiaobao ( 6375): 對話中止：網路是好的，但 Google 沒有回應，請過一下再試
+12-28 12:00:34.078 I/xiaobao ( 6375): REDRAW c網路是好的，但 Google 沒有回應，請過一下再試false
+12-28 12:00:36.123 I/xiaobao ( 6375): REDRAW c網路是好的，但 Google 沒有回應，請過一下再試false
+12-28 12:00:36.149 I/xiaobao ( 6375): beat up=643 real=643 cpu=true
+12-28 12:00:36.257 I/xiaobao ( 6375): 略過廣告
+12-28 12:00:37.389 I/xiaobao ( 6375): REDRAW c網路是好的，但 Google 沒有回應，請過一下再試false
+12-28 12:00:37.455 I/xiaobao ( 6375): 用手點開始說話
+12-28 12:00:37.457 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:37.457 I/xiaobao ( 6375): 連線 test-live
+12-28 12:00:37.478 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:39.150 I/xiaobao ( 6375): beat up=646 real=646 cpu=true
+12-28 12:00:42.151 I/xiaobao ( 6375): beat up=649 real=649 cpu=true
+12-28 12:00:45.151 I/xiaobao ( 6375): beat up=652 real=652 cpu=true
+12-28 12:00:47.469 I/xiaobao ( 6375): 連線中斷： failed to connect to /10.255.255.1 (port 9) after 10000ms
+12-28 12:00:48.056 I/xiaobao ( 6375): WiFi 連著但收不到資料，把它關掉再打開
+12-28 12:00:48.152 I/xiaobao ( 6375): beat up=655 real=655 cpu=true
+12-28 12:00:51.152 I/xiaobao ( 6375): beat up=658 real=658 cpu=true
+12-28 12:00:53.058 I/xiaobao ( 6375): WiFi 重開了，還是收不到資料（連著=true）
+12-28 12:00:53.059 I/xiaobao ( 6375): REDRAW cWiFi 連著，但收不到資料。
+12-28 12:00:53.059 I/xiaobao ( 6375): 請把平板的 WiFi 關掉再打開false
+12-28 12:00:53.179 I/xiaobao ( 6375): 對話中止：WiFi 連著，但收不到資料。
+12-28 12:00:53.179 I/xiaobao ( 6375): 請把平板的 WiFi 關掉再打開
+12-28 12:00:54.153 I/xiaobao ( 6375): beat up=661 real=661 cpu=true
+12-28 12:00:54.369 I/xiaobao ( 6375): REDRAW cWiFi 連著，但收不到資料。
+12-28 12:00:54.369 I/xiaobao ( 6375): 請把平板的 WiFi 關掉再打開false
+12-28 12:00:54.629 I/xiaobao ( 6375): REDRAW cWiFi 連著，但收不到資料。
+12-28 12:00:54.629 I/xiaobao ( 6375): 請把平板的 WiFi 關掉再打開false
+12-28 12:00:54.681 I/xiaobao ( 6375): 用手點開始說話
+12-28 12:00:54.682 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:54.682 I/xiaobao ( 6375): 連線 test-live
+12-28 12:00:54.711 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:00:57.154 I/xiaobao ( 6375): beat up=664 real=664 cpu=true
+12-28 12:00:57.256 I/xiaobao ( 6375): 電視的 YouTube 關了
+12-28 12:01:00.155 I/xiaobao ( 6375): beat up=667 real=667 cpu=true
+12-28 12:01:00.263 I/xiaobao ( 6375): YouTube 接上了，廣告可以略過時會自動按
+12-28 12:01:03.155 I/xiaobao ( 6375): beat up=670 real=670 cpu=true
+12-28 12:01:04.268 I/xiaobao ( 6375): 略過廣告
+12-28 12:01:04.693 I/xiaobao ( 6375): 連線中斷： failed to connect to /10.255.255.1 (port 9) after 10000ms
+12-28 12:01:05.281 I/xiaobao ( 6375): WiFi 連著但收不到資料，把它關掉再打開
+12-28 12:01:06.156 I/xiaobao ( 6375): beat up=673 real=673 cpu=true
+12-28 12:01:07.897 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:01:08.257 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:01:08.404 I/xiaobao ( 6375): 按了停止
+12-28 12:01:09.157 I/xiaobao ( 6375): beat up=676 real=676 cpu=true
+12-28 12:01:09.556 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:01:09.656 I/xiaobao ( 6375): WIFI connected=false answers=true
+12-28 12:01:09.657 I/xiaobao ( 6375): WiFi 連著但收不到資料，把它關掉再打開
+12-28 12:01:12.157 I/xiaobao ( 6375): beat up=679 real=679 cpu=true
+12-28 12:01:15.158 I/xiaobao ( 6375): beat up=682 real=682 cpu=true
+12-28 12:01:18.158 I/xiaobao ( 6375): beat up=685 real=685 cpu=true
+12-28 12:01:21.159 I/xiaobao ( 6375): beat up=688 real=688 cpu=true
+12-28 12:01:24.159 I/xiaobao ( 6375): beat up=691 real=691 cpu=true
+12-28 12:01:25.267 I/xiaobao ( 6375): 電視的 YouTube 關了
+12-28 12:01:27.160 I/xiaobao ( 6375): beat up=694 real=694 cpu=true
+12-28 12:01:28.275 I/xiaobao ( 6375): YouTube 接上了，廣告可以略過時會自動按
+12-28 12:01:30.160 I/xiaobao ( 6375): beat up=697 real=697 cpu=true
+12-28 12:01:32.280 I/xiaobao ( 6375): 略過廣告
+12-28 12:01:33.161 I/xiaobao ( 6375): beat up=700 real=700 cpu=true
+12-28 12:01:36.161 I/xiaobao ( 6375): beat up=703 real=703 cpu=true
+12-28 12:01:36.338 I/xiaobao ( 6375): WiFi 重開好了，花了 26 秒
+12-28 12:01:36.338 I/xiaobao ( 6375): WIFI renew=true
+12-28 12:01:36.963 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:01:38.288 I/xiaobao ( 6375): 完全關閉
+12-28 12:01:38.306 I/xiaobao ( 6375): REDRAW cfalse
+12-28 12:01:42.629 I/xiaobao ( 7765): 小寶 3.1 開始
+12-28 12:01:42.762 I/xiaobao ( 7765): beat up=710 real=710 cpu=true
+12-28 12:01:42.834 I/xiaobao ( 7765): YouTube 接上了，廣告可以略過時會自動按
+12-28 12:01:43.752 I/xiaobao ( 7765): 認名字的程式準備好了（991 毫秒）
+12-28 12:01:45.762 I/xiaobao ( 7765): beat up=713 real=713 cpu=true
+12-28 12:01:46.841 I/xiaobao ( 7765): 略過廣告
+12-28 12:01:48.763 I/xiaobao ( 7765): beat up=716 real=716 cpu=true

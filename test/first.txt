@@ -1,0 +1,344 @@
+--------- beginning of main
+--------- beginning of system
+12-28 11:51:43.490 I/xiaobao ( 3788): 小寶 3.1 開始
+12-28 11:51:43.663 I/xiaobao ( 3788): beat up=110 real=110 cpu=true
+12-28 11:51:46.664 I/xiaobao ( 3788): beat up=113 real=113 cpu=true
+12-28 11:51:49.664 I/xiaobao ( 3788): beat up=116 real=116 cpu=true
+12-28 11:51:51.109 I/xiaobao ( 3788): 找最快的聽法：i1=2% i2=3% i3=>3% i4=3% f1=2% f2=2% f4=3% → 用 i1
+12-28 11:51:52.104 I/xiaobao ( 3788): 認名字的程式準備好了（995 毫秒）
+12-28 11:51:52.665 I/xiaobao ( 3788): beat up=119 real=119 cpu=true
+12-28 11:51:55.665 I/xiaobao ( 3788): beat up=122 real=122 cpu=true
+12-28 11:51:55.981 I/xiaobao ( 3788): TLS answer: IllegalStateException API key not valid. Please pass a valid API key. 400
+12-28 11:51:56.335 I/xiaobao ( 3788): 自我檢查 hit=true load=2%
+12-28 11:51:58.666 I/xiaobao ( 3788): beat up=125 real=125 cpu=true
+12-28 11:52:01.666 I/xiaobao ( 3788): beat up=128 real=128 cpu=true
+12-28 11:52:04.667 I/xiaobao ( 3788): beat up=131 real=131 cpu=true
+12-28 11:52:06.735 I/xiaobao ( 3788): 聽到「小寶小寶」
+12-28 11:52:06.738 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:52:06.744 I/xiaobao ( 3788): REDRAW c還沒有輸入 Gemini 金鑰，請到設定輸入false
+12-28 11:52:06.762 I/xiaobao ( 3788): REDRAW c還沒有輸入 Gemini 金鑰，請到設定輸入false
+12-28 11:52:06.858 I/xiaobao ( 3788): 沒有金鑰
+12-28 11:52:06.863 I/xiaobao ( 3788): REDRAW c還沒有輸入 Gemini 金鑰，請到設定輸入true
+12-28 11:52:07.668 I/xiaobao ( 3788): beat up=134 real=134 cpu=true
+12-28 11:52:09.323 I/xiaobao ( 3788): 收到電腦傳來的金鑰
+12-28 11:52:09.445 I/xiaobao ( 3788): 「我在」的新聲音準備好了
+12-28 11:52:10.668 I/xiaobao ( 3788): beat up=137 real=137 cpu=true
+12-28 11:52:13.669 I/xiaobao ( 3788): beat up=140 real=140 cpu=true
+12-28 11:52:16.669 I/xiaobao ( 3788): beat up=143 real=143 cpu=true
+12-28 11:52:19.434 I/xiaobao ( 3788): 聽到「小寶小寶」
+12-28 11:52:19.435 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:52:19.442 I/xiaobao ( 3788): 連線 test-live
+12-28 11:52:19.472 I/xiaobao ( 3788): 連線成功，花了 0.0 秒
+12-28 11:52:19.472 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:52:19.473 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:52:19.670 I/xiaobao ( 3788): beat up=146 real=146 cpu=true
+12-28 11:52:21.928 I/xiaobao ( 3788): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-28 11:52:22.087 I/xiaobao ( 3788): get_news {"topic":"us"}
+12-28 11:52:22.188 I/xiaobao ( 3788): 說完：16 字，聲音 3.0 秒
+12-28 11:52:22.670 I/xiaobao ( 3788): beat up=149 real=149 cpu=true
+12-28 11:52:25.671 I/xiaobao ( 3788): beat up=152 real=152 cpu=true
+12-28 11:52:28.672 I/xiaobao ( 3788): beat up=155 real=155 cpu=true
+12-28 11:52:31.672 I/xiaobao ( 3788): beat up=158 real=158 cpu=true
+12-28 11:52:34.673 I/xiaobao ( 3788): beat up=161 real=161 cpu=true
+12-28 11:52:37.673 I/xiaobao ( 3788): beat up=164 real=164 cpu=true
+12-28 11:52:40.674 I/xiaobao ( 3788): beat up=167 real=167 cpu=true
+12-28 11:52:43.674 I/xiaobao ( 3788): beat up=170 real=170 cpu=true
+12-28 11:52:45.945 I/xiaobao ( 3788): 沒人說話，回去等名字
+12-28 11:52:46.675 I/xiaobao ( 3788): beat up=174 real=174 cpu=true
+12-28 11:52:49.676 I/xiaobao ( 3788): beat up=177 real=177 cpu=true
+12-28 11:52:52.677 I/xiaobao ( 3788): beat up=180 real=180 cpu=true
+12-28 11:52:53.852 I/xiaobao ( 3788): 「我在」的新聲音準備好了
+12-28 11:52:55.677 I/xiaobao ( 3788): beat up=183 real=183 cpu=true
+12-28 11:52:58.678 I/xiaobao ( 3788): beat up=186 real=186 cpu=true
+12-28 11:53:01.679 I/xiaobao ( 3788): beat up=189 real=189 cpu=true
+12-28 11:53:04.679 I/xiaobao ( 3788): beat up=192 real=192 cpu=true
+12-28 11:53:07.680 I/xiaobao ( 3788): beat up=195 real=195 cpu=true
+12-28 11:53:10.681 I/xiaobao ( 3788): beat up=198 real=198 cpu=true
+12-28 11:53:13.682 I/xiaobao ( 3788): beat up=201 real=201 cpu=true
+12-28 11:53:14.872 I/xiaobao ( 3788): 電視：java.lang.IllegalStateException: 配對碼不對，請再看一次電視
+12-28 11:53:16.682 I/xiaobao ( 3788): beat up=204 real=204 cpu=true
+12-28 11:53:17.241 I/xiaobao ( 3788): 電視配對成功：電視（10.0.2.1）
+12-28 11:53:19.683 I/xiaobao ( 3788): beat up=207 real=207 cpu=true
+12-28 11:53:22.684 I/xiaobao ( 3788): beat up=210 real=210 cpu=true
+12-28 11:53:25.684 I/xiaobao ( 3788): beat up=213 real=213 cpu=true
+12-28 11:53:28.685 I/xiaobao ( 3788): beat up=216 real=216 cpu=true
+12-28 11:53:31.686 I/xiaobao ( 3788): beat up=219 real=219 cpu=true
+12-28 11:53:31.776 I/xiaobao ( 3788): TOOL tv_volume → {"result":"音量現在是 50"}
+12-28 11:53:33.823 I/xiaobao ( 3788): TOOL tv_volume → {"result":"音量現在是 10"}
+12-28 11:53:34.089 I/xiaobao ( 3788): 關電視（power）電視有確認
+12-28 11:53:34.490 I/xiaobao ( 3788): TOOL tv_off → {"result":"電視關了"}
+12-28 11:53:34.686 I/xiaobao ( 3788): beat up=222 real=222 cpu=true
+12-28 11:53:37.687 I/xiaobao ( 3788): beat up=225 real=225 cpu=true
+12-28 11:53:38.681 I/xiaobao ( 3788): tv_open_app 失敗：電視沒有開，請先用遙控器開電視
+12-28 11:53:38.681 I/xiaobao ( 3788): TOOL tv_open_app → {"error":"電視沒有開，請先用遙控器開電視"}
+12-28 11:53:40.688 I/xiaobao ( 3788): beat up=228 real=228 cpu=true
+12-28 11:53:41.978 I/xiaobao ( 3788): tv_key 失敗：電視沒有開，請先用遙控器開電視
+12-28 11:53:41.979 I/xiaobao ( 3788): TOOL tv_key → {"error":"電視沒有開，請先用遙控器開電視"}
+12-28 11:53:43.688 I/xiaobao ( 3788): beat up=231 real=231 cpu=true
+12-28 11:53:45.398 I/xiaobao ( 3788): tv_volume 失敗：電視沒有開，請先用遙控器開電視
+12-28 11:53:45.398 I/xiaobao ( 3788): TOOL tv_volume → {"error":"電視沒有開，請先用遙控器開電視"}
+12-28 11:53:45.678 I/xiaobao ( 3788): tv_timer 失敗：不能開電視，請他用遙控器開
+12-28 11:53:45.678 I/xiaobao ( 3788): TOOL tv_timer → {"error":"不能開電視，請他用遙控器開"}
+12-28 11:53:46.689 I/xiaobao ( 3788): beat up=234 real=234 cpu=true
+12-28 11:53:49.689 I/xiaobao ( 3788): beat up=237 real=237 cpu=true
+12-28 11:53:52.690 I/xiaobao ( 3788): beat up=240 real=240 cpu=true
+12-28 11:53:55.691 I/xiaobao ( 3788): beat up=243 real=243 cpu=true
+12-28 11:53:57.855 I/xiaobao ( 3788): TOOL tv_key → {"result":"好了"}
+12-28 11:53:58.691 I/xiaobao ( 3788): beat up=246 real=246 cpu=true
+12-28 11:54:01.692 I/xiaobao ( 3788): beat up=249 real=249 cpu=true
+12-28 11:54:02.388 I/xiaobao ( 3788): TOOL tv_open_app → {"result":"已經叫電視打開"}
+12-28 11:54:02.700 I/xiaobao ( 3788): TOOL tv_open_app → {"result":"已經叫電視打開"}
+12-28 11:54:04.231 I/xiaobao ( 3788): TOOL tv_key → {"result":"好了"}
+12-28 11:54:04.276 I/xiaobao ( 3788): tv_key 剛做過，不重複
+12-28 11:54:04.277 I/xiaobao ( 3788): TOOL tv_key → {"result":"這個剛剛已經做好了，不要再呼叫，也不用再說"}
+12-28 11:54:04.692 I/xiaobao ( 3788): beat up=252 real=252 cpu=true
+12-28 11:54:07.597 I/xiaobao ( 3788): 打開 Netflix：魷魚遊戲 https://www.netflix.com/title/81040344
+12-28 11:54:07.597 I/xiaobao ( 3788): TOOL tv_play_show → {"result":"已經在電視的 Netflix 打開《魷魚遊戲》。只說片名就好"}
+12-28 11:54:07.693 I/xiaobao ( 3788): beat up=255 real=255 cpu=true
+12-28 11:54:08.791 I/xiaobao ( 3788): 打開 Apple TV：Severance https://tv.apple.com/tw/show/severance/umc.cmc.1srk2goyh2q2zdxcx605w8vtx
+12-28 11:54:08.791 I/xiaobao ( 3788): TOOL tv_play_show → {"result":"已經在電視的 Apple TV 打開《Severance》。只說片名就好"}
+12-28 11:54:09.296 I/xiaobao ( 3788): TOOL tv_status → {"result":"電視開著，音量 10"}
+12-28 11:54:09.612 I/xiaobao ( 3788): 電視定時：11:54 會關電視
+12-28 11:54:09.612 I/xiaobao ( 3788): TOOL tv_timer → {"result":"11:54 會關電視"}
+12-28 11:54:10.694 I/xiaobao ( 3788): beat up=258 real=258 cpu=true
+12-28 11:54:13.694 I/xiaobao ( 3788): beat up=261 real=261 cpu=true
+12-28 11:54:16.695 I/xiaobao ( 3788): beat up=264 real=264 cpu=true
+12-28 11:54:17.051 I/xiaobao ( 3788): 關電視（power）電視有確認
+12-28 11:54:17.453 I/xiaobao ( 3788): 電視定時到了：電視關了
+12-28 11:54:19.312 I/xiaobao ( 3788): 電視定時：23:30 會關電視
+12-28 11:54:19.312 I/xiaobao ( 3788): TOOL tv_timer → {"result":"23:30 會關電視"}
+12-28 11:54:19.695 I/xiaobao ( 3788): beat up=267 real=267 cpu=true
+12-28 11:54:22.696 I/xiaobao ( 3788): beat up=270 real=270 cpu=true
+12-28 11:54:23.064 I/xiaobao ( 3788): TOOL tv_timer → {"result":"取消了"}
+12-28 11:54:23.376 I/xiaobao ( 3788): 螢幕打開
+12-28 11:54:23.378 I/xiaobao ( 3788): TOOL screen → {"result":"螢幕開了"}
+12-28 11:54:23.817 I/xiaobao ( 3788): TOOL tv_find_films → {"清單":[{"編號":1,"片名":"阿甘正傳","年份":1994,"在哪":"Apple TV","費用":"要付錢，租 60 元","評分":"8.8"},{"編號":2,"片名":"搶救雷恩大兵","年份":1998,"在哪":"Apple TV","費用":"要付錢，租 60 元","評分":"8.6"},{"編號":3,"片名":"浩劫重生","年份":2000,"在哪":"Apple TV","費用":"要付錢，租 60 元","評分":"7.8"},{"編號":4,"片名":"綠色奇蹟","年份":1999,"在哪":"Apple TV","費用":"要付錢，只能買，90 元","評分":"8.6"},{"編號":5,"片名":"航站情緣","年份":2004,"在哪":"Apple TV","費用":"要付錢，租 60 元","評分":"7.4"},{"編號":6,"片名":"達文西密碼","年份":2006,"在哪":"Apple TV","費用":"要付錢，租 60 元","評分":"6.7"},{"編號":7,"片名":"怒海劫","年份":2013,"在哪":"Apple TV","費用":"要付錢，租 60 元","評分":"7.8"},{"編號":8,"片名":"手足情深","年份":2022,"在哪":"Apple TV","費用":"要付錢，租 60 元","評分":"7.5"}],"說明":"只唸前四部的編號和片名，要付錢的說一聲多少錢，然後問要看第幾部。清單已經顯示在平板上"}
+12-28 11:54:24.182 I/xiaobao ( 3788): 播放第 1 個：阿甘正傳
+12-28 11:54:24.183 I/xiaobao ( 3788): TOOL tv_play_number → {"result":"好了"}
+12-28 11:54:24.361 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:25.696 I/xiaobao ( 3788): beat up=273 real=273 cpu=true
+12-28 11:54:25.697 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:25.798 I/xiaobao ( 3788): TOOL tv_find_films → {"清單":[{"編號":1,"片名":"羅馬假期","年份":1953,"在哪":"Apple TV","費用":"要付錢，租 60 元","評分":"8.0"},{"編號":2,"片名":"北非諜影","年份":1943,"在哪":"Apple TV","費用":"要付錢，租 60 元","評分":"8.5"}],"說明":"只唸前四部的編號和片名，要付錢的說一聲多少錢，然後問要看第幾部。清單已經顯示在平板上"}
+12-28 11:54:26.009 I/xiaobao ( 3788): tv_play_number 失敗：清單只有 2 個
+12-28 11:54:26.010 I/xiaobao ( 3788): TOOL tv_play_number → {"error":"清單只有 2 個"}
+12-28 11:54:26.011 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:26.323 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:27.547 I/xiaobao ( 3788): TOOL tv_youtube_search → {"result":"電視已打開 YouTube 搜尋","影片":[{"編號":1,"名稱":"【720P Full Movie 】高清修復《淘金記The Gold Rush》1925年 卓別林巔峰喜劇片，小人物的喜怒哀樂（ 卓別林 \/ 馬克·斯旺 \/ 湯","影片代號":"lPP9iA7Ts5I"}],"說明":"簡短唸出前四個的編號和名稱，問要看第幾個。順序以這份清單為準，不是電視畫面。標題寫的是完整版，但長度沒辦法確認，提醒一句"}
+12-28 11:54:27.731 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:28.697 I/xiaobao ( 3788): beat up=276 real=276 cpu=true
+12-28 11:54:29.072 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:29.073 I/xiaobao ( 3788): Netflix 使用者：1 我；2 媽媽；3 Jay
+12-28 11:54:29.073 I/xiaobao ( 3788): TOOL remember_profiles → {"result":"記住了"}
+12-28 11:54:29.384 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:31.240 I/xiaobao ( 3788): TOOL tv_netflix_profile → {"result":"好了"}
+12-28 11:54:31.698 I/xiaobao ( 3788): beat up=279 real=279 cpu=true
+12-28 11:54:32.808 I/xiaobao ( 3788): TOOL tv_open_app → {"result":"已經叫電視打開"}
+12-28 11:54:32.808 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:33.126 I/xiaobao ( 3788): 選電視上第 2 行第 3 個
+12-28 11:54:33.127 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:34.259 I/xiaobao ( 3788): TOOL tv_pick_on_screen → {"result":"好了"}
+12-28 11:54:34.698 I/xiaobao ( 3788): beat up=282 real=282 cpu=true
+12-28 11:54:37.699 I/xiaobao ( 3788): beat up=285 real=285 cpu=true
+12-28 11:54:38.496 I/xiaobao ( 3788): TOOL tv_key → {"result":"好了"}
+12-28 11:54:38.497 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:38.812 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:38.812 I/xiaobao ( 3788): 選電視上第 1 行第 2 個
+12-28 11:54:40.206 I/xiaobao ( 3788): TOOL tv_pick_on_screen → {"result":"好了"}
+12-28 11:54:40.699 I/xiaobao ( 3788): beat up=288 real=288 cpu=true
+12-28 11:54:43.133 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:43.135 I/xiaobao ( 3788): 看片喜好：不看恐怖片
+12-28 11:54:43.136 I/xiaobao ( 3788): TOOL remember_taste → {"result":"記住了"}
+12-28 11:54:43.700 I/xiaobao ( 3788): beat up=291 real=291 cpu=true
+12-28 11:54:46.700 I/xiaobao ( 3788): beat up=294 real=294 cpu=true
+12-28 11:54:47.468 I/xiaobao ( 3788): TOOL tv_youtube_play → {"result":"已經叫電視播放"}
+12-28 11:54:47.635 I/xiaobao ( 3788): TOOL tv_youtube_search → {"result":"電視已打開 YouTube 搜尋","影片":[{"編號":1,"名稱":"月亮代表我的心 - 鄧麗君 (The Moon Represents My Heart - Teresa Teng • 1977)","影片代號":"tEoagxwBxS4"},{"編號":2,"名稱":"Teresa Teng 鄧麗君  永恒鄧麗君柔情經典【 經典金曲】 月亮代表我的心 , 小城多可爱, 甜蜜蜜, 小城故事, 我只在乎你, 你怎麽說, 酒醉的探戈","影片代號":"j901Lhm0vso"},{"編號":3,"名稱":"鄧麗君 - 月亮代表我的心 『輕輕的一個吻，已經打動我的心，深深的一段情，叫我思念到如今。』【動態歌詞MV】","影片代號":"b-mTMEF3UJ4"},{"編號":4,"名稱":"鄧麗君 月亮代表我的心 Los Angeles 1979","影片代號":"0IjfQSwNf18"},{"編號":5,"名稱":"Teresa Teng 鄧麗君  永恒鄧麗君柔情經典【 經典金曲】 月亮代表我的心 , 小城多可爱, 甜蜜蜜, 小城故事, 我只在乎你, 你怎麽說, 酒醉的探戈","影片代號":"U-LghBv_oIM"},{"編號":6,"名稱":"Teresa Teng 鄧麗君  永恒鄧麗君柔情經典【 經典金曲】 月亮代表我的心 , 小城多可爱, 甜蜜蜜, 小城故事, 我只在乎你, 你怎麽說, 酒醉的探戈","影片代號":"mNG2yGwZXb8"},{"編號":7,"名稱":"鄧麗君 Teresa Teng - 永恒鄧麗君柔情經典 【 月亮代表我的
+12-28 11:54:47.892 I/xiaobao ( 3788): TOOL get_weather → {"地點":"新店","時間":"2026-12-28T19:45","現在":{"天氣":"多雲時晴","溫度":16.2,"體感":15.1,"濕度":77},"未來幾天":[{"日期":"2026-12-28","天氣":"陰","最高":20,"最低":11.3,"降雨機率":14},{"日期":"2026-12-29","天氣":"毛毛雨","最高":21.3,"最低":15.1,"降雨機率":84},{"日期":"2026-12-30","天氣":"毛毛雨","最高":25.5,"最低":17.1,"降雨機率":49},{"日期":"2026-12-31","天氣":"毛毛雨","最高":21.3,"最低":17.5,"降雨機率":47},{"日期":"2027-01-01","天氣":"毛毛雨","最高":17.8,"最低":11.8,"降雨機率":71},{"日期":"2027-01-02","天氣":"毛毛雨","最高":17.5,"最低":11.8,"降雨機率":37},{"日期":"2027-01-03","天氣":"陰","最高":17.8,"最低":14,"降雨機率":24}]}
+12-28 11:54:48.168 I/xiaobao ( 3788): TOOL get_news → {"新聞":[{"標題":"《全明星4》林玉書維基遭改「逝世」！疑友人發黑白照悼念 前經紀人發聲：已斷聯 - Yahoo新聞","時間":"Mon, 28 Dec 2026 05:47:04 GMT","來源":"Yahoo新聞"},{"標題":"彭博：川普稱美國對古巴發動精準打擊| 國際 - 中央社 CNA","時間":"Mon, 28 Dec 2026 10:16:00 GMT","來源":"中央社 CNA"},{"標題":"遭查政治獻金…柯美蘭喊「太巧了」 反問監院：民進黨查了幾個？ - 聯合新聞網","時間":"Mon, 28 Dec 2026 10:00:52 GMT","來源":"聯合新聞網"},{"標題":"把握好天氣！元旦冷氣團接力「急凍11度」 2地迎曙光恐無望 - 三立新聞","時間":"Mon, 28 Dec 2026 04:46:00 GMT","來源":"三立新聞"},{"標題":"麥當勞店員遭潑飲料！主管道歉挨轟 他逆風挺：以為吃素的？ - 東森新聞","時間":"Mon, 28 Dec 2026 06:26:00 GMT","來源":"東森新聞"},{"標題":"拒簽AI晶片管制法案！川普貼文又稱晶片都在「中國（台灣！）」製造 - 自由財經","時間":"Mon, 28 Dec 2026 01:43:30 GMT","來源":"自由財經"},{"標題":"確定了！民眾黨參戰立委補選 台中推吳皇昇、彰化徵召賴銀柱 - 三立新聞","時間":"Mon, 28 Dec 2026 01:43:00 GMT","來源":"三立新聞"},{"標題":"鄭正鈐遭
+12-28 11:54:48.485 I/xiaobao ( 3788): TOOL get_news → {"新聞":[{"標題":"Trump says Cuba is ‘ready to talk’ following U.S. military strikes - Politico","時間":"Mon, 28 Dec 2026 08:57:00 GMT","來源":"Politico"},{"標題":"Trump Warns Chinese Attack on Taiwan ‘Inevitable’ Due to Chip Bill - WSJ","時間":"Mon, 28 Dec 2026 05:43:00 GMT","來源":"WSJ"},{"標題":"Nor'easter brings snow, rain, gusty winds, could cause another holiday travel headache - CBS News","時間":"Mon, 28 Dec 2026 09:38:59 GMT","來源":"CBS News"},{"標題":"Six people injured in targeted shooting at California Sikh temple, authorities say - CNN","時間":"Mon, 28 Dec 2026 06:50:39 GMT","來源":"CNN"},{"標題":"US-Cuba tensions latest: 'We have a chance to free Cuba', Trump says - USA Today","時間":"Sun, 27 Dec 2026 23:51
+12-28 11:54:49.306 I/xiaobao ( 3788): TOOL get_news → {"新聞":[{"標題":"彭博：川普稱美國對古巴發動精準打擊| 國際 - 中央社 CNA","時間":"Mon, 28 Dec 2026 10:16:00 GMT","來源":"中央社 CNA"},{"標題":"北海道暴雪交通大亂 台人花2.7萬日圓叫車 - Yahoo新聞","時間":"Mon, 28 Dec 2026 04:37:58 GMT","來源":"Yahoo新聞"},{"標題":"烏克蘭首度全動用國產彈道飛彈襲俄境 命中飛彈零件廠 免受盟邦限制 - 自由時報","時間":"Sun, 27 Dec 2026 18:51:48 GMT","來源":"自由時報"},{"標題":"耶誕停火結束70分鐘！俄軍飛彈無人機狂轟烏克蘭10地 元旦前恐大空襲 - 聯合新聞網","時間":"Sun, 27 Dec 2026 00:20:38 GMT","來源":"聯合新聞網"},{"標題":"杭州一轎車直衝斑馬線行人9人搶救中 目擊者：看起來沒踩煞車 - 聯合新聞網","時間":"Mon, 28 Dec 2026 08:01:41 GMT","來源":"聯合新聞網"},{"標題":"日本今處決2死刑犯！身障機構19死慘案兇手伏法 今年累計3人 - TVBS新聞","時間":"Mon, 28 Dec 2026 01:33:00 GMT","來源":"TVBS新聞"},{"標題":"華爾街日報：中國艦艇近6年605次穿越第一島鏈拓展遠洋戰力| 國際 - 中央社 CNA","時間":"Sun, 27 Dec 2026 09:53:00 GMT","來源":"中央社 CNA"},{"標題"
+12-28 11:54:49.701 I/xiaobao ( 3788): beat up=297 real=297 cpu=true
+12-28 11:54:49.794 I/xiaobao ( 3788): TOOL get_news → {"新聞":[{"標題":"NBA》柯瑞傷退驚魂轟23分 菜鳥倫德伯格關鍵攻防助勇士逆轉灰狼 - 自由體育","時間":"Mon, 28 Dec 2026 04:09:00 GMT","來源":"自由體育"},{"標題":"NBA》火箭慘敗殘陣雷霆內部氣氛緊繃？主控賽後直言：從教練調度到戰術全被比下去 - Yahoo運動","時間":"Mon, 28 Dec 2026 03:43:34 GMT","來源":"Yahoo運動"},{"標題":"中職／世界大賽冠軍艾德華茲可望加盟獅隊 IG限動秀中華民國國旗 - 聯合新聞網","時間":"Mon, 28 Dec 2026 04:48:15 GMT","來源":"聯合新聞網"},{"標題":"NBA／不穿球鞋！艾倫穿Converse帆布鞋上陣率騎士4連勝 米契爾嚇傻了 - Yahoo運動","時間":"Mon, 28 Dec 2026 05:21:44 GMT","來源":"Yahoo運動"},{"標題":"「富邦CP」甜蜜相見歡曝光！李珠珢初見車侑城嬌羞藏不住 - Yahoo運動","時間":"Mon, 28 Dec 2026 02:59:01 GMT","來源":"Yahoo運動"},{"標題":"MLB》噩耗！去年才進職棒 19歲火球新星車禍驟逝 - 自由體育","時間":"Mon, 28 Dec 2026 02:20:00 GMT","來源":"自由體育"},{"標題":"台日高中交流賽》劉任右「巨投養成計畫」 平鎮投手教練揭密！ - 自由體育","時間":"Sun, 27 Dec 2026 09:43:00 GMT","來源
+12-28 11:54:50.312 I/xiaobao ( 3788): TOOL get_news → {"新聞":[{"標題":"Security Camera Captures Ground Splitting Open During Earthquake in Japan - PetaPixel","時間":"Wed, 23 Dec 2026 12:31:25 GMT","來源":"PetaPixel"},{"標題":"Rare Security Footage Catches Quake Splitting Earth in Japan - Gizmodo","時間":"Tue, 22 Dec 2026 17:35:08 GMT","來源":"Gizmodo"},{"標題":"Japan Has a Special Earthquake Advisory in Place: What It Means for Your Trip - Tokyo Weekender","時間":"Wed, 23 Dec 2026 08:17:02 GMT","來源":"Tokyo Weekender"},{"標題":"Large quake advisory ends in Japan | NHK WORLD-JAPAN News - NHKニュース","時間":"Thu, 24 Dec 2026 20:33:00 GMT","來源":"NHKニュース"},{"標題":"4.3-magnitude earthquake hits central Tokyo on Christmas morning - The Straits Times","時間":"Fri, 25 Dec 2026 02
+12-28 11:54:50.875 I/xiaobao ( 3788): TOOL search_web → {"網頁":[{"標題":"今日油價與下週油價｜中油、台塑 92／95／98 與柴油即時儀表板 - 天地...","摘要":"11 小時前 · 台灣即時油價儀表板：查詢 今日 中油與台塑 92、95、98 無鉛汽油 及超級柴油最新參考牌價、較上週漲跌、下週調價倒數、加油荷包與通勤油資試算。","網址":"https:\/\/www.tiandiren.tw\/oil-price"},{"標題":"頭條新聞","摘要":"顯示更多","網址":"https:\/\/money.udn.com\/money\/story\/5612\/9963711"},{"標題":"中油油價查詢 | 92／95／98 無鉛汽油與柴油牌價 | GUI Tools","摘要":"11 小時前 · 免費中油油價查詢：整理台灣中油官方最新牌價，顯示 92、95、98 無鉛汽油 、酒精 汽油 與超級柴油每公升 價格 、計價單位與牌價生效日。資料由伺服器定期更新，實際加油站 售價 、自助優惠與其他品牌可能不同。GUI Tools 提供免費線上工具，免註冊、免安裝，打開瀏覽器就能用，支援繁體中文、简体中 ...","網址":"https:\/\/gui.tw\/zh-Hant\/tw-cpc-oil-price\/"},{"標題":"今日油價｜92、95、98 無鉛與柴油價格、附近加油站","摘要":"台灣中油 92、95、98 無鉛汽油 與超級柴油參考牌價，並用你的位置列出附近加油站（位置只在你的瀏覽器裡使用）。 資料來自台灣中油官方開放資料。牌價是中油自營站的參考價，加盟站可以自行訂價、自助加油可能另有折
+12-28 11:54:51.443 I/xiaobao ( 3788): TOOL get_price → {"幣別":"新台幣","台灣銀行黃金存摺每公克":{"日期":"2026-12-28","時段":"收盤","賣出":"3844","買進":"3801"},"銀樓每錢":{"日期":"2026-12-28","賣出":"14850","買進":"14150"}}
+12-28 11:54:51.739 I/xiaobao ( 3788): TOOL get_price → {"名稱":"USD\/TWD","價格":33.057,"幣別":"TWD","時間":"2026-12-28 11:54","昨收":32.983,"漲跌幅百分比":0.22}
+12-28 11:54:52.048 I/xiaobao ( 3788): TOOL get_price → {"名稱":"Bitcoin USD","價格":48108.27,"幣別":"USD","時間":"2026-12-28 11:54","昨收":49241.266,"漲跌幅百分比":-2.3}
+12-28 11:54:52.701 I/xiaobao ( 3788): beat up=300 real=300 cpu=true
+12-28 11:54:53.178 I/xiaobao ( 3788): TOOL read_page → {"標題":"鄧麗君 - 維基百科，自由的百科全書","內容":"鄧麗君 （英語： Teresa Teng ，日語： テレサ・テン ；1953年1月29日—1995年5月8日），本名鄧麗筠。 臺灣 女歌手、演員及慈善家。她是20世紀後期 華語流行音樂 極具代表性的人物，也是當代華語音樂的先驅之一。時至今日，鄧麗君仍被視為全球 華人地區 流行文化的代表人物之一。 [ 2 ] [ 3 ]\n鄧麗君於1967年推出首張個人專輯《鳳陽花鼓》，從而開始其歌唱生涯。20世紀70至80年代，她的歌曲已在華人社會廣受歡迎 [ 註 1 ] 。 [ 4 ] [ 5 ] 同時，亞洲多地也因她以多種語言演唱的日本曲及東南亞民謠等，在流行文化上相互連結與融合，所以有句話形容她「有華人在的地方，就有鄧麗君的歌聲」。 [ 6 ] [ 5 ] 1987年，鄧麗君發行最後一張國語專輯《 我只在乎你 》後，逐漸淡出樂壇，進入半隱退狀態。1995年5月8日，鄧麗君因 哮喘 引發呼吸衰竭，送醫途中貽誤最佳搶救時機，於 泰國 清邁 猝逝，享年42歲。\n鄧麗君曾於臺灣及香港流行音樂界分別獲頒 金曲獎特別貢獻獎 、 金針獎 等獎項，以紀念其事業成就。她也曾被 中國網 票選為「新中國最有影響力文化人物」 [ 7 ] ，並被馬來西亞《 南洋商報 》評為「20世紀最具代表性華人歌手」 [ 8 ] 。2010年， CNN 將她列為過去50年最具影響力的20位音樂家之一。 [ 9 ] [ 10 ] 此外，因她經常為 中華民國國軍 進行 勞軍 演出，又被稱作「永遠的軍中情人」。 [ 11 ]\n1953年1月29日的清晨，鄧麗君出生
+12-28 11:54:53.483 I/xiaobao ( 3788): TOOL get_price → {"名稱":"台積電","價格":2120,"幣別":"新台幣","昨收":2120,"漲跌":0,"漲跌幅百分比":0,"時間":"20261228 13:30:00"}
+12-28 11:54:53.971 I/xiaobao ( 3788): read_page 失敗：不能開家裡網路的網址
+12-28 11:54:53.971 I/xiaobao ( 3788): TOOL read_page → {"error":"不能開家裡網路的網址"}
+12-28 11:54:54.324 I/xiaobao ( 3788): 用手點開始說話
+12-28 11:54:54.326 I/xiaobao ( 3788): 連線 test-live
+12-28 11:54:54.336 I/xiaobao ( 3788): 連線成功，花了 0.0 秒
+12-28 11:54:54.343 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:54.343 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:54:55.702 I/xiaobao ( 3788): beat up=303 real=303 cpu=true
+12-28 11:54:58.702 I/xiaobao ( 3788): beat up=306 real=306 cpu=true
+12-28 11:54:58.824 I/xiaobao ( 3788): 平板自己聽懂：大聲一點
+12-28 11:55:00.946 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:01.703 I/xiaobao ( 3788): beat up=309 real=309 cpu=true
+12-28 11:55:04.624 I/xiaobao ( 3788): 平板自己聽懂：小聲一點
+12-28 11:55:04.704 I/xiaobao ( 3788): beat up=312 real=312 cpu=true
+12-28 11:55:05.626 I/xiaobao ( 3788): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-28 11:55:05.673 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:05.750 I/xiaobao ( 3788): get_news {"topic":"us"}
+12-28 11:55:05.845 I/xiaobao ( 3788): 按了停止
+12-28 11:55:07.704 I/xiaobao ( 3788): beat up=315 real=315 cpu=true
+12-28 11:55:10.557 I/xiaobao ( 3788): 電視：java.lang.IllegalStateException: 代碼不對或過期了，請看電視上的新代碼
+12-28 11:55:10.705 I/xiaobao ( 3788): beat up=318 real=318 cpu=true
+12-28 11:55:10.969 I/xiaobao ( 3788): YouTube 連接成功：TV
+12-28 11:55:10.983 I/xiaobao ( 3788): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:55:13.706 I/xiaobao ( 3788): beat up=321 real=321 cpu=true
+12-28 11:55:14.994 I/xiaobao ( 3788): 略過廣告
+12-28 11:55:16.706 I/xiaobao ( 3788): beat up=324 real=324 cpu=true
+12-28 11:55:17.627 I/xiaobao ( 3788): TOOL tv_seek → {"result":"好了"}
+12-28 11:55:19.417 I/xiaobao ( 3788): TOOL tv_status → {"result":"電視開著，音量 10；YouTube：Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)，播到 2 分，全長 3 分"}
+12-28 11:55:19.707 I/xiaobao ( 3788): beat up=327 real=327 cpu=true
+12-28 11:55:19.924 I/xiaobao ( 3788): 用手點開始說話
+12-28 11:55:19.925 I/xiaobao ( 3788): 連線 test-live
+12-28 11:55:19.934 I/xiaobao ( 3788): 連線成功，花了 0.0 秒
+12-28 11:55:19.945 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:19.945 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:22.430 I/xiaobao ( 3788): 說完：11 字，聲音 1.0 秒
+12-28 11:55:22.431 I/xiaobao ( 3788): 同一個答案又來一次，不說了
+12-28 11:55:22.432 I/xiaobao ( 3788): 說完：12 字，聲音 0.0 秒
+12-28 11:55:22.707 I/xiaobao ( 3788): beat up=330 real=330 cpu=true
+12-28 11:55:25.708 I/xiaobao ( 3788): beat up=333 real=333 cpu=true
+12-28 11:55:26.498 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:26.645 I/xiaobao ( 3788): 按了停止
+12-28 11:55:28.708 I/xiaobao ( 3788): beat up=336 real=336 cpu=true
+12-28 11:55:28.769 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:28.824 I/xiaobao ( 3788): 用手點開始說話
+12-28 11:55:28.825 I/xiaobao ( 3788): 連線 test-live
+12-28 11:55:28.835 I/xiaobao ( 3788): 連線成功，花了 0.0 秒
+12-28 11:55:28.845 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:31.327 I/xiaobao ( 3788): 說錯語言了，叫它重說：Hola, ahora en la ciudad hay catorce gra
+12-28 11:55:31.330 I/xiaobao ( 3788): 說完：11 字，聲音 0.0 秒
+12-28 11:55:31.334 I/xiaobao ( 3788): 說完：18 字，聲音 1.4 秒，中間斷了
+12-28 11:55:31.339 I/xiaobao ( 3788): 說完：40 字，聲音 1.4 秒，中間斷了
+12-28 11:55:31.709 I/xiaobao ( 3788): beat up=339 real=339 cpu=true
+12-28 11:55:34.710 I/xiaobao ( 3788): beat up=342 real=342 cpu=true
+12-28 11:55:35.294 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:35.462 I/xiaobao ( 3788): 按了停止
+12-28 11:55:35.992 I/xiaobao ( 3788): 電視的 YouTube 關了
+12-28 11:55:37.631 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:37.710 I/xiaobao ( 3788): beat up=345 real=345 cpu=true
+12-28 11:55:37.724 I/xiaobao ( 3788): 用手點開始說話
+12-28 11:55:37.726 I/xiaobao ( 3788): 連線 test-live
+12-28 11:55:37.734 I/xiaobao ( 3788): 連線成功，花了 0.0 秒
+12-28 11:55:37.745 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:38.999 I/xiaobao ( 3788): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:55:40.711 I/xiaobao ( 3788): beat up=348 real=348 cpu=true
+12-28 11:55:43.004 I/xiaobao ( 3788): 略過廣告
+12-28 11:55:43.409 I/xiaobao ( 3788): 說完：61 字，聲音 20.0 秒
+12-28 11:55:43.711 I/xiaobao ( 3788): beat up=351 real=351 cpu=true
+12-28 11:55:46.713 I/xiaobao ( 3788): beat up=354 real=354 cpu=true
+12-28 11:55:49.713 I/xiaobao ( 3788): beat up=357 real=357 cpu=true
+12-28 11:55:52.714 I/xiaobao ( 3788): beat up=360 real=360 cpu=true
+12-28 11:55:55.715 I/xiaobao ( 3788): beat up=363 real=363 cpu=true
+12-28 11:55:56.534 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:56.745 I/xiaobao ( 3788): 按了停止
+12-28 11:55:58.715 I/xiaobao ( 3788): beat up=366 real=366 cpu=true
+12-28 11:55:58.804 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:55:58.824 I/xiaobao ( 3788): 用手點開始說話
+12-28 11:55:58.825 I/xiaobao ( 3788): 連線 test-live
+12-28 11:55:58.838 I/xiaobao ( 3788): 連線成功，花了 0.0 秒
+12-28 11:55:58.845 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:56:01.326 I/xiaobao ( 3788): screen {"state":"off"}
+12-28 11:56:01.326 I/xiaobao ( 3788): 螢幕關閉，只用聲音
+12-28 11:56:01.327 I/xiaobao ( 3788): 關螢幕不是聊完了，繼續聽
+12-28 11:56:01.337 I/xiaobao ( 3788): 說完：16 字，聲音 0.0 秒
+12-28 11:56:01.716 I/xiaobao ( 3788): beat up=369 real=369 cpu=true
+12-28 11:56:04.002 I/xiaobao ( 3788): 電視的 YouTube 關了
+12-28 11:56:04.716 I/xiaobao ( 3788): beat up=372 real=372 cpu=true
+12-28 11:56:07.010 I/xiaobao ( 3788): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:56:07.717 I/xiaobao ( 3788): beat up=375 real=375 cpu=true
+12-28 11:56:10.717 I/xiaobao ( 3788): beat up=378 real=378 cpu=true
+12-28 11:56:11.015 I/xiaobao ( 3788): 略過廣告
+12-28 11:56:13.718 I/xiaobao ( 3788): beat up=381 real=381 cpu=true
+12-28 11:56:16.719 I/xiaobao ( 3788): beat up=384 real=384 cpu=true
+12-28 11:56:19.719 I/xiaobao ( 3788): beat up=387 real=387 cpu=true
+12-28 11:56:20.473 I/xiaobao ( 3788): 螢幕打開
+12-28 11:56:20.478 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:56:20.644 I/xiaobao ( 3788): 按了停止
+12-28 11:56:21.748 I/xiaobao ( 3788): 螢幕打開
+12-28 11:56:21.749 I/xiaobao ( 3788): TOOL screen → {"result":"螢幕開了"}
+12-28 11:56:21.749 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:56:21.778 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:56:22.720 I/xiaobao ( 3788): beat up=390 real=390 cpu=true
+12-28 11:56:24.023 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:56:24.024 I/xiaobao ( 3788): 用手點開始說話
+12-28 11:56:24.025 I/xiaobao ( 3788): 連線 test-live
+12-28 11:56:24.033 I/xiaobao ( 3788): 連線成功，花了 0.0 秒
+12-28 11:56:24.045 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:56:25.720 I/xiaobao ( 3788): beat up=393 real=393 cpu=true
+12-28 11:56:26.535 I/xiaobao ( 3788): 說完：76 字，聲音 4.0 秒，中間斷了
+12-28 11:56:26.543 I/xiaobao ( 3788): 說完：79 字，聲音 1.4 秒，中間斷了
+12-28 11:56:27.364 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:56:27.544 I/xiaobao ( 3788): 按了停止
+12-28 11:56:28.721 I/xiaobao ( 3788): beat up=396 real=396 cpu=true
+12-28 11:56:29.731 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:56:29.824 I/xiaobao ( 3788): 用手點開始說話
+12-28 11:56:29.826 I/xiaobao ( 3788): 連線 test-live
+12-28 11:56:29.836 I/xiaobao ( 3788): 連線成功，花了 0.0 秒
+12-28 11:56:29.845 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:56:31.722 I/xiaobao ( 3788): beat up=399 real=399 cpu=true
+12-28 11:56:32.013 I/xiaobao ( 3788): 電視的 YouTube 關了
+12-28 11:56:34.722 I/xiaobao ( 3788): beat up=402 real=402 cpu=true
+12-28 11:56:35.021 I/xiaobao ( 3788): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:56:37.723 I/xiaobao ( 3788): beat up=405 real=405 cpu=true
+12-28 11:56:39.026 I/xiaobao ( 3788): 略過廣告
+12-28 11:56:40.723 I/xiaobao ( 3788): beat up=408 real=408 cpu=true
+12-28 11:56:43.724 I/xiaobao ( 3788): beat up=411 real=411 cpu=true
+12-28 11:56:46.725 I/xiaobao ( 3788): beat up=414 real=414 cpu=true
+12-28 11:56:49.725 I/xiaobao ( 3788): beat up=417 real=417 cpu=true
+12-28 11:56:52.726 I/xiaobao ( 3788): beat up=420 real=420 cpu=true
+12-28 11:56:55.726 I/xiaobao ( 3788): beat up=423 real=423 cpu=true
+12-28 11:56:58.727 I/xiaobao ( 3788): beat up=426 real=426 cpu=true
+12-28 11:57:00.024 I/xiaobao ( 3788): 電視的 YouTube 關了
+12-28 11:57:01.727 I/xiaobao ( 3788): beat up=429 real=429 cpu=true
+12-28 11:57:03.041 I/xiaobao ( 3788): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:57:03.076 I/xiaobao ( 3788): REDRAW cfalse
+12-28 11:57:03.245 I/xiaobao ( 3788): 按了停止
+12-28 11:57:04.728 I/xiaobao ( 3788): beat up=432 real=432 cpu=true
+12-28 11:57:05.624 I/xiaobao ( 3788): 充電提醒：19%，請插電
+12-28 11:57:07.055 I/xiaobao ( 3788): 略過廣告
+12-28 11:57:07.729 I/xiaobao ( 3788): beat up=435 real=435 cpu=true
+12-28 11:57:09.523 I/xiaobao ( 3788): 聽名字用了 3% 的時間
+12-28 11:57:10.729 I/xiaobao ( 3788): beat up=438 real=438 cpu=true
+12-28 11:57:13.730 I/xiaobao ( 3788): beat up=441 real=441 cpu=true
+12-28 11:57:15.624 I/xiaobao ( 3788): 充電提醒：19%，請插電
+12-28 11:57:16.730 I/xiaobao ( 3788): beat up=444 real=444 cpu=true
+12-28 11:57:19.524 I/xiaobao ( 3788): 聽名字用了 3% 的時間
+12-28 11:57:19.731 I/xiaobao ( 3788): beat up=447 real=447 cpu=true
+12-28 11:57:22.731 I/xiaobao ( 3788): beat up=450 real=450 cpu=true
+12-28 11:57:25.732 I/xiaobao ( 3788): beat up=453 real=453 cpu=true
+12-28 11:57:25.734 I/xiaobao ( 3788): 充電提醒：19%，請插電
+12-28 11:57:28.053 I/xiaobao ( 3788): 電視的 YouTube 關了
+12-28 11:57:28.732 I/xiaobao ( 3788): beat up=456 real=456 cpu=true
+12-28 11:57:31.060 I/xiaobao ( 3788): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:57:31.733 I/xiaobao ( 3788): beat up=459 real=459 cpu=true
+12-28 11:57:34.634 I/xiaobao ( 3788): 聽名字用了 3% 的時間
+12-28 11:57:34.734 I/xiaobao ( 3788): beat up=462 real=462 cpu=true
+12-28 11:57:35.065 I/xiaobao ( 3788): 略過廣告
+12-28 11:57:35.233 I/xiaobao ( 3788): 充電提醒：知道了，先安靜 30 分鐘
+12-28 11:57:37.734 I/xiaobao ( 3788): beat up=465 real=465 cpu=true
+12-28 11:57:40.735 I/xiaobao ( 3788): beat up=468 real=468 cpu=true
+12-28 11:57:43.735 I/xiaobao ( 3788): beat up=471 real=471 cpu=true
+12-28 11:57:46.736 I/xiaobao ( 3788): beat up=474 real=474 cpu=true
+12-28 11:57:49.736 I/xiaobao ( 3788): beat up=477 real=477 cpu=true
+12-28 11:57:52.624 I/xiaobao ( 3788): 充電提醒：已經插上
+12-28 11:57:52.737 I/xiaobao ( 3788): beat up=480 real=480 cpu=true
+12-28 11:57:55.737 I/xiaobao ( 3788): beat up=483 real=483 cpu=true
+12-28 11:57:56.064 I/xiaobao ( 3788): 電視的 YouTube 關了
+12-28 11:57:58.738 I/xiaobao ( 3788): beat up=486 real=486 cpu=true
+12-28 11:57:59.071 I/xiaobao ( 3788): YouTube 接上了，廣告可以略過時會自動按
+12-28 11:58:01.739 I/xiaobao ( 3788): beat up=489 real=489 cpu=true
+12-28 11:58:03.077 I/xiaobao ( 3788): 略過廣告
+12-28 11:58:04.024 I/xiaobao ( 3788): 充電提醒：86%，請拔線
+12-28 11:58:04.669 I/xiaobao ( 3788): 充電提醒：知道了，先安靜 30 分鐘
+12-28 11:58:04.739 I/xiaobao ( 3788): beat up=492 real=492 cpu=true
+12-28 11:58:07.073 I/xiaobao ( 3788): TOOL get_battery → {"result":"平板電量 86%，正在充電"}
+12-28 11:58:07.423 I/xiaobao ( 3788): 充電提醒：不用提醒了
+12-28 11:58:07.740 I/xiaobao ( 3788): beat up=495 real=495 cpu=true
