@@ -1,0 +1,2 @@
+J=$(gh run list -R nmymdf/ai-tablet -b main -L1 --json databaseId --jq '.[0].databaseId'); J=$(gh run view $J -R nmymdf/ai-tablet --json jobs --jq '.jobs[]|select(.name=="emulator")|.databaseId'); gh api repos/nmymdf/ai-tablet/actions/jobs/$J/logs | grep -a "MISSING" | cut -c30-200
+cd /home/claude/apk/test; cat result.txt; grep -av "beat\|TOOL\|YouTube" log.txt | sed 's/^12-2[0-9] //; s/I\/xiaobao ([ 0-9]*)//' | cut -c1-130 | grep -a "叫停\|回音\|休息\|退下\|回去等\|省掉\|話太長\|記住了\|教名字\|自己聽懂\|認出\|兩種\|停下來\|聽到「\|電視先\|電視恢\|用手點\|FATAL\|Exception"
